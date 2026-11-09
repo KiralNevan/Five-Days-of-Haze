@@ -6,8 +6,8 @@ Pemain berperan sebagai **Arya**, Kepala Bagian Pengalokasian Anggaran Satgas Ka
 yang harus mengelola pagu darurat **Rp 10 Miliar** selama **5 hari kerja (Senin–Jumat,
 09:00–17:00)** sambil menyeimbangkan integritas, tekanan lapangan, dan sorotan publik.
 
-- **Engine:** Unity `6000.6.0f1` (Unity 6.6)
-- **Render Pipeline:** Universal Render Pipeline (URP) `17.6.0`
+- **Engine:** Unity `6000.3.28f1` (Unity 6.3 LTS)
+- **Render Pipeline:** Universal Render Pipeline (URP) `17.3.0`
 - **Input:** Unity Input System `1.20.0`
 - **Platform target:** PC (Windows, Steam / Itch.io)
 - **Genre:** Narrative Bureaucracy Simulator, Resource Management, Tension Survival
@@ -42,7 +42,7 @@ ProjectSettings/   Konfigurasi proyek Unity
 
 ## Menjalankan Proyek
 
-1. Buka folder ini dengan **Unity Hub** menggunakan versi `6000.6.0f1`.
+1. Buka folder ini dengan **Unity Hub** menggunakan versi `6000.3.28f1`.
 2. Tunggu import paket dan kompilasi skrip selesai.
 3. Buka `Assets/Scenes/SampleScene.unity` dan tekan **Play**.
 

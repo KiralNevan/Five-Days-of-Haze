@@ -7,7 +7,7 @@ template Unity URP tanpa kode gameplay; bagian "Status" menandai apa yang sudah 
 
 | Komponen | Status |
 | --- | --- |
-| Unity `6000.6.0f1`, URP `17.6.0`, Input System `1.20.0` | Ada (template) |
+| Unity `6000.3.28f1`, URP `17.3.0`, Input System `1.20.0` | Ada (template) |
 | Scene `Assets/Scenes/SampleScene.unity` | Ada (template kosong) |
 | Aset URP (`Assets/Settings/`) | Ada (PC & Mobile renderer) |
 | GDD | Ada (`Assets/Docs/`) |

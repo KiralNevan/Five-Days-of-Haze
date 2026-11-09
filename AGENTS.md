@@ -4,7 +4,7 @@ Panduan ini berlaku untuk seluruh repositori. Baca sebelum mengubah kode, scene,
 
 ## Ringkasan Proyek
 
-Game simulasi birokrasi naratif 3D low-poly di **Unity 6000.6.0f1** dengan **URP 17.6**.
+Game simulasi birokrasi naratif 3D low-poly di **Unity 6000.3.28f1** dengan **URP 17.3**.
 Sumber kebenaran desain ada di `Assets/Docs/GDD_Five_Days_of_Haze_Complete.md`.
 Jika instruksi bertentangan dengan GDD, tanyakan dulu sebelum berasumsi.
 
