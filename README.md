@@ -51,6 +51,8 @@ ProjectSettings/   Konfigurasi proyek Unity
 | File | Isi |
 | --- | --- |
 | [`AGENTS.md`](../AGENTS.md) | Aturan kerja untuk kontributor dan agen AI |
+| [`GDD_Five_Days_of_Haze_Complete.md`](GDD_Five_Days_of_Haze_Complete.md) | Game Design Document lengkap |
+| [`STORY_5_DAYS.md`](STORY_5_DAYS.md) | Alur cerita dan beat per hari (Day 1–5) |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Arsitektur teknis, struktur folder, dan sistem inti |
 | [`TODO.md`](TODO.md) | Roadmap dan daftar tugas per milestone |
 | [`TODO_3_STREAMS.md`](TODO_3_STREAMS.md) | Pembagian tugas 3 orang untuk 4 minggu |
