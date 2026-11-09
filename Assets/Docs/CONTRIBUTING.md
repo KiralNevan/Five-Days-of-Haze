@@ -4,7 +4,7 @@ Panduan kontribusi untuk tim (dan agen AI). Aturan lengkap ada di `AGENTS.md`.
 
 ## Prasyarat
 
-- **Unity Hub** + editor **6000.6.0f1**.
+- **Unity Hub** + editor **6000.3.28f1**.
 - Git.
 - (Opsional) Rider atau Visual Studio dengan integrasi Unity.
 
