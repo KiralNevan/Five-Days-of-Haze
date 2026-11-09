@@ -1,0 +1,179 @@
+# ARCHITECTURE — Five Days of Haze
+
+Dokumen ini menjelaskan arsitektur teknis yang **direncanakan**. Proyek saat ini masih
+template Unity URP tanpa kode gameplay; bagian "Status" menandai apa yang sudah ada.
+
+## Status Saat Ini
+
+| Komponen | Status |
+| --- | --- |
+| Unity `6000.6.0f1`, URP `17.6.0`, Input System `1.20.0` | Ada (template) |
+| Scene `Assets/Scenes/SampleScene.unity` | Ada (template kosong) |
+| Aset URP (`Assets/Settings/`) | Ada (PC & Mobile renderer) |
+| GDD | Ada (`Assets/Docs/`) |
+| Script gameplay | **Belum ada** |
+| Assembly Definition | **Belum ada** |
+| ScriptableObject data | **Belum ada** |
+| Scene kantor / menu / ending | **Belum ada** |
+
+## Prinsip Arsitektur
+
+1. **Single-room, event-driven.** Hampir semua gameplay terjadi di satu ruangan. Sistem
+   berkomunikasi lewat event, bukan saling referensi langsung, agar mudah dites dan
+   ditambah konten.
+2. **Data-driven content.** Dokumen, dialog telepon, konfigurasi hari, dan bobot meter
+   adalah aset `ScriptableObject`. Menambah konten tidak boleh menuntut perubahan kode.
+3. **Satu sumber waktu.** `GameClock` memegang hari dan jam; sistem lain berlangganan.
+4. **Deterministik untuk test.** Logika inti (meter, validasi dokumen, resolusi ending)
+   harus bisa dijalankan tanpa scene 3D.
+5. **Pemisahan presentasi vs logika.** `MonoBehaviour` menangani tampilan/input;
+   kelas plain-C# menangani aturan permainan.
+
+## Struktur Folder Target
+
+```
+Assets/_Project/
+  Art/
+    Models/ Materials/ Textures/ VFX/
+  Audio/
+    Music/ SFX/ Ambience/
+  Data/
+    Days/            DayConfig per hari
+    Documents/       DocumentDefinition
+    Calls/           PhoneCallDefinition
+    Vendors/         VendorDefinition
+    Config/          GameConfig, MeterConfig
+  Prefabs/
+    Office/          Monitor, Documents, Phone, Stamp
+    UI/              MeterWidget, DocumentViewer, PhoneUI
+  Scenes/
+    Boot.unity
+    MainMenu.unity
+    Office.unity
+    Ending_Happy.unity / Ending_Bad.unity / Ending_Wealthy.unity
+  Scripts/
+    Core/            GameClock, GameState, EventBus, SaveSystem
+    Budgeting/       BudgetManager, BudgetCategory
+    Documents/       DocumentSystem, DocumentDefinition, StampAction
+    Phone/           PhoneSystem, PhoneCallDefinition, CallChoice
+    Meters/          MeterSystem, MeterType, MeterConfig
+    Endings/         EndingResolver, EndingDefinition
+    UI/              HUDController, MeterView, DocumentView, PhoneView
+    Audio/           AudioManager, AmbienceController
+    Environment/     WindowAtmosphere, SmokeController
+  Settings/
+  UI/
+```
+
+## Sistem Inti
+
+### Core
+
+- **`GameClock`** — state `day` (1–5) dan `time` (09:00–17:00). Berjalan dengan
+  skala waktu yang dapat dikonfigurasi. Menembakkan event `HourChanged`, `DayStarted`,
+  `DayEnded`, `ShiftEnded`. Sumber tunggal untuk semua logika waktu.
+- **`GameState`** — status sesi: hari aktif, uang pribadi, daftar dokumen diproses,
+  flag cerita. Diserialisasi oleh `SaveSystem`.
+- **`EventBus`** — event global bertipe (mis. `DocumentApproved`, `CallResolved`,
+  `BudgetChanged`). Alternatif ringan: `ScriptableObject` event channel.
+- **`SaveSystem`** — simpan/muat `GameState` ke JSON di `Application.persistentDataPath`.
+
+### Budgeting
+
+- **`BudgetManager`** — memegang pagu total Rp 10 Miliar dan alokasi per pos:
+  `Damkar Lapangan`, `Water Bombing`, `Bantuan Logistik/Masker`, `Lain-lain`.
+  Menyediakan `Allocate(category, amount)` dengan validasi total ≤ pagu.
+  Event `BudgetChanged` dipakai meter dan UI.
+- **`BudgetCategory`** — enum + metadata (nama, ikon, dampak dasar ke efektivitas pemadaman).
+
+### Documents
+
+- **`DocumentDefinition` (SO)** — tipe dokumen (memo, kuitansi, surat permohonan), nilai
+  klaim, `markup`, `legitimacy`, dampak meter, tenggat.
+- **`DocumentSystem`** — antrean dokumen per hari; membuka viewer; menerapkan
+  `StampAction` (`Approve` / `Reject`). Hasil stempel memicu perubahan meter dan
+  konsekuensi naratif.
+- **`StampAction`** — enum `Approve`, `Reject`; validasi apakah aksi sesuai aturan.
+
+### Phone
+
+- **`PhoneCallDefinition` (SO)** — tipe (`FieldEmergency`, `CorporateBribe`, `Journalist`,
+  `InternalAudit`), foto penelepon, durasi, opsi dialog.
+- **`PhoneSystem`** — menjadwalkan dering berdasarkan `DayConfig`, membuka UI dialog,
+  menerapkan `CallChoice` (terima/tolak) ke meter dan cerita.
+
+### Meters
+
+- **`MeterSystem`** — dua nilai `float` 0–100: `Corruption` dan `Suspicion`.
+  `Add(MeterType, delta)` dengan clamp. Event `MeterChanged`.
+- **Aturan kunci:**
+  - `Suspicion >= 100` → trigger `InstantBusted` (game over seketika, terlepas dari hari).
+  - `Corruption` hanya dievaluasi di akhir shift Jumat.
+  - Perubahan meter berasal dari `MeterConfig` (SO) agar seimbang dan mudah di-tune.
+
+### Endings
+
+- **`EndingResolver`** — dipanggil saat `ShiftEnded` pada hari 5 (dan `Suspicion < 100`):
+  - `Corruption == 0` → **Happy: Sang Penjaga Rimba**
+  - `1 <= Corruption <= 70` → **Bad: Tanggung & Rugi**
+  - `71 <= Corruption <= 100` → **Wealthy but Paranoid**
+- `EndingDefinition` (SO) menyimpan teks, scene, dan parameter presentasi.
+
+### UI
+
+- **`HUDController`** — menyusun tampilan meter, jam, dan indikator hari.
+- **`MeterView`** — bind ke `MeterChanged`; animasi bar.
+- **`DocumentView` / `PhoneView`** — overlay diegetik yang dipicu dari interaksi 3D.
+
+### Audio & Environment
+
+- **`AudioManager`** — musik dark ambient, SFX stempel/telepon, ambience asap.
+- **`WindowAtmosphere`** — mengubah warna langit, densitas kabut, dan intensitas cahaya
+  berdasarkan tingkat kebakaran (efektivitas pemadaman), memberi umpan balik diegetik.
+
+## Alur Data (ringkas)
+
+```
+Interaksi 3D (raycast) ──► DocumentSystem / PhoneSystem / BudgetManager
+                                   │
+                                   ▼
+                             MeterSystem  ◄── MeterConfig (SO)
+                                   │
+                     ┌─────────────┴─────────────┐
+                     ▼                           ▼
+        Suspicion >= 100 ?                Corruption akhir
+                     │                           │
+              InstantBusted                EndingResolver
+```
+
+`GameClock` menembakkan event waktu yang memicu penjadwalan dokumen, telepon, dan
+evaluasi akhir hari.
+
+## Assembly Definition (rencana)
+
+| Assembly | Isi | Referensi |
+| --- | --- | --- |
+| `FiveDaysOfHaze.Core` | Clock, State, EventBus, Save | — |
+| `FiveDaysOfHaze.Gameplay` | Budgeting, Documents, Phone, Meters, Endings | Core |
+| `FiveDaysOfHaze.UI` | Semua view/controller | Core, Gameplay |
+| `FiveDaysOfHaze.Audio` | AudioManager, Ambience | Core |
+| `FiveDaysOfHaze.Editor` | Tooling editor | semua runtime |
+
+Logika inti (`Core`, `Gameplay`) harus bebas dependensi `UnityEngine.UI` agar bisa
+diuji lewat EditMode test.
+
+## Teknis & Batasan
+
+- **Render:** URP; gunakan `PC_RPAsset` untuk build PC. Hindari fitur mobile-only.
+- **Input:** Input System; aksi gameplay ditambahkan ke map baru (mis. `Desk`) alih-alih
+  menumpuk di map `Player` template.
+- **Performa:** target 60 FPS di GPU kelas menengah; low-poly, atlas tekstur, particle
+  smoke dioptimalkan (LOD/`ParticleSystem` budget).
+- **Build:** Windows x64; resolusi 1920×1080 baseline.
+
+## Pengujian
+
+- **EditMode test** untuk logika murni: `BudgetManager` (batas pagu), `MeterSystem`
+  (clamp & ambang), `EndingResolver` (tiga cabang), validasi dokumen.
+- **PlayMode test** untuk alur satu hari: dokumen → stempel → meter → jam.
+- Framework: Unity Test Framework `1.8.0` (sudah terpasang).
