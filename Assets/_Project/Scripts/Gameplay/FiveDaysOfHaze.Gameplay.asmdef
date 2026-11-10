@@ -1,0 +1,17 @@
+{
+    "name": "FiveDaysOfHaze.Gameplay",
+    "rootNamespace": "FiveDaysOfHaze.Gameplay",
+    "references": [
+        "FiveDaysOfHaze.Core",
+        "FiveDaysOfHaze.Meters"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

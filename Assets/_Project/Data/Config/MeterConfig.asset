@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bee3ca7094f73654186d7679639e34fa, type: 3}
+  m_Name: MeterConfig
+  m_EditorClassIdentifier: 
+  rules:
+  - id: doc.damkar_memo.approve
+    corruptionDelta: 0
+    suspicionDelta: -2
+  - id: doc.damkar_memo.reject
+    corruptionDelta: 0
+    suspicionDelta: 3
+  - id: doc.cv_receipt.approve
+    corruptionDelta: 4
+    suspicionDelta: 2
+  - id: doc.cv_receipt.reject
+    corruptionDelta: 0
+    suspicionDelta: -1
+  - id: doc.rs_oxygen.approve
+    corruptionDelta: 0
+    suspicionDelta: -3
+  - id: doc.rs_oxygen.reject
+    corruptionDelta: 0
+    suspicionDelta: 5
+  - id: doc.n95_mask.approve
+    corruptionDelta: 0
+    suspicionDelta: -2
+  - id: doc.n95_mask.reject
+    corruptionDelta: 0
+    suspicionDelta: 4
+  - id: call.budi_d1.accept
+    corruptionDelta: 8
+    suspicionDelta: 4
+  - id: call.budi_d1.reject
+    corruptionDelta: 0
+    suspicionDelta: 1
+  - id: call.budi_d1.report
+    corruptionDelta: 0
+    suspicionDelta: -2
+  - id: objective.missed.dedi_d1
+    corruptionDelta: 0
+    suspicionDelta: 6
+  - id: budget.imbalance
+    corruptionDelta: 0
+    suspicionDelta: 5
