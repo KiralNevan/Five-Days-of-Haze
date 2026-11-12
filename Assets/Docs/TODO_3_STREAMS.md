@@ -98,12 +98,15 @@ bisa dipicu lewat cheat/debug menu.
 ### Stream A — Systems
 - [ ] Balancing pass pertama berbasis playtest (MeterConfig, DayConfig).
 - [ ] Audit/leak system: pemicu Suspicion dari kombinasi keputusan.
+- [ ] `InvestigationSystem`: jadwalkan inspektur polisi saat Suspicion ≥ 70% di 17:00 hari 1–4, datang 09:00 besoknya, pause clock, evaluasi jawaban, dan `PlayerArrested`.
+- [ ] `InvestigationDefinition` (SO) + 10 EditMode test sesuai `PLAN_INSPECTOR_EVENT.md`.
 - [ ] Save/load per hari + reset sesi; edge case (quit di tengah shift).
 - [ ] Debug menu (set hari, set meter, trigger ending) untuk QA.
 - [ ] Perbaikan bug hasil checkpoint W2.
 
 ### Stream B — Interaction & Content
 - [ ] Polish teks naratif (memo, dialog, konsekuensi) + konsistensi istilah.
+- [ ] Isi dialog inspektur polisi: 4 pertanyaan × 3 opsi, jawaban benar menurunkan Suspicion, jawaban fatal menangkap pemain.
 - [ ] Edge case interaksi: abaikan telepon, tolak semua, stempel cepat beruntun.
 - [ ] Aturan validasi konten di Editor (cek ID unik, referensi meter tidak kosong).
 - [ ] QA konten: tidak ada dokumen/dialog yang memblokir progres.
@@ -114,6 +117,8 @@ bisa dipicu lewat cheat/debug menu.
 - [ ] Audio: musik dark ambient + Sape', SFX stempel/telepon/jam, ambience asap.
 - [ ] Scene/adegan ending: Happy, Bad, Wealthy but Paranoid.
 - [ ] Urutan OTT game over instan (blitz kamera, dobrakan pintu, konferensi pers).
+- [ ] Overlay interogasi inspektur polisi (nama, pertanyaan, tombol opsi) + indikator peringatan 70% di HUD.
+- [ ] Penempatan inspektur di scene dan pemakaian ulang urutan OTT saat `PlayerArrested`.
 
 **Checkpoint W3 (Jumat):** build `w3` — content-complete; tidak ada placeholder besar.
 
