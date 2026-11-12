@@ -21,10 +21,10 @@ sebelum produksi konten penuh. Tandai `[x]` saat selesai.
 - [ ] `GameClock`: 09:00–17:00 dengan skala waktu, event `HourChanged`.
 - [ ] `MeterSystem`: Corruption & Suspicion, clamp 0–100, event `MeterChanged`.
 - [ ] `BudgetManager`: pagu Rp 10 Miliar, 4 pos, validasi total.
-- [ ] `DocumentSystem`: buka dokumen, stempel Setuju/Tolak, terapkan dampak meter.
-- [ ] `PhoneSystem`: satu panggilan darurat + satu tawaran suap, opsi dialog.
+- [x] `DocumentSystem`: buka dokumen, stempel Setuju/Tolak, terapkan dampak meter.
+- [x] `PhoneSystem`: satu panggilan darurat + satu tawaran suap, opsi dialog.
 - [ ] `HUDController`: meter bar, jam, indikator hari.
-- [ ] Interaksi 3D dasar: raycast ke Monitor, Berkas, Telepon.
+- [x] Interaksi 3D dasar: raycast ke Monitor, Berkas, Telepon.
 - [ ] `EndingResolver`: tiga cabang berdasarkan Corruption (tanpa scene akhir dulu).
 - [ ] Playtest internal: satu shift penuh bisa diselesaikan.
 

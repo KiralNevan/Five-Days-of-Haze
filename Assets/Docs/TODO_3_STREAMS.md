@@ -44,11 +44,11 @@ Aturan kepemilikan:
 - [ ] Setup Input System map `Desk` (Point/Click/Interact).
 
 ### Stream B — Interaction & Content
-- [ ] `DocumentDefinition` (SO) + `DocumentSystem` (antrean, buka, stempel).
-- [ ] `PhoneCallDefinition` (SO) + `PhoneSystem` (jadwal dering, dialog, pilihan).
-- [ ] `DeskInteractable` (raycast 3D: Monitor, Berkas, Telepon) + highlight hover.
-- [ ] Konten contoh: 1 kuitansi fiktif, 1 memo darurat, 1 panggilan damkar, 1 tawaran suap.
-- [ ] Dampak dokumen/telepon → `MeterSystem` (lewat event, bukan referensi langsung).
+- [x] `DocumentDefinition` (SO) + `DocumentSystem` (antrean, buka, stempel).
+- [x] `PhoneCallDefinition` (SO) + `PhoneSystem` (jadwal dering, dialog, pilihan).
+- [x] `DeskInteractable` (raycast 3D: Monitor, Berkas, Telepon) + highlight hover.
+- [x] Konten contoh: 1 kuitansi fiktif, 1 memo darurat, 1 panggilan damkar, 1 tawaran suap.
+- [x] Dampak dokumen/telepon → `MeterSystem` (lewat event, bukan referensi langsung).
 
 ### Stream C — Presentation
 - [ ] Blockout scene `Office` (meja, monitor CRT, tumpukan berkas, telepon kabel, jendela).
