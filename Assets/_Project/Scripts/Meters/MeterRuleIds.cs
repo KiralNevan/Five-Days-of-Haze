@@ -13,6 +13,8 @@ namespace FiveDaysOfHaze.Meters
         public const string CallBudiAccept = "call.budi_d1.accept";
         public const string CallBudiReject = "call.budi_d1.reject";
         public const string CallBudiReport = "call.budi_d1.report";
+        public const string CallDediD1Promise = "call.dedi_d1.promise";
+        public const string CallDediD1Procedure = "call.dedi_d1.procedure";
         public const string ObjectiveMissedDedi = "objective.missed.dedi_d1";
         public const string BudgetImbalance = "budget.imbalance";
     }

@@ -52,3 +52,9 @@ MonoBehaviour:
   - id: budget.imbalance
     corruptionDelta: 0
     suspicionDelta: 5
+  - id: call.dedi_d1.promise
+    corruptionDelta: 0
+    suspicionDelta: 1
+  - id: call.dedi_d1.procedure
+    corruptionDelta: 0
+    suspicionDelta: 2
