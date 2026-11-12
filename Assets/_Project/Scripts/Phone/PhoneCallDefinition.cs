@@ -1,0 +1,81 @@
+using UnityEngine;
+
+namespace FiveDaysOfHaze.Phone
+{
+    [CreateAssetMenu(menuName = "FiveDaysOfHaze/Phone Call", fileName = "SO_Call")]
+    public sealed class PhoneCallDefinition : ScriptableObject
+    {
+        [SerializeField] private string id;
+        [SerializeField] private int day = 1;
+        [SerializeField] private int ringHour = 9;
+        [SerializeField] private int ringMinute;
+        [SerializeField] private string callerName;
+        [SerializeField] private string callerRole;
+        [SerializeField] private string openingLine;
+        [SerializeField, TextArea(2, 6)] private string[] dialogLines = new string[0];
+        [SerializeField] private CallChoice[] choices = new CallChoice[0];
+        [SerializeField] private string missedRuleId;
+
+        public string Id => id;
+
+        public int Day => day;
+
+        public int RingHour => ringHour;
+
+        public int RingMinute => ringMinute;
+
+        public string CallerName => callerName;
+
+        public string CallerRole => callerRole;
+
+        public string OpeningLine => openingLine;
+
+        public string[] DialogLines => dialogLines;
+
+        public CallChoice[] Choices => choices;
+
+        public string MissedRuleId => missedRuleId;
+
+        public bool TryGetChoice(string choiceId, out CallChoice choice)
+        {
+            if (choices != null)
+            {
+                for (var i = 0; i < choices.Length; i++)
+                {
+                    if (choices[i] != null && choices[i].id == choiceId)
+                    {
+                        choice = choices[i];
+                        return true;
+                    }
+                }
+            }
+
+            choice = null;
+            return false;
+        }
+
+        public void Configure(
+            string callId,
+            int callDay,
+            int hour,
+            int minute,
+            string name,
+            string role,
+            string opening,
+            string[] lines,
+            CallChoice[] callChoices,
+            string missedRule)
+        {
+            id = callId;
+            day = callDay;
+            ringHour = hour;
+            ringMinute = minute;
+            callerName = name;
+            callerRole = role;
+            openingLine = opening;
+            dialogLines = lines ?? new string[0];
+            choices = callChoices ?? new CallChoice[0];
+            missedRuleId = missedRule;
+        }
+    }
+}

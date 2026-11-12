@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10107530aa11e28429e58a098b60032b, type: 3}
+  m_Name: SO_Document_DamkarMemo_01
+  m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.DocumentDefinition
+  id: doc.damkar_memo.01
+  title: Memo Darurat Damkar A
+  type: 0
+  bodyText: 'Dari: Komandan Lapangan Damkar. Perihal: Permohonan dana darurat Rp
+    120.000.000 untuk pengadaan selang dan pompa air. Sektor A telah kehilangan dua
+    unit pompa sejak kemarin malam.'
+  amountRupiah: 120000000
+  approveRuleId: doc.damkar_memo.approve
+  rejectRuleId: doc.damkar_memo.reject
+  consequenceOnApprove: Tim damkar lapangan kembali beroperasi penuh. Kecurigaan
+    publik menurun.
+  consequenceOnReject: Komandan lapangan kecewa dan mencatat penolakan. Kecurigaan
+    meningkat.

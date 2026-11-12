@@ -1,0 +1,21 @@
+{
+    "name": "FiveDaysOfHaze.Documents.Editor",
+    "rootNamespace": "FiveDaysOfHaze.Documents.Editor",
+    "references": [
+        "FiveDaysOfHaze.Core",
+        "FiveDaysOfHaze.Meters",
+        "FiveDaysOfHaze.Documents",
+        "FiveDaysOfHaze.Phone"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

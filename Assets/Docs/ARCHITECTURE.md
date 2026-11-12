@@ -149,17 +149,22 @@ Interaksi 3D (raycast) ──► DocumentSystem / PhoneSystem / BudgetManager
 `GameClock` menembakkan event waktu yang memicu penjadwalan dokumen, telepon, dan
 evaluasi akhir hari.
 
-## Assembly Definition (rencana)
+## Assembly Definition
 
 | Assembly | Isi | Referensi |
 | --- | --- | --- |
-| `FiveDaysOfHaze.Core` | Clock, State, EventBus, Save | — |
-| `FiveDaysOfHaze.Gameplay` | Budgeting, Documents, Phone, Meters, Endings | Core |
+| `FiveDaysOfHaze.Core` | Clock, Config, EventBus, Events | — |
+| `FiveDaysOfHaze.Meters` | MeterSystem, MeterRuleCatalog, MeterRuleIds | Core |
+| `FiveDaysOfHaze.Interaction` | DeskController, DeskInteractable, DeskItemId | Core, Input System |
+| `FiveDaysOfHaze.Documents` | DocumentDefinition, DocumentSystem, DocumentQueue, DocumentDeskController | Core, Meters, Interaction |
+| `FiveDaysOfHaze.Phone` | PhoneCallDefinition, PhoneSystem, PhoneDeskController | Core, Meters, Interaction |
+| `FiveDaysOfHaze.Gameplay` | GameRoot, GameSession | Core, Meters |
+| `FiveDaysOfHaze.Documents.Editor` | ContentValidator (Editor only) | Core, Meters, Documents, Phone |
+| `FiveDaysOfHaze.Tests.Content` | EditMode test Stream B (Editor only) | Core, Meters, Interaction, Documents, Phone, Documents.Editor |
 | `FiveDaysOfHaze.UI` | Semua view/controller | Core, Gameplay |
 | `FiveDaysOfHaze.Audio` | AudioManager, Ambience | Core |
-| `FiveDaysOfHaze.Editor` | Tooling editor | semua runtime |
 
-Logika inti (`Core`, `Gameplay`) harus bebas dependensi `UnityEngine.UI` agar bisa
+Logika inti (`Core`, `Meters`) harus bebas dependensi `UnityEngine.UI` agar bisa
 diuji lewat EditMode test.
 
 ## Teknis & Batasan
@@ -176,4 +181,16 @@ diuji lewat EditMode test.
 - **EditMode test** untuk logika murni: `BudgetManager` (batas pagu), `MeterSystem`
   (clamp & ambang), `EndingResolver` (tiga cabang), validasi dokumen.
 - **PlayMode test** untuk alur satu hari: dokumen → stempel → meter → jam.
-- Framework: Unity Test Framework `1.8.0` (sudah terpasang).
+- Framework: Unity Test Framework `1.6.0` (sudah terpasang).
+
+## Kontrak Wiring Stream C
+
+Stream B tidak mengedit scene. Stream C merakit komponen berikut di scene `Office`:
+
+- Prefab `Assets/_Project/Prefabs/Office/DeskBlockout.prefab` (root + `Monitor`, `Berkas`, `Telepon`).
+- `DeskController` pada root prefab atau objek kamera; isi `deskCamera`, lalu panggil `Initialize(GameSession.Bus)`.
+- `DocumentDeskController` dengan `DocumentSystem` yang memuat aset `Assets/_Project/Data/Documents/*.asset`.
+- `PhoneDeskController` dengan `PhoneSystem` yang memuat aset `Assets/_Project/Data/Calls/*.asset`.
+- `Initialize(EventBus, system)` di kedua controller memakai `GameSession.Bus`.
+- `PhoneDeskController.Update()` memanggil `PhoneSystem.Tick()`, sehingga jam harus berjalan lewat `GameRoot`.
+- Tombol UI memanggil `DocumentDeskController.StampApprove()` / `StampReject()` dan `PhoneDeskController.Answer()` / `Choose(choiceId)`.
