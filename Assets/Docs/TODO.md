@@ -37,6 +37,8 @@ sebelum produksi konten penuh. Tandai `[x]` saat selesai.
 - [ ] Variasi dokumen berdasarkan kondisi hotspot (data satelit).
 - [ ] Balancing meter lewat `MeterConfig` (PlayMode test + playtest).
 - [ ] Sistem konsekuensi: pelepasan segel, pengabaian panggilan, kecerobohan meja.
+- [ ] `InvestigationSystem`: inspektur polisi datang jika Suspicion ≥ 70% di hari 1–4, dialog pilihan ganda, dan penangkapan instan jika jawaban salah (lihat `PLAN_INSPECTOR_EVENT.md`).
+- [ ] Konten interogasi awal: 4 pertanyaan × 3 opsi di `InvestigationDefinition` (SO).
 
 ## M3 — Presentasi & Diegetic Feedback
 
@@ -47,11 +49,12 @@ sebelum produksi konten penuh. Tandai `[x]` saat selesai.
 - [ ] Efek stempel fisik, animasi tangan/kursor, suara stempel.
 - [ ] Musik dark ambient + Sape' Dayak; SFX telepon, jam, ambience asap.
 - [ ] Pop-up peringatan dini (ketimpangan anggaran, kebocoran audit).
+- [ ] Overlay interogasi inspektur polisi + indikator peringatan Suspicion 70% di HUD.
 
 ## M4 — Ending, Meta, dan Polish
 
 - [ ] Scene/adegan ending: Happy, Bad, Wealthy but Paranoid.
-- [ ] Urutan OTT game over instan (blitz, dobrakan pintu, konferensi pers).
+- [ ] Urutan OTT game over instan (blitz, dobrakan pintu, konferensi pers) — dipakai ulang untuk `PlayerArrested` dari interogasi inspektur.
 - [ ] `SaveSystem`: simpan/muat per hari, auto-save saat `DayEnded`.
 - [ ] Menu pengaturan: volume, sensitivitas, resolusi, fullscreen.
 - [ ] Layar kredit, disclaimer fiksi, atribusi aset.

@@ -385,6 +385,37 @@ Jika Suspicion = 100% kapan pun sebelum Jumat 17:00 → **Instant Busted (OTT)**
 
 ---
 
+## Event Kondisional — Inspektur Kepolisian (Suspicion ≥ 70%)
+
+Event ini tidak selalu muncul. Detail teknis ada di [`PLAN_INSPECTOR_EVENT.md`](PLAN_INSPECTOR_EVENT.md).
+
+**Pemicu:** saat `DayEnded` (17:00) pada hari 1–4, jika **Suspicion ≥ 70%**, keesokan paginya
+seorang inspektur kepolisian datang ke Ruang 304. Jika pemain berhasil melewati interogasi
+tetapi Suspicion masih ≥ 70% pada 17:00, inspektur datang lagi hari berikutnya (selama masih
+hari 1–4). Hari 5 pagi hanya bisa menerima jadwal dari hari 4.
+
+**Alur:**
+1. 09:00 — inspektur masuk, memperkenalkan diri, dan meminta Arya duduk. Jam game di-pause.
+2. Inspektur mengajukan 3–4 pertanyaan berurutan; pemain memilih satu dari 3 opsi.
+3. Jawaban benar menurunkan Suspicion. Jawaban salah menaikkan Suspicion atau langsung
+   menangkap Arya (OTT).
+4. Jika lolos, jam berjalan kembali dan shift berlanjut. Jika ditangkap, layar masuk ke
+   urutan OTT dan permainan berakhir.
+
+**Contoh pertanyaan (placeholder, teks final di `InvestigationDefinition`):**
+
+| # | Pertanyaan | Opsi benar | Opsi salah | Opsi fatal |
+| --- | --- | --- | --- | --- |
+| 1 | "Mengapa alokasi damkar dipotong?" | "Saya justru menambah alokasi." (Suspicion −4) | "Ada efisiensi sesuai instruksi pimpinan." (+6) | "Itu bukan wewenang saya." (ditangkap) |
+| 2 | "Siapa yang menandatangani kuitansi konsultan fiktif?" | "Saya menolaknya; berkasnya ada di arsip." (−5) | "Mungkin staf saya yang salah input." (+7) | "Anda tidak punya bukti." (ditangkap) |
+| 3 | "Apa isi koper dari PT Mega Sawit?" | "Titipan dokumen; sudah saya laporkan." (−6) | "Saya tidak pernah menerima koper." (+8) | "Itu urusan pribadi saya." (ditangkap) |
+| 4 | "Mengapa segel lahan konsesi dicabut?" | "Saya menolak permintaan itu." (−5) | "Ada rekomendasi teknis yang belum saya cek." (+6) | "Pemilik lahan yang meminta." (ditangkap) |
+
+> Angka dan teks di atas adalah placeholder. Penulis konten menaruh nilai final di aset
+> `PoliceInspector.asset`, bukan hardcode di kode.
+
+---
+
 ## Matriks Flag Cerita
 
 | Flag | Dipicu | Efek |
