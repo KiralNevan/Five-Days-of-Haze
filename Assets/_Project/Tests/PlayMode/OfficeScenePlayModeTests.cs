@@ -53,6 +53,25 @@ namespace FiveDaysOfHaze.Tests.PlayMode
             Assert.AreEqual(PhoneState.Idle, office.Phone.State, "The call should be resolved.");
         }
 
+        [UnityTest]
+        public IEnumerator OfficeScene_RejectSecondDocument_RaisesSuspicion()
+        {
+            SceneManager.LoadScene(SceneName);
+            yield return null;
+            yield return null;
+
+            var office = Object.FindFirstObjectByType<OfficeSession>();
+            Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
+
+            Assert.IsTrue(office.ShowNextDocument(), "The first document was not available.");
+            Assert.IsTrue(office.ApproveCurrentDocument(), "Approving the first document failed.");
+            var afterApprove = office.Session.Meters.Suspicion;
+
+            Assert.IsTrue(office.ShowNextDocument(), "The second document was not available.");
+            Assert.IsTrue(office.RejectCurrentDocument(), "Rejecting the second document failed.");
+            Assert.Greater(office.Session.Meters.Suspicion, afterApprove, "Rejecting the fire-department memo should raise suspicion.");
+        }
+
         private static void SetClock(GameClock clock, int hour, int minute)
         {
             var minuteField = typeof(GameClock).GetField("_minuteOfDay", BindingFlags.Instance | BindingFlags.NonPublic);
