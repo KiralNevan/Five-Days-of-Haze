@@ -43,6 +43,24 @@ namespace FiveDaysOfHaze.Editor
             Debug.Log("[W1Setup] Scene wired. Enter Play mode to test.");
         }
 
+        [MenuItem("Tools/Five Days of Haze/Add Crosshair")]
+        public static void AddCrosshairToActiveScene()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogError("Exit Play mode before adding the crosshair.");
+                return;
+            }
+
+            var hudRoot = RequireRoot("HUD_Canvas");
+            EnsureCrosshair(hudRoot);
+
+            var scene = SceneManager.GetActiveScene();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("[W1Setup] Crosshair added to " + scene.name + ".");
+        }
+
         public static void RunBatch()
         {
             try
@@ -92,6 +110,8 @@ namespace FiveDaysOfHaze.Editor
             SetReference(hudSerialized, "corruptionFill", FindRect(hudRoot, "Corruption_Fill"));
             SetReference(hudSerialized, "suspicionFill", FindRect(hudRoot, "Suspicion_Fill"));
             hudSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            EnsureCrosshair(hudRoot);
 
             var documentView = Ensure<DocumentView>(documentRoot.gameObject);
             var documentSerialized = new SerializedObject(documentView);
@@ -168,6 +188,76 @@ namespace FiveDaysOfHaze.Editor
             Debug.Log("[W1Setup] Documents=" + LoadAll<DocumentDefinition>(DocumentsFolder).Length
                 + " Calls=" + LoadAll<PhoneCallDefinition>(CallsFolder).Length
                 + " Source=" + scene.name);
+        }
+
+        private static void EnsureCrosshair(GameObject hudRoot)
+        {
+            var existing = FindDeep(hudRoot, "Crosshair");
+            GameObject root;
+            if (existing != null)
+            {
+                root = existing.gameObject;
+            }
+            else
+            {
+                root = new GameObject("Crosshair", typeof(RectTransform), typeof(CanvasGroup));
+                root.transform.SetParent(hudRoot.transform, false);
+                root.transform.SetAsLastSibling();
+            }
+
+            var rect = (RectTransform)root.transform;
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(10f, 10f);
+
+            var group = Ensure<CanvasGroup>(root);
+            group.alpha = 1f;
+            group.blocksRaycasts = false;
+
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/UI/Office/Circle_Filled.asset");
+            var shadow = EnsureCrosshairDot(root.transform, "Crosshair_Shadow", sprite, new Vector2(10f, 10f), new Color(0f, 0f, 0f, 0.4f));
+            var dot = EnsureCrosshairDot(root.transform, "Crosshair_Dot", sprite, new Vector2(6f, 6f), new Color(1f, 1f, 1f, 0.95f));
+            shadow.SetAsFirstSibling();
+            dot.SetAsLastSibling();
+
+            var crosshair = Ensure<Crosshair>(root);
+            var serialized = new SerializedObject(crosshair);
+            SetReference(serialized, "documentCanvas", RequireRoot("Document_Canvas").gameObject);
+            SetReference(serialized, "phoneCanvas", RequireRoot("Phone_Canvas").gameObject);
+            SetReference(serialized, "monitorCanvas", RequireRoot("Monitor_Canvas").gameObject);
+            SetReference(serialized, "group", group);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static RectTransform EnsureCrosshairDot(Transform parent, string name, Sprite sprite, Vector2 size, Color color)
+        {
+            var existing = FindDeep(parent, name);
+            GameObject dot;
+            if (existing != null)
+            {
+                dot = existing.gameObject;
+            }
+            else
+            {
+                dot = new GameObject(name, typeof(RectTransform), typeof(Image));
+                dot.transform.SetParent(parent, false);
+            }
+
+            var rect = (RectTransform)dot.transform;
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = size;
+
+            var image = Ensure<Image>(dot);
+            image.sprite = sprite;
+            image.color = color;
+            image.raycastTarget = false;
+
+            return rect;
         }
 
         private static void EnsureVolume()

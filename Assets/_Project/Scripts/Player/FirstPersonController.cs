@@ -163,7 +163,7 @@ namespace FiveDaysOfHaze.Player
                 return;
             }
             transform.Rotate(Vector3.up, look.x * lookSensitivity, Space.Self);
-            pitch = Mathf.Clamp(pitch - look.y * lookSensitivity, -80f, 80f);
+            pitch = Mathf.Clamp(pitch - look.y * lookSensitivity, -55f, 65f);
             cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
         }
 

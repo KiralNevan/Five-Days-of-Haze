@@ -28,7 +28,7 @@ Aturan kepemilikan:
 - **Rabu:** integration check — merge PR yang siap ke `develop`, mainkan build.
 - **Jumat:** demo + retrospektif; tag build `w1`, `w2`, dst.
 - Setiap stream bekerja di branch sendiri: `feat/a-*`, `feat/b-*`, `feat/c-*`.
-- PR ke `develop`; `develop` → `main` hanya di akhir minggu 4.
+- PR ke `develop`; `develop` → `main` hanya di akhir minggu 4. Selama `develop` belum ada, PR masuk ke `main`.
 
 ## Minggu 1 — Fondasi & Vertical Slice
 
@@ -54,11 +54,17 @@ Aturan kepemilikan:
 - [x] Blockout scene `Office` (meja, monitor CRT, tumpukan berkas, telepon kabel, jendela).
 - [x] URP lighting + Global Volume (kontras interior dingin vs luar hangat/asap).
 - [x] HUD: jam, hari, `Corruption Meter`, `Suspicion Meter`.
-- [x] Shell UI monitor 4 tab (Alokasi, Hotspot, Realisasi, Pengajuan) + navigasi tab.
+- [x] Shell UI monitor 4 tab (Alokasi, Hotspot, Realisasi, Pengajuan) + navigasi tab (klik/F1–F4). Konten tab non-Alokasi masih placeholder (W2).
 - [x] `DocumentView` dan `PhoneView` (overlay dasar, tombol Setuju/Tolak & opsi dialog).
 
 **Checkpoint W1 (Jumat):** build `w1` — jam berjalan, stempel 1 dokumen mengubah meter,
 1 telepon bisa dijawab, HUD ikut berubah.
+
+**Status W1 — selesai (15 Nov 2026):**
+- Scene `Office` ter-wire end-to-end: `GameRoot` → `OfficeSession` → `DocumentSystem`/`PhoneSystem`, HUD dinamis, `DocumentView`, `PhoneView`, `MonitorShell`, dan Global Volume (`OfficeVolumeProfile`).
+- Verifikasi headless: kompilasi bersih, EditMode **44/44**, PlayMode **3/3** (stempel menaikkan Corruption, tolak memo menaikkan Suspicion, telepon Budi bisa dijawab dan pilihan suap menaikkan Corruption).
+- Catatan: build `.exe` `w1` dan playtest shift penuh manual belum dilakukan; isi tab Hotspot/Realisasi/Pengajuan masih placeholder.
+- Utang teknis W1: interaksi meja di scene masih memakai raycast `FirstPersonController` (membuka overlay berdasarkan nama), `DeskInteractable`/`DeskController` belum dipasang; efek meter dipanggil langsung oleh `DocumentSystem`/`PhoneSystem` (event meter tetap dipublikasikan).
 
 ## Minggu 2 — Sistem Penuh & Konten 5 Hari
 
