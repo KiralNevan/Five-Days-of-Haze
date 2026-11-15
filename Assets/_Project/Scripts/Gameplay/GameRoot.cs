@@ -15,6 +15,10 @@ namespace FiveDaysOfHaze.Gameplay
         public static GameRoot Instance { get; private set; }
         public GameSession Session { get; private set; }
 
+        public MeterRuleCatalog MeterRules => meterRules;
+
+        public GameConfig Config => gameConfig;
+
         private void Awake()
         {
             if (Instance != null && Instance != this)

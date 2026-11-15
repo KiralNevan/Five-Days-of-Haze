@@ -1,0 +1,23 @@
+{
+    "name": "FiveDaysOfHaze.UI",
+    "rootNamespace": "FiveDaysOfHaze.UI",
+    "references": [
+        "FiveDaysOfHaze.Core",
+        "FiveDaysOfHaze.Meters",
+        "FiveDaysOfHaze.Gameplay",
+        "FiveDaysOfHaze.Documents",
+        "FiveDaysOfHaze.Phone",
+        "FiveDaysOfHaze.Player",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

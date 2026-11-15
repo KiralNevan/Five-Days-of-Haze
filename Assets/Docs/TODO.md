@@ -9,7 +9,7 @@ sebelum produksi konten penuh. Tandai `[x]` saat selesai.
 
 - [x] Buat struktur folder `Assets/_Project/` sesuai `ARCHITECTURE.md`.
 - [ ] Hapus/arsipkan aset `TutorialInfo` setelah tidak dipakai.
-- [ ] Tambahkan Assembly Definition per domain (`Core`, `Gameplay`, `UI`, `Audio`, `Editor`).
+- [x] Tambahkan Assembly Definition per domain (`Core`, `Gameplay`, `UI`, `Audio`, `Editor`).
 - [ ] Konfigurasi Input System: map `Desk` (Point, Click, Interact) + fallback gamepad.
 - [ ] Tetapkan `PC_RPAsset` di Graphics/Quality Settings untuk build PC.
 - [ ] Buat scene `Boot` dan `MainMenu`.
@@ -18,12 +18,12 @@ sebelum produksi konten penuh. Tandai `[x]` saat selesai.
 
 ## M1 — Vertical Slice (1 Hari, 1 Dokumen, 1 Telepon)
 
-- [ ] `GameClock`: 09:00–17:00 dengan skala waktu, event `HourChanged`.
-- [ ] `MeterSystem`: Corruption & Suspicion, clamp 0–100, event `MeterChanged`.
+- [x] `GameClock`: 09:00–17:00 dengan skala waktu, event `HourChanged`.
+- [x] `MeterSystem`: Corruption & Suspicion, clamp 0–100, event `MeterChanged`.
 - [ ] `BudgetManager`: pagu Rp 10 Miliar, 4 pos, validasi total.
 - [x] `DocumentSystem`: buka dokumen, stempel Setuju/Tolak, terapkan dampak meter.
 - [x] `PhoneSystem`: satu panggilan darurat + satu tawaran suap, opsi dialog.
-- [ ] `HUDController`: meter bar, jam, indikator hari.
+- [x] `HUDController`: meter bar, jam, indikator hari.
 - [x] Interaksi 3D dasar: raycast ke Monitor, Berkas, Telepon.
 - [ ] `EndingResolver`: tiga cabang berdasarkan Corruption (tanpa scene akhir dulu).
 - [ ] Playtest internal: satu shift penuh bisa diselesaikan.
