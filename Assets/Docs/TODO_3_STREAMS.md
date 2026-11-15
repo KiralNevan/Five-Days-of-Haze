@@ -35,13 +35,13 @@ Aturan kepemilikan:
 **Tujuan:** satu shift bisa dimainkan end-to-end dengan 1 dokumen + 1 telepon.
 
 ### Stream A — Systems
-- [ ] Assembly Definition: `FiveDaysOfHaze.Core`, `.Gameplay`, `.UI`, `.Audio`, `.Editor`.
-- [ ] `GameClock` (09:00–17:00, skala waktu, event `HourChanged`/`DayEnded`).
-- [ ] `GameState` + `EventBus` (event bertipe).
-- [ ] `MeterSystem` (Corruption & Suspicion, clamp 0–100, event `MeterChanged`).
-- [ ] `MeterConfig` (SO) + nilai awal untuk balancing.
-- [ ] EditMode test: clamp meter & event.
-- [ ] Setup Input System map `Desk` (Point/Click/Interact).
+- [x] Assembly Definition: `FiveDaysOfHaze.Core`, `.Gameplay`, `.UI`, `.Audio`, `.Editor`.
+- [x] `GameClock` (09:00–17:00, skala waktu, event `HourChanged`/`DayEnded`).
+- [x] `GameState` + `EventBus` (event bertipe).
+- [x] `MeterSystem` (Corruption & Suspicion, clamp 0–100, event `MeterChanged`).
+- [x] `MeterConfig` (SO) + nilai awal untuk balancing.
+- [x] EditMode test: clamp meter & event.
+- [x] Setup Input System map `Desk` (Point/Click/Interact).
 
 ### Stream B — Interaction & Content
 - [x] `DocumentDefinition` (SO) + `DocumentSystem` (antrean, buka, stempel).
@@ -51,11 +51,11 @@ Aturan kepemilikan:
 - [x] Dampak dokumen/telepon → `MeterSystem` (lewat event, bukan referensi langsung).
 
 ### Stream C — Presentation
-- [ ] Blockout scene `Office` (meja, monitor CRT, tumpukan berkas, telepon kabel, jendela).
-- [ ] URP lighting + Global Volume (kontras interior dingin vs luar hangat/asap).
-- [ ] HUD: jam, hari, `Corruption Meter`, `Suspicion Meter`.
-- [ ] Shell UI monitor 4 tab (Alokasi, Hotspot, Realisasi, Pengajuan) + navigasi tab.
-- [ ] `DocumentView` dan `PhoneView` (overlay dasar, tombol Setuju/Tolak & opsi dialog).
+- [x] Blockout scene `Office` (meja, monitor CRT, tumpukan berkas, telepon kabel, jendela).
+- [x] URP lighting + Global Volume (kontras interior dingin vs luar hangat/asap).
+- [x] HUD: jam, hari, `Corruption Meter`, `Suspicion Meter`.
+- [x] Shell UI monitor 4 tab (Alokasi, Hotspot, Realisasi, Pengajuan) + navigasi tab.
+- [x] `DocumentView` dan `PhoneView` (overlay dasar, tombol Setuju/Tolak & opsi dialog).
 
 **Checkpoint W1 (Jumat):** build `w1` — jam berjalan, stempel 1 dokumen mengubah meter,
 1 telepon bisa dijawab, HUD ikut berubah.

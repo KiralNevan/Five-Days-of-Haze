@@ -1,0 +1,29 @@
+{
+    "name": "FiveDaysOfHaze.Editor",
+    "rootNamespace": "FiveDaysOfHaze.Editor",
+    "references": [
+        "FiveDaysOfHaze.Core",
+        "FiveDaysOfHaze.Meters",
+        "FiveDaysOfHaze.Gameplay",
+        "FiveDaysOfHaze.Documents",
+        "FiveDaysOfHaze.Phone",
+        "FiveDaysOfHaze.UI",
+        "FiveDaysOfHaze.Audio",
+        "FiveDaysOfHaze.Player",
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,7 +1,7 @@
 # ARCHITECTURE — Five Days of Haze
 
-Dokumen ini menjelaskan arsitektur teknis yang **direncanakan**. Proyek saat ini masih
-template Unity URP tanpa kode gameplay; bagian "Status" menandai apa yang sudah ada.
+Dokumen ini menjelaskan arsitektur teknis yang **direncanakan**. Proyek sudah memiliki fondasi
+W1 (clock, event bus, meter, game state); bagian "Status" menandai apa yang sudah ada.
 
 ## Status Saat Ini
 
@@ -11,9 +11,9 @@ template Unity URP tanpa kode gameplay; bagian "Status" menandai apa yang sudah 
 | Scene `Assets/Scenes/SampleScene.unity` | Ada (template kosong) |
 | Aset URP (`Assets/Settings/`) | Ada (PC & Mobile renderer) |
 | GDD | Ada (`Assets/Docs/`) |
-| Script gameplay | **Belum ada** |
-| Assembly Definition | **Belum ada** |
-| ScriptableObject data | **Belum ada** |
+| Script gameplay | Ada (`Core`, `Meters`, `Gameplay` — fondasi W1) |
+| Assembly Definition | Ada (`Core`, `Meters`, `Gameplay`, `UI`, `Audio`, `Editor`, `Tests`) |
+| ScriptableObject data | Ada (`GameConfig`, `MeterConfig`) |
 | Scene kantor / menu / ending | **Belum ada** |
 
 ## Prinsip Arsitektur
