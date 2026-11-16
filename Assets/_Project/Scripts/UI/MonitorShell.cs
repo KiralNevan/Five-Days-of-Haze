@@ -20,8 +20,10 @@ namespace FiveDaysOfHaze.UI
             "PENGAJUAN PROPOSAL BELANJA MENDESAK"
         };
 
-        private static readonly Color ActiveColor = new Color(0.10f, 0.20f, 0.35f);
-        private static readonly Color IdleColor = new Color(0.78f, 0.84f, 0.92f);
+        private static readonly Color ActiveColor = new Color(0.145f, 0.360f, 0.570f);
+        private static readonly Color IdleColor = new Color(0.400f, 0.420f, 0.430f);
+        private static readonly Color ActiveTabBackground = new Color(0.982f, 0.982f, 0.972f);
+        private static readonly Color IdleTabBackground = new Color(0.835f, 0.845f, 0.830f);
 
         private int activeTab;
         private string status = string.Empty;
@@ -111,6 +113,29 @@ namespace FiveDaysOfHaze.UI
                     if (tabLabels[i] != null)
                     {
                         tabLabels[i].color = i == index ? ActiveColor : IdleColor;
+                    }
+                }
+            }
+
+            if (tabButtons != null)
+            {
+                for (var i = 0; i < tabButtons.Length; i++)
+                {
+                    if (tabButtons[i] == null)
+                    {
+                        continue;
+                    }
+
+                    var background = tabButtons[i].GetComponent<Image>();
+                    if (background != null)
+                    {
+                        background.color = i == index ? ActiveTabBackground : IdleTabBackground;
+                    }
+
+                    var bar = tabButtons[i].transform.Find("Active_Bar");
+                    if (bar != null)
+                    {
+                        bar.gameObject.SetActive(i == index);
                     }
                 }
             }
