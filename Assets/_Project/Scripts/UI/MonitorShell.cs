@@ -14,14 +14,14 @@ namespace FiveDaysOfHaze.UI
 
         private static readonly string[] Titles =
         {
-            "ALOKASI ANGGARAN",
-            "PETA HOTSPOT",
-            "REALISASI SERAPAN",
-            "PENGAJUAN DARURAT"
+            "RENCANA ALOKASI BELANJA TIDAK TERDUGA (BTT)",
+            "PETA SEBARAN TITIK PANAS (HOTSPOT)",
+            "REALISASI & SERAPAN DANA DARURAT",
+            "PENGAJUAN PROPOSAL BELANJA MENDESAK"
         };
 
-        private static readonly Color ActiveColor = new Color(0.95f, 0.77f, 0.06f);
-        private static readonly Color IdleColor = new Color(0.72f, 0.76f, 0.82f);
+        private static readonly Color ActiveColor = new Color(0.10f, 0.20f, 0.35f);
+        private static readonly Color IdleColor = new Color(0.78f, 0.84f, 0.92f);
 
         private int activeTab;
         private string status = string.Empty;

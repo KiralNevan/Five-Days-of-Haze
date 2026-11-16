@@ -47,7 +47,7 @@ namespace FiveDaysOfHaze.UI
 
             if (callLabel != null)
             {
-                callLabel.text = "TELEPON MASUK";
+                callLabel.text = "LEMBAR DISPOSISI TELEPON DINAS";
             }
 
             if (nameLabel != null)
@@ -57,12 +57,12 @@ namespace FiveDaysOfHaze.UI
 
             if (subLabel != null)
             {
-                subLabel.text = "SALURAN 02   //   TERHUBUNG";
+                subLabel.text = "PESAWAT 02  \u2022  SALURAN TERHUBUNG";
             }
 
             if (timeLabel != null)
             {
-                timeLabel.text = call.RingHour.ToString("00") + ":" + call.RingMinute.ToString("00");
+                timeLabel.text = call.RingHour.ToString("00") + ":" + call.RingMinute.ToString("00") + " WIB";
             }
 
             if (quoteLabel != null)
@@ -77,27 +77,27 @@ namespace FiveDaysOfHaze.UI
         {
             if (callLabel != null)
             {
-                callLabel.text = "TELEPON MASUK";
+                callLabel.text = "PESAWAT TELEPON DINAS";
             }
 
             if (nameLabel != null)
             {
-                nameLabel.text = "TIDAK ADA PANGGILAN";
+                nameLabel.text = "TIDAK ADA PANGGILAN AKTIF";
             }
 
             if (subLabel != null)
             {
-                subLabel.text = "SALURAN 02   //   MENUNGGU";
+                subLabel.text = "PESAWAT 02  \u2022  STATUS STANDBY";
             }
 
             if (timeLabel != null)
             {
-                timeLabel.text = "--:--";
+                timeLabel.text = "--:-- WIB";
             }
 
             if (quoteLabel != null)
             {
-                quoteLabel.text = "Tidak ada panggilan masuk. Tekan ESC untuk kembali ke meja.";
+                quoteLabel.text = "Gagang telepon diletakkan di tempatnya. Tekan ESC untuk kembali ke meja kerja.";
             }
 
             HideChoices();
