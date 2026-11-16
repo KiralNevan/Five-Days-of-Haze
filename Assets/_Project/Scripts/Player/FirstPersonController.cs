@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace FiveDaysOfHaze.Player
 {
     [RequireComponent(typeof(Rigidbody))]
-    [RequireComponent(typeof(BoxCollider))]
+    [RequireComponent(typeof(CapsuleCollider))]
     public sealed class FirstPersonController : MonoBehaviour
     {
         [SerializeField] private InputActionAsset inputActions;
@@ -173,6 +173,15 @@ namespace FiveDaysOfHaze.Player
             {
                 return;
             }
+
+            // Safety net: jika pemain jatuh menembus lantai (y < -0.5), kembalikan ke posisi awal yang aman
+            if (transform.position.y < -0.5f)
+            {
+                body.linearVelocity = Vector3.zero;
+                transform.position = new Vector3(0f, 0.05f, 1.75f);
+                return;
+            }
+
             Vector3 velocity = body.linearVelocity;
             if (!overlayOpen && Cursor.lockState == CursorLockMode.Locked)
             {
