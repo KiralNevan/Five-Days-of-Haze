@@ -78,17 +78,17 @@ namespace FiveDaysOfHaze.UI
 
             if (meta1 != null)
             {
-                meta1.text = "Nomor: " + document.Id;
+                meta1.text = "Nomor : " + document.Id + "/BPBD-BTT/VII/2025";
             }
 
             if (meta2 != null)
             {
-                meta2.text = "Lampiran: 1 berkas";
+                meta2.text = "Lamp. : 1 (satu) Berkas Rencana Anggaran (RAB)";
             }
 
             if (foot != null)
             {
-                foot.text = "DOKUMEN " + index + " DARI " + total + "  //  TEKAN ESC UNTUK MENUTUP";
+                foot.text = "BERKAS " + index + " DARI " + total + "  \u2022  TEKAN ESC UNTUK KEMBALI KE MEJA";
             }
 
             if (approveConsequence != null)
@@ -108,12 +108,12 @@ namespace FiveDaysOfHaze.UI
         {
             if (title != null)
             {
-                title.text = "TIDAK ADA DOKUMEN";
+                title.text = "BERKAS SELESAI DIPROSES";
             }
 
             if (body != null)
             {
-                body.text = "Semua dokumen hari ini sudah diproses. Tekan ESC untuk menutup meja.";
+                body.text = "Seluruh dokumen dan surat permohonan hari ini sudah selesai diverifikasi dan disimpan ke map arsip dinas.\n\nTekan ESC untuk kembali ke meja kerja.";
             }
 
             if (meta1 != null)
@@ -128,7 +128,7 @@ namespace FiveDaysOfHaze.UI
 
             if (foot != null)
             {
-                foot.text = "ARSIP KOSONG  //  TEKAN ESC UNTUK MENUTUP";
+                foot.text = "MAP ARSIP LENGKAP  \u2022  TEKAN ESC UNTUK KEMBALI KE MEJA";
             }
 
             if (approveConsequence != null)
