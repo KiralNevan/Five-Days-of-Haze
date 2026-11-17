@@ -15,21 +15,32 @@ namespace FiveDaysOfHaze.UI
         private static readonly string[] Titles =
         {
             "RENCANA ALOKASI BELANJA TIDAK TERDUGA (BTT)",
-            "PETA SEBARAN TITIK PANAS (HOTSPOT)",
+            "PETA SEBARAN TITIK PANAS (HOTSPOT) KALTENG",
             "REALISASI & SERAPAN DANA DARURAT",
             "PENGAJUAN PROPOSAL BELANJA MENDESAK"
         };
 
-        private static readonly Color ActiveColor = new Color(0.145f, 0.360f, 0.570f);
-        private static readonly Color IdleColor = new Color(0.400f, 0.420f, 0.430f);
-        private static readonly Color ActiveTabBackground = new Color(0.982f, 0.982f, 0.972f);
-        private static readonly Color IdleTabBackground = new Color(0.835f, 0.845f, 0.830f);
+        private static readonly string[] SecondaryPanelNames =
+        {
+            null,
+            "TabPanel_Hotspot",
+            "TabPanel_Realisasi",
+            "TabPanel_Pengajuan"
+        };
+
+        private static readonly Color ActiveColor = new Color(0.067f, 0.220f, 0.420f);
+        private static readonly Color IdleColor = new Color(0.320f, 0.360f, 0.410f);
+        private static readonly Color ActiveTabBackground = new Color(0.992f, 0.992f, 0.988f);
+        private static readonly Color IdleTabBackground = new Color(0.875f, 0.890f, 0.905f);
 
         private int activeTab;
         private string status = string.Empty;
+        private GameObject[] secondaryPanels;
 
         private void Awake()
         {
+            CacheSecondaryPanels();
+
             if (tabButtons == null)
             {
                 return;
@@ -49,6 +60,11 @@ namespace FiveDaysOfHaze.UI
 
         private void OnEnable()
         {
+            if (secondaryPanels == null)
+            {
+                CacheSecondaryPanels();
+            }
+
             Apply(activeTab);
         }
 
@@ -104,6 +120,25 @@ namespace FiveDaysOfHaze.UI
             Apply(index);
         }
 
+        private void CacheSecondaryPanels()
+        {
+            Transform terminal = transform.Find("Monitor_Terminal");
+            if (terminal == null)
+            {
+                return;
+            }
+
+            secondaryPanels = new GameObject[SecondaryPanelNames.Length];
+            for (var i = 1; i < SecondaryPanelNames.Length; i++)
+            {
+                Transform found = terminal.Find(SecondaryPanelNames[i]);
+                if (found != null)
+                {
+                    secondaryPanels[i] = found.gameObject;
+                }
+            }
+        }
+
         private void Apply(int index)
         {
             if (tabLabels != null)
@@ -157,6 +192,17 @@ namespace FiveDaysOfHaze.UI
                     if (alokasiPanels[i] != null)
                     {
                         alokasiPanels[i].SetActive(index == 0);
+                    }
+                }
+            }
+
+            if (secondaryPanels != null)
+            {
+                for (var i = 1; i < secondaryPanels.Length; i++)
+                {
+                    if (secondaryPanels[i] != null)
+                    {
+                        secondaryPanels[i].SetActive(i == index);
                     }
                 }
             }
