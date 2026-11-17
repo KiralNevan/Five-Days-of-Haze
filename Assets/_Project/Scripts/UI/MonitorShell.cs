@@ -17,7 +17,7 @@ namespace FiveDaysOfHaze.UI
 
         private static readonly string[] Titles =
         {
-            "RENCANA ALOKASI ANGGARAN BELANJA TIDAK TERDUGA (BTT)",
+            "ALOKASI ANGGARAN PENANGANAN KARHUTLA",
             "PETA SEBARAN TITIK PANAS (HOTSPOT) KALTENG",
             "ARSIP LAPORAN BAWAHAN",
             "LAPORAN HARIAN KE PIMPINAN"

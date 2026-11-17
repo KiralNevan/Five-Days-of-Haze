@@ -25,3 +25,4 @@ MonoBehaviour:
     publik menurun.
   consequenceOnReject: Komandan lapangan kecewa dan mencatat penolakan. Kecurigaan
     meningkat.
+  availableMinute: 600

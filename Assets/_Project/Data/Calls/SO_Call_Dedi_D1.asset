@@ -36,3 +36,4 @@ MonoBehaviour:
     responseText: Prosedur tetap harus dilalui. Surat permohonan resmi dulu.
     flagId: 
   missedRuleId: 
+  ringJitterMinutes: 3

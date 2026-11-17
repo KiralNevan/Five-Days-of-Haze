@@ -18,10 +18,10 @@ namespace FiveDaysOfHaze.Budgeting
         public static BudgetSettings Default => new BudgetSettings
         {
             totalBudget = 310_000_000L,
-            damkar = 60_000_000L,
+            damkar = 62_000_000L,
             waterBombing = 120_000_000L,
             logistik = 85_000_000L,
-            lainLain = 45_000_000L,
+            lainLain = 43_000_000L,
             maxSkimPercent = 15f,
             corruptionPerSkimPercent = 1f,
             damkarWarningShare = 0.20f

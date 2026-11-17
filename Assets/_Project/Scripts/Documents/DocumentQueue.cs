@@ -9,6 +9,10 @@ namespace FiveDaysOfHaze.Documents
 
         public int Count => _documents.Count - _index;
 
+        public int TotalCount => _documents.Count;
+
+        public int ProcessedCount => _index;
+
         public bool IsEmpty => _index >= _documents.Count;
 
         public void Load(IEnumerable<DocumentDefinition> documents)

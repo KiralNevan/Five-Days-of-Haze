@@ -40,6 +40,7 @@ namespace FiveDaysOfHaze.UI
         private DaySummaryView summaryView;
         private OttOverlayView ottView;
         private SipdRevampView sipdRevamp;
+        private MeetingView meetingView;
         private bool ottShown;
 
         public GameSession Session => session;
@@ -64,7 +65,7 @@ namespace FiveDaysOfHaze.UI
             }
 
             session = gameRoot.Session;
-            documentSystem = new DocumentSystem(session.Bus, session.Meters);
+            documentSystem = new DocumentSystem(session.Bus, session.Meters, session.Clock);
             phone = new PhoneSystem(session.Bus, session.Meters, session.Clock);
 
             documentController = gameObject.AddComponent<DocumentDeskController>();
@@ -77,12 +78,16 @@ namespace FiveDaysOfHaze.UI
             session.Bus.Subscribe<BudgetCommitted>(OnBudgetCommitted);
             session.Bus.Subscribe<BudgetChanged>(OnBudgetChanged);
             session.Bus.Subscribe<MeterMaxed>(OnMeterMaxed);
+            session.Bus.Subscribe<MeetingStarted>(OnMeetingStarted);
             monitorShell?.BindBudget(session.Budget);
             monitorShell?.BindBus(session.Bus);
             sipdRevamp = SipdRevampView.Attach(monitorShell, session, overlaySkin, documentSystem);
 
             summaryView = DaySummaryView.Attach(transform, overlaySkin);
             ottView = OttOverlayView.Attach(transform, overlaySkin);
+            meetingView = MeetingView.Attach(transform, overlaySkin);
+            meetingView.ChoiceRequested += OnMeetingChoice;
+            meetingView.CloseRequested += OnMeetingClose;
 
             if (documentView != null)
             {
@@ -101,8 +106,14 @@ namespace FiveDaysOfHaze.UI
         {
             documentSystem.LoadDay(documents);
             phone.LoadDay(calls);
+            if (session.Objectives.Config != null)
+            {
+                session.Meetings.LoadDay(session.Objectives.Config.Meeting);
+            }
+
             documentTotal = documents != null ? documents.Length : 0;
             Refresh();
+            sipdRevamp?.RefreshAll();
         }
 
         private void Update()
@@ -112,6 +123,7 @@ namespace FiveDaysOfHaze.UI
                 return;
             }
 
+            session.Meetings.Tick();
             Refresh();
             UpdateOverlays();
         }
@@ -124,6 +136,13 @@ namespace FiveDaysOfHaze.UI
                 session.Bus.Unsubscribe<BudgetCommitted>(OnBudgetCommitted);
                 session.Bus.Unsubscribe<BudgetChanged>(OnBudgetChanged);
                 session.Bus.Unsubscribe<MeterMaxed>(OnMeterMaxed);
+                session.Bus.Unsubscribe<MeetingStarted>(OnMeetingStarted);
+            }
+
+            if (meetingView != null)
+            {
+                meetingView.ChoiceRequested -= OnMeetingChoice;
+                meetingView.CloseRequested -= OnMeetingClose;
             }
 
             if (documentView != null)
@@ -148,7 +167,16 @@ namespace FiveDaysOfHaze.UI
 
             if (documentSystem.Current == null && !documentSystem.OpenNext())
             {
-                documentView?.ShowEmpty();
+                var nextMinute = documentSystem.NextAvailableMinute;
+                if (nextMinute > 0)
+                {
+                    documentView?.ShowLocked(nextMinute);
+                }
+                else
+                {
+                    documentView?.ShowEmpty();
+                }
+
                 return false;
             }
 
@@ -228,10 +256,56 @@ namespace FiveDaysOfHaze.UI
             ChooseOption(index);
         }
 
+        private void OnMeetingStarted(MeetingStarted evt)
+        {
+            if (session == null || meetingView == null)
+            {
+                return;
+            }
+
+            var meeting = session.Meetings.Current;
+            if (meeting == null)
+            {
+                return;
+            }
+
+            CloseOverlay();
+            player?.SetModalOverlay(true);
+            meetingView.Show(meeting);
+        }
+
+        private void OnMeetingChoice(int index)
+        {
+            var meeting = session != null ? session.Meetings.Current : null;
+            if (meeting == null || meeting.Choices == null || index < 0 || index >= meeting.Choices.Length)
+            {
+                return;
+            }
+
+            var choice = meeting.Choices[index];
+            if (choice == null)
+            {
+                return;
+            }
+
+            var resolved = session.Meetings.Resolve(choice.Id);
+            if (resolved != null)
+            {
+                meetingView?.ShowResult(resolved.ResponseText);
+            }
+        }
+
+        private void OnMeetingClose()
+        {
+            session?.Meetings.Close();
+            meetingView?.Hide();
+            player?.SetModalOverlay(false);
+        }
+
         private void AdvanceAfterStamp()
         {
             Refresh();
-            if (!ShowNextDocument())
+            if (!ShowNextDocument() && documentSystem.NextAvailableMinute <= 0)
             {
                 CloseOverlay();
             }
@@ -382,6 +456,18 @@ namespace FiveDaysOfHaze.UI
 
             lines.Add("Kegiatan selesai: " + completed + "/" + total);
 
+            var currentOrder = int.MaxValue;
+            for (var i = 0; i < all.Count; i++)
+            {
+                var status = all[i];
+                if (!status.IsHidden &&
+                    status.State == ObjectiveState.Active &&
+                    status.Definition.Order > 0)
+                {
+                    currentOrder = Mathf.Min(currentOrder, status.Definition.Order);
+                }
+            }
+
             for (var i = 0; i < all.Count; i++)
             {
                 var status = all[i];
@@ -392,15 +478,27 @@ namespace FiveDaysOfHaze.UI
                         continue;
                     }
                 }
-                else if (status.State == ObjectiveState.Active && !IsUnlocked(all, status))
+                else if (status.State == ObjectiveState.Active)
                 {
-                    continue;
+                    if (status.Definition.Order > 0)
+                    {
+                        if (status.Definition.Order != currentOrder)
+                        {
+                            continue;
+                        }
+                    }
+                    else if (!IsUnlocked(all, status))
+                    {
+                        continue;
+                    }
                 }
 
                 var marker = status.State == ObjectiveState.Completed
                     ? "[x]"
                     : status.State == ObjectiveState.Failed ? "[!]" : "[ ]";
-                var line = marker + " " + status.Title;
+                var line = status.Definition.ScheduledMinute > 0
+                    ? marker + " " + FormatTime(status.Definition.ScheduledMinute) + "  " + status.Title
+                    : marker + " " + status.Title;
 
                 if (status.Definition.Kind == ObjectiveKind.DocumentCount)
                 {
@@ -465,6 +563,13 @@ namespace FiveDaysOfHaze.UI
         private static string FormatMillions(long amount)
         {
             return (amount / 1_000_000L) + "jt";
+        }
+
+        private static string FormatTime(int minuteOfDay)
+        {
+            var hour = Mathf.Clamp(minuteOfDay / 60, 0, 23);
+            var minute = Mathf.Clamp(minuteOfDay % 60, 0, 59);
+            return hour.ToString("00") + ":" + minute.ToString("00");
         }
 
         private void CloseOverlay()

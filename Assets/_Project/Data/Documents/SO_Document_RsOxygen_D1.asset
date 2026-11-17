@@ -25,3 +25,4 @@ MonoBehaviour:
     publik menurun.
   consequenceOnReject: Permohonan ditolak. Rumah sakit mencatat kekurangan oksigen
     dan kecurigaan meningkat.
+  availableMinute: 810

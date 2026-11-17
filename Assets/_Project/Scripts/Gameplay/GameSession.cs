@@ -15,6 +15,7 @@ namespace FiveDaysOfHaze.Gameplay
             State = new GameState(Bus);
             Budget = new BudgetManager(Bus, budgetConfig != null ? budgetConfig.Settings : BudgetSettings.Default);
             Objectives = new ObjectiveSystem(Bus, Meters);
+            Meetings = new MeetingSystem(Bus, Meters, Clock);
             Fire = new FireCondition(Bus, Budget, State);
         }
 
@@ -24,6 +25,7 @@ namespace FiveDaysOfHaze.Gameplay
         public GameState State { get; }
         public BudgetManager Budget { get; }
         public ObjectiveSystem Objectives { get; }
+        public MeetingSystem Meetings { get; }
         public FireCondition Fire { get; }
 
         public void StartNewGame(int day = 1, DayConfig dayConfig = null)
@@ -32,6 +34,7 @@ namespace FiveDaysOfHaze.Gameplay
             State.Reset();
             Budget.Reset();
             Objectives.LoadDay(dayConfig);
+            Meetings.LoadDay(dayConfig != null ? dayConfig.Meeting : null);
             Clock.StartDay(day);
         }
 

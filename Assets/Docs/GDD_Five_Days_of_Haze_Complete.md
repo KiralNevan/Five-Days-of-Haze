@@ -171,6 +171,32 @@ Jika pemain berhasil bertahan hingga hari Jumat pukul 17:00 dengan menjaga **Sus
 
 ---
 
+### Feature \#4: Agenda Harian, Briefing Bertahap, dan Rapat Koordinasi
+
+Hari kerja Arya berjalan dari **09:00 sampai 17:00** dan dipecah menjadi agenda yang muncul satu per satu. Panel **Agenda Kerja Hari Ini** hanya menampilkan kegiatan aktif berikutnya, sementara kegiatan yang sudah selesai atau gagal tetap terlihat sebagai jejak hari itu. Dokumen juga tidak langsung tersedia: setiap berkas memiliki jam masuk meja sendiri sehingga Arya harus mengikuti ritme kantor, bukan menumpuk semua pekerjaan di awal shift.
+
+**Jadwal contoh Hari 1:**
+
+| Waktu | Agenda | Pemicu | Dampak jika terlewat |
+| --- | --- | --- | --- |
+| 09:00 | Baca arsip kemarin, tentukan prioritas, dan sahkan anggaran | Membuka tab arsip **dan** mengunci alokasi anggaran | Kecurigaan naik; prioritas hari itu tidak pernah ditetapkan |
+| 10:00 | Cek proposal yang masuk ke meja | Membuka memo Damkar yang baru tersedia | Kecurigaan naik; kebutuhan lapangan tidak tercatat |
+| 10:40 | Telepon Dedi dari lapangan | Panggilan masuk dengan jitter ±3 menit | Kecurigaan naik; keputusan darurat diambil tanpa Arya |
+| 11:00 | Rapat koordinasi darurat | Rapat dimulai otomatis; jam kantor berhenti | Kecurigaan naik; notulen rapat tidak tercatat |
+| 12:00 | Istirahat sambil memantau titik panas | Membuka tab hotspot | Kecurigaan naik; Arya kehilangan pembaruan lapangan |
+| 13:30 | Cek proposal baru dan laporan lapangan | Membuka surat RS Darurat yang baru tersedia | Kecurigaan naik; bantuan oksigen tidak diproses |
+| 14:10 | Telepon Pak Surya meminta laporan | Panggilan masuk dengan jitter ±4 menit | Kecurigaan naik; atasan mencatat Arya tidak responsif |
+| 15:00 | Kuitansi CV Cahaya Logistik masuk | Berkas baru tersedia di meja | Peluang audit dan kecurigaan meningkat |
+| 15:10 | Telepon Budi dari Mega Sawit | Panggilan masuk dengan jitter ±3 menit | Tawaran lobi tidak terdokumentasi |
+| 15:30 | Susun dan kirim laporan harian | Form laporan dibuka untuk dikirim | Kecurigaan naik; laporan harian tidak diterima pimpinan |
+| 17:00 | Shift berakhir | Jam kantor mencapai 17:00 | Evaluasi akhir hari dijalankan |
+
+**Rapat koordinasi darurat** memakai jendela rapat khusus yang menutupi meja kerja. Saat rapat dimulai, jam kantor dijeda dan kursor dilepas agar Arya bisa memilih keputusan. Jendela rapat menampilkan peserta, agenda, situasi terkini, tiga pilihan keputusan, dan notulen setelah keputusan diambil. Setiap pilihan menerapkan aturan meter (misalnya memprioritaskan titik panas menurunkan kecurigaan, sedangkan menunda keputusan menaikkannya). Tombol **Tutup Rapat** baru muncul setelah keputusan tercatat; menutup rapat menjalankan jam kantor kembali. Selama rapat, tombol Esc tidak menutup jendela agar keputusan tidak terlewat tanpa sengaja.
+
+**Laporan harian** tetap memakai enam isian manual dengan validasi inline. Form boleh diisi lebih awal, tetapi tombol kirim baru aktif setelah pukul **15:30**. Laporan yang mengandung deviasi mencatat risiko audit lebih tinggi, dan penyelesaian laporan menutup agenda terakhir hari itu.
+
+---
+
 ## Aesthetics
 
 ### Art
@@ -189,10 +215,12 @@ Jika pemain berhasil bertahan hingga hari Jumat pukul 17:00 dengan menjaga **Sus
 
 Antarmuka diegetik yang menyatu dengan lingkungan ruang kantor 3D:
 
-* Monitor PC CRT menampilkan portal E-Budgeting multi-tab (Alokasi, Data Hotspot, Realisasi, Pengajuan Darurat).  
+* Monitor PC CRT menampilkan portal SIPD multi-tab (Alokasi Anggaran, Data Hotspot, Arsip, dan Laporan Harian).  
+* Panel **Agenda Kerja Hari Ini** menampilkan satu kegiatan aktif dengan jamnya, lalu menyimpan kegiatan yang sudah selesai atau gagal sebagai riwayat hari itu.  
+* Jendela **Rapat Koordinasi Darurat** menampilkan peserta, agenda, situasi, pilihan keputusan, dan notulen; jam kantor dijeda selama rapat.  
 * Dua indikator terpasang jelas di layar/meja: **Corruption Meter (0% \- 100%)** dan **Suspicion Meter (0% \- 100%)**.  
 * Jam dinding analog di atas meja sebagai pemantau progres shift **09:00 s.d. 17:00**.  
-* Map berkas fisik, kuitansi vendor, telepon kabel, dan stempel meja yang dapat diklik langsung.
+* Map berkas fisik, kuitansi vendor, telepon kabel, dan stempel meja yang dapat diklik langsung; berkas baru muncul sesuai jam masuknya.
 
 ---
 

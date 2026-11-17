@@ -104,12 +104,12 @@ namespace FiveDaysOfHaze.UI
             return root;
         }
 
-        private static Font ResolveFont(Font preferred)
+        internal static Font ResolveFont(Font preferred)
         {
             return preferred != null ? preferred : FallbackFont;
         }
 
-        private static Image NewImage(Transform parent, string name, Color color, Sprite sprite)
+        internal static Image NewImage(Transform parent, string name, Color color, Sprite sprite)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
             go.transform.SetParent(parent, false);
@@ -124,7 +124,7 @@ namespace FiveDaysOfHaze.UI
             return image;
         }
 
-        private static Text NewText(
+        internal static Text NewText(
             Transform parent,
             string name,
             string content,
@@ -149,7 +149,7 @@ namespace FiveDaysOfHaze.UI
             return text;
         }
 
-        private static Button NewButton(
+        internal static Button NewButton(
             Transform parent,
             string name,
             Color accent,
@@ -175,7 +175,7 @@ namespace FiveDaysOfHaze.UI
             return button;
         }
 
-        private static void Stretch(RectTransform rect)
+        internal static void Stretch(RectTransform rect)
         {
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
@@ -183,7 +183,7 @@ namespace FiveDaysOfHaze.UI
             rect.offsetMax = Vector2.zero;
         }
 
-        private static void Center(RectTransform rect, Vector2 size)
+        internal static void Center(RectTransform rect, Vector2 size)
         {
             rect.anchorMin = new Vector2(0.5f, 0.5f);
             rect.anchorMax = new Vector2(0.5f, 0.5f);

@@ -15,6 +15,8 @@ namespace FiveDaysOfHaze.Gameplay
         [SerializeField] private bool optional;
         [SerializeField] private bool hidden;
         [SerializeField] private string missedRuleId;
+        [SerializeField] private int scheduledMinute;
+        [SerializeField] private int order;
 
         public string Id => id;
 
@@ -34,6 +36,10 @@ namespace FiveDaysOfHaze.Gameplay
 
         public string MissedRuleId => missedRuleId;
 
+        public int ScheduledMinute => scheduledMinute;
+
+        public int Order => order;
+
         public void Configure(
             string objectiveId,
             string objectiveTitle,
@@ -43,7 +49,9 @@ namespace FiveDaysOfHaze.Gameplay
             int count,
             bool isOptional,
             bool isHidden,
-            string missedRule)
+            string missedRule,
+            int minuteOfDay = 0,
+            int sequence = 0)
         {
             id = objectiveId;
             title = objectiveTitle;
@@ -54,6 +62,8 @@ namespace FiveDaysOfHaze.Gameplay
             optional = isOptional;
             hidden = isHidden;
             missedRuleId = missedRule;
+            scheduledMinute = minuteOfDay;
+            order = sequence;
         }
     }
 }

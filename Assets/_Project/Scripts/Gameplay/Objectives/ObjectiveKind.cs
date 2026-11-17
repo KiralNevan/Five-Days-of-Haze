@@ -7,6 +7,10 @@ namespace FiveDaysOfHaze.Gameplay
         DocumentCount,
         DocumentApproved,
         CallResolved,
-        HotspotBeforeDocument
+        HotspotBeforeDocument,
+        BriefingReviewed,
+        DocumentOpened,
+        MeetingResolved,
+        ReportSubmitted
     }
 }

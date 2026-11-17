@@ -15,6 +15,7 @@ namespace FiveDaysOfHaze.Phone
         [SerializeField, TextArea(2, 6)] private string[] dialogLines = new string[0];
         [SerializeField] private CallChoice[] choices = new CallChoice[0];
         [SerializeField] private string missedRuleId;
+        [SerializeField] private int ringJitterMinutes;
 
         public string Id => id;
 
@@ -35,6 +36,8 @@ namespace FiveDaysOfHaze.Phone
         public CallChoice[] Choices => choices;
 
         public string MissedRuleId => missedRuleId;
+
+        public int RingJitterMinutes => ringJitterMinutes;
 
         public bool TryGetChoice(string choiceId, out CallChoice choice)
         {
@@ -64,7 +67,8 @@ namespace FiveDaysOfHaze.Phone
             string opening,
             string[] lines,
             CallChoice[] callChoices,
-            string missedRule)
+            string missedRule,
+            int jitterMinutes = 0)
         {
             id = callId;
             day = callDay;
@@ -76,6 +80,7 @@ namespace FiveDaysOfHaze.Phone
             dialogLines = lines ?? new string[0];
             choices = callChoices ?? new CallChoice[0];
             missedRuleId = missedRule;
+            ringJitterMinutes = Mathf.Max(0, jitterMinutes);
         }
     }
 }

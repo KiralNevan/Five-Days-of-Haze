@@ -14,6 +14,7 @@ namespace FiveDaysOfHaze.Documents
         [SerializeField] private string rejectRuleId;
         [SerializeField] private string consequenceOnApprove;
         [SerializeField] private string consequenceOnReject;
+        [SerializeField] private int availableMinute;
 
         public string Id => id;
 
@@ -32,6 +33,8 @@ namespace FiveDaysOfHaze.Documents
         public string ConsequenceOnApprove => consequenceOnApprove;
 
         public string ConsequenceOnReject => consequenceOnReject;
+
+        public int AvailableMinute => availableMinute;
 
         public bool HasRule(bool approved)
         {
@@ -52,7 +55,8 @@ namespace FiveDaysOfHaze.Documents
             string approveRule,
             string rejectRule,
             string consequenceApprove,
-            string consequenceReject)
+            string consequenceReject,
+            int minuteOfDay = 0)
         {
             id = documentId;
             title = documentTitle;
@@ -63,6 +67,7 @@ namespace FiveDaysOfHaze.Documents
             rejectRuleId = rejectRule;
             consequenceOnApprove = consequenceApprove;
             consequenceOnReject = consequenceReject;
+            availableMinute = minuteOfDay;
         }
     }
 }

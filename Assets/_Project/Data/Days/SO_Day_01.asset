@@ -18,56 +18,70 @@ MonoBehaviour:
   airQuality: Sedang
   objectives:
   - id: O1-01
-    title: Buka portal e-budgeting dan periksa anggaran
-    kind: 0
-    targetId: alokasi
-    targetAmount: 0
-    targetCount: 1
-    optional: 0
-    hidden: 0
-    missedRuleId: objective.missed.alokasi_open
-  - id: O1-02
-    title: Alokasikan minimal Rp 62 juta untuk Damkar
-    kind: 1
-    targetId: damkar
-    targetAmount: 62000000
-    targetCount: 1
-    optional: 0
-    hidden: 0
-    missedRuleId: objective.missed.damkar
-  - id: O1-03
-    title: Proses minimal 3 dokumen hari ini
-    kind: 2
+    title: Baca arsip kemarin, tentukan prioritas, dan sahkan anggaran
+    kind: 6
     targetId: 
     targetAmount: 0
-    targetCount: 3
+    targetCount: 1
     optional: 0
     hidden: 0
-    missedRuleId: objective.missed.documents
-  - id: O1-04
-    title: Tangani telepon Dedi pukul 10:40
-    kind: 4
-    targetId: call.dedi_d1
+    missedRuleId: objective.missed.briefing
+    scheduledMinute: 540
+    order: 1
+  - id: O1-02
+    title: Cek proposal yang masuk ke meja
+    kind: 7
+    targetId: doc.damkar_memo.01
     targetAmount: 0
     targetCount: 1
     optional: 0
     hidden: 0
-    missedRuleId: objective.missed.dedi_d1
+    missedRuleId: objective.missed.proposal
+    scheduledMinute: 600
+    order: 2
+  - id: O1-03
+    title: Ikuti rapat koordinasi darurat
+    kind: 8
+    targetId: meeting.rapat_d1
+    targetAmount: 0
+    targetCount: 1
+    optional: 0
+    hidden: 0
+    missedRuleId: objective.missed.meeting
+    scheduledMinute: 660
+    order: 3
+  - id: O1-04
+    title: Istirahat sambil memantau titik panas
+    kind: 0
+    targetId: hotspot
+    targetAmount: 0
+    targetCount: 1
+    optional: 0
+    hidden: 0
+    missedRuleId: objective.missed.hotspot
+    scheduledMinute: 720
+    order: 4
   - id: O1-05
-    title: Setujui bantuan oksigen rumah sakit
-    kind: 3
+    title: Cek proposal baru dan laporan lapangan
+    kind: 7
     targetId: doc.rs_oxygen.01
     targetAmount: 0
     targetCount: 1
-    optional: 1
+    optional: 0
     hidden: 0
-    missedRuleId: 
+    missedRuleId: objective.missed.new_proposals
+    scheduledMinute: 810
+    order: 5
   - id: O1-06
-    title: Periksa hotspot sebelum menyetujui klaim CV
-    kind: 5
-    targetId: doc.cv_receipt.01
+    title: Susun dan kirim laporan harian
+    kind: 9
+    targetId: 
     targetAmount: 0
     targetCount: 1
-    optional: 1
-    hidden: 1
-    missedRuleId: 
+    optional: 0
+    hidden: 0
+    missedRuleId: objective.missed.report
+    scheduledMinute: 930
+    order: 6
+  reportOpenMinute: 930
+  meeting: {fileID: 11400000, guid: 5e6f708192a3b4c5d6e7f8091a2b3c4d, type: 2}

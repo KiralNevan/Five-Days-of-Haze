@@ -13,6 +13,8 @@ namespace FiveDaysOfHaze.Gameplay
         private readonly List<ObjectiveStatus> _statuses = new List<ObjectiveStatus>();
 
         private bool _hotspotOpened;
+        private bool _briefingArchiveOpened;
+        private bool _briefingBudgetCommitted;
 
         public ObjectiveSystem(EventBus bus, MeterSystem meters)
         {
@@ -21,8 +23,12 @@ namespace FiveDaysOfHaze.Gameplay
 
             _bus.Subscribe<TabOpened>(OnTabOpened);
             _bus.Subscribe<BudgetAllocated>(OnBudgetAllocated);
+            _bus.Subscribe<BudgetCommitted>(OnBudgetCommitted);
+            _bus.Subscribe<DocumentOpened>(OnDocumentOpened);
             _bus.Subscribe<DocumentStamped>(OnDocumentStamped);
             _bus.Subscribe<CallResolved>(OnCallResolved);
+            _bus.Subscribe<MeetingResolved>(OnMeetingResolved);
+            _bus.Subscribe<DailyReportSubmitted>(OnDailyReportSubmitted);
             _bus.Subscribe<DayEnded>(OnDayEnded);
         }
 
@@ -41,6 +47,8 @@ namespace FiveDaysOfHaze.Gameplay
             Config = config;
             _statuses.Clear();
             _hotspotOpened = false;
+            _briefingArchiveOpened = false;
+            _briefingBudgetCommitted = false;
 
             if (config != null)
             {
@@ -98,6 +106,12 @@ namespace FiveDaysOfHaze.Gameplay
                 _hotspotOpened = true;
             }
 
+            if (string.Equals(evt.TabId, "arsip", StringComparison.OrdinalIgnoreCase))
+            {
+                _briefingArchiveOpened = true;
+                TryCompleteBriefing();
+            }
+
             for (var i = 0; i < _statuses.Count; i++)
             {
                 var status = _statuses[i];
@@ -136,6 +150,84 @@ namespace FiveDaysOfHaze.Gameplay
                 else
                 {
                     Fail(status);
+                }
+            }
+        }
+
+        private void OnBudgetCommitted(BudgetCommitted evt)
+        {
+            _briefingBudgetCommitted = true;
+            TryCompleteBriefing();
+        }
+
+        private void TryCompleteBriefing()
+        {
+            if (!_briefingArchiveOpened || !_briefingBudgetCommitted)
+            {
+                return;
+            }
+
+            for (var i = 0; i < _statuses.Count; i++)
+            {
+                var status = _statuses[i];
+                if (status.State == ObjectiveState.Active && status.Definition.Kind == ObjectiveKind.BriefingReviewed)
+                {
+                    Complete(status);
+                }
+            }
+        }
+
+        private void OnDocumentOpened(DocumentOpened evt)
+        {
+            for (var i = 0; i < _statuses.Count; i++)
+            {
+                var status = _statuses[i];
+                if (status.State != ObjectiveState.Active || status.Definition.Kind != ObjectiveKind.DocumentOpened)
+                {
+                    continue;
+                }
+
+                var target = status.Definition.TargetId;
+                if (!string.IsNullOrEmpty(target) &&
+                    !string.Equals(target, evt.DocumentId, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                status.Progress++;
+                if (status.Progress >= status.Target)
+                {
+                    Complete(status);
+                }
+            }
+        }
+
+        private void OnMeetingResolved(MeetingResolved evt)
+        {
+            for (var i = 0; i < _statuses.Count; i++)
+            {
+                var status = _statuses[i];
+                if (status.State != ObjectiveState.Active || status.Definition.Kind != ObjectiveKind.MeetingResolved)
+                {
+                    continue;
+                }
+
+                if (string.IsNullOrEmpty(status.Definition.TargetId) ||
+                    string.Equals(status.Definition.TargetId, evt.MeetingId, StringComparison.Ordinal))
+                {
+                    Complete(status);
+                }
+            }
+        }
+
+        private void OnDailyReportSubmitted(DailyReportSubmitted evt)
+        {
+            for (var i = 0; i < _statuses.Count; i++)
+            {
+                var status = _statuses[i];
+                if (status.State == ObjectiveState.Active && status.Definition.Kind == ObjectiveKind.ReportSubmitted)
+                {
+                    Complete(status);
                 }
             }
         }

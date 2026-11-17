@@ -41,3 +41,4 @@ MonoBehaviour:
     responseText: Percakapan ini akan saya laporkan ke pengawas internal.
     flagId: 
   missedRuleId: 
+  ringJitterMinutes: 3
