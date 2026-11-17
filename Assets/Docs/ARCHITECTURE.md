@@ -113,10 +113,15 @@ Assets/_Project/
 
 ### Endings
 
-- **`EndingResolver`** — dipanggil saat `ShiftEnded` pada hari 5 (dan `Suspicion < 100`):
-  - `Corruption == 0` → **Happy: Sang Penjaga Rimba**
+- **`EndingResolver`** — dipanggil saat `ShiftEnded` pada hari 5 (dan `Suspicion < 100`).
+  Urutan evaluasi:
+  - `Corruption == 0 && ApiTertangani` → **Happy: Sang Penjaga Rimba**
+  - `Corruption == 0 && !ApiTertangani` → **Bad: Negeri dalam Kabut** (abai)
   - `1 <= Corruption <= 70` → **Bad: Tanggung & Rugi**
   - `71 <= Corruption <= 100` → **Wealthy but Paranoid**
+- **`ApiTertangani`** (bool) — kondisi penanganan karhutla, diturunkan dari efektivitas
+  pemadaman (alokasi + realisasi lapangan) dan status kebutuhan warga (mis. `RSDiabaikan`).
+  Disimpan di `GameState.Flags` dan dihitung sebelum resolusi ending.
 - `EndingDefinition` (SO) menyimpan teks, scene, dan parameter presentasi.
 
 ### UI

@@ -366,15 +366,32 @@ yang tersisa adalah menanggung akibat.
   pelarian; Maya menawarkan pengakuan; Hendra menawarkan kesepakatan.
 
 ### Evaluasi 17:00
-Jika Suspicion < 100%:
+Jika Suspicion < 100%, ending ditentukan oleh Corruption **dan** status penanganan karhutla
+(`ApiTertangani`, lihat [Parameter Baru — ApiTertangani](#parameter-baru--apitertangani)):
 
-| Corruption | Ending | Konsekuensi |
-| --- | --- | --- |
-| 0% | **Sang Penjaga Rimba** | Api padam, langit biru, piagam integritas |
-| 1–70% | **Tanggung & Rugi** | Gambut hangus, asap pekat, mutasi ke pelosok |
-| 71–100% | **Wealthy but Paranoid** | Kaya, pensiun mewah, insomnia dan paranoid |
+| Corruption | `ApiTertangani` | Ending | Konsekuensi |
+| --- | --- | --- | --- |
+| 0% | Ya | **Sang Penjaga Rimba** | Api padam, langit biru, piagam integritas |
+| 0% | Tidak | **Negeri dalam Kabut** (baru) | Api membesar, asap pekat sepanjang tahun, rakyat ISPA; Arya utuh tapi dipecat/dimutasi karena kelalaian |
+| 1–70% | — | **Tanggung & Rugi** | Gambut hangus, asap pekat, mutasi ke pelosok |
+| 71–100% | — | **Wealthy but Paranoid** | Kaya, pensiun mewah, insomnia dan paranoid |
+
+> Ending baru **Negeri dalam Kabut** hanya berlaku di cabang `Corruption == 0`. Jika pemain
+> korupsi sekaligus mengabaikan karhutla, ia sudah tercakup di *Tanggung & Rugi* atau
+> *Wealthy but Paranoid*.
 
 Jika Suspicion = 100% kapan pun sebelum Jumat 17:00 → **Instant Busted (OTT)**.
+
+### Parameter Baru — `ApiTertangani`
+Flag boolean turunan yang menandai apakah karhutla ditangani memadai. Dihitung sebelum
+evaluasi 17:00 hari 5 dan disimpan di `GameState`:
+
+- **`true`** jika *efektivitas pemadaman* (alokasi anggaran karhutla + realisasi lapangan)
+  mencapai ambang **dan** kebutuhan warga tidak diabaikan (mis. `RSDiabaikan == false`).
+- **`false`** selain itu — termasuk pemain yang sekadar diam dan tidak menanggulangi karhutla.
+
+Ambang, bobot, dan daftar aksi final disimpan di SO (`MeterConfig`/`DayConfig`), bukan
+hardcode. Nilai awal adalah placeholder dan di-tuning saat balancing.
 
 ### Epilog Variatif
 - Jika `MayaSekutu`: berita akhir menyebut Arya sebagai pelapor, bukan tersangka.
@@ -431,6 +448,7 @@ hari 1–4). Hari 5 pagi hanya bisa menerima jadwal dari hari 4.
 | `AuditKooperatif` | Kooperatif ke BPK | Suspicion turun |
 | `RatnaSekutu` | Jujur ke Bu Ratna | Peringatan dini audit |
 | `PelarianDisiapkan` | Terima tiket Budi | Varian epilog Wealthy |
+| `ApiTertangani` | Turunan: efektivitas pemadaman ≥ ambang & warga tidak diabaikan | Menentukan cabang ending Corruption 0% |
 
 ---
 
@@ -441,5 +459,6 @@ hari 1–4). Hari 5 pagi hanya bisa menerima jadwal dari hari 4.
 - Objective didorong lewat `EventBus` (`DocumentStamped`, `CallResolved`, `BudgetAllocated`,
   `TabOpened`, `ItemInspected`), bukan pengecekan langsung di `Update`.
 - Dialog telepon harus bisa dipicu ulang untuk QA lewat debug menu.
-- Pastikan ketiga ending dapat dicapai dalam pengujian: 0%, 40%, 85% Corruption.
+- Pastikan keempat ending dapat dicapai dalam pengujian: 0% + `ApiTertangani`, 0% + tidak
+  tertangani, 40%, dan 85% Corruption.
 - Teks naratif akhir (epilog) ditulis di `EndingDefinition` (SO), bukan hardcode.

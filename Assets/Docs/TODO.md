@@ -25,7 +25,7 @@ sebelum produksi konten penuh. Tandai `[x]` saat selesai.
 - [x] `PhoneSystem`: satu panggilan darurat + satu tawaran suap, opsi dialog.
 - [x] `HUDController`: meter bar, jam, indikator hari.
 - [x] Interaksi 3D dasar: raycast ke Monitor, Berkas, Telepon.
-- [ ] `EndingResolver`: tiga cabang berdasarkan Corruption (tanpa scene akhir dulu).
+- [ ] `EndingResolver`: empat cabang berdasarkan Corruption + `ApiTertangani` (tanpa scene akhir dulu).
 - [ ] Playtest internal: satu shift penuh bisa diselesaikan.
 
 ## M2 — Konten & Siklus 5 Hari
@@ -53,7 +53,7 @@ sebelum produksi konten penuh. Tandai `[x]` saat selesai.
 
 ## M4 — Ending, Meta, dan Polish
 
-- [ ] Scene/adegan ending: Happy, Bad, Wealthy but Paranoid.
+- [ ] Scene/adegan ending: Happy (Sang Penjaga Rimba), Bad (Tanggung & Rugi), Bad (Negeri dalam Kabut), Wealthy but Paranoid.
 - [ ] Urutan OTT game over instan (blitz, dobrakan pintu, konferensi pers) — dipakai ulang untuk `PlayerArrested` dari interogasi inspektur.
 - [ ] `SaveSystem`: simpan/muat per hari, auto-save saat `DayEnded`.
 - [ ] Menu pengaturan: volume, sensitivitas, resolusi, fullscreen.

@@ -68,12 +68,12 @@ Aturan kepemilikan:
 
 ## Minggu 2 — Sistem Penuh & Konten 5 Hari
 
-**Tujuan:** kelima hari bisa dimainkan; tiga ending bisa dipicu lewat debug.
+**Tujuan:** kelima hari bisa dimainkan; empat ending bisa dipicu lewat debug.
 
 ### Stream A — Systems
 - [ ] `BudgetManager`: pagu Rp 10 Miliar, 4 pos, validasi total, event `BudgetChanged`.
 - [ ] Integrasi Budget ↔ Meter (ketimpangan alokasi menaikkan Suspicion).
-- [ ] `EndingResolver`: Happy (0%), Bad (1–70%), Wealthy (71–100%).
+- [ ] `EndingResolver`: Happy (0% + `ApiTertangani`), Bad Negeri dalam Kabut (0% + tidak tertangani), Bad (1–70%), Wealthy (71–100%).
 - [ ] `InstantBusted` saat Suspicion 100% (event + hook presentasi).
 - [ ] `DayConfig` (SO) hari 1–5 + loader.
 - [ ] `SaveSystem` (JSON per hari, auto-save saat `DayEnded`).
@@ -94,7 +94,7 @@ Aturan kepemilikan:
 - [ ] `DocumentView` lengkap (isi, nilai, stempel fisik) dan `PhoneView` (foto, dialog).
 - [ ] Pop-up peringatan dini (ketimpangan anggaran / kebocoran audit).
 
-**Checkpoint W2 (Jumat):** build `w2` — 5 hari playable, save/load jalan, tiga ending
+**Checkpoint W2 (Jumat):** build `w2` — 5 hari playable, save/load jalan, empat ending
 bisa dipicu lewat cheat/debug menu.
 
 ## Minggu 3 — Diegetic Feedback, Audio & Polish
@@ -121,7 +121,7 @@ bisa dipicu lewat cheat/debug menu.
 - [ ] `WindowAtmosphere`: langit, kabut, getaran kaca mengikuti tingkat kebakaran.
 - [ ] Animasi stempel, kursor/tangan, feedback klik.
 - [ ] Audio: musik dark ambient + Sape', SFX stempel/telepon/jam, ambience asap.
-- [ ] Scene/adegan ending: Happy, Bad, Wealthy but Paranoid.
+- [ ] Scene/adegan ending: Happy, Bad (Tanggung & Rugi), Bad (Negeri dalam Kabut), Wealthy but Paranoid.
 - [ ] Urutan OTT game over instan (blitz kamera, dobrakan pintu, konferensi pers).
 - [ ] Overlay interogasi inspektur polisi (nama, pertanyaan, tombol opsi) + indikator peringatan 70% di HUD.
 - [ ] Penempatan inspektur di scene dan pemakaian ulang urutan OTT saat `PlayerArrested`.

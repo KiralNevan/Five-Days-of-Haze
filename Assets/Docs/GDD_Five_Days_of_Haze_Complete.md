@@ -141,9 +141,9 @@ Menunjukkan intensitas sorotan publik, kecurigaan media, audit internal BPK, dan
 * **Instant Busted Game Over (Ambang Batas 100%):**  
   * Jika Suspicion Meter mencapai **100%**, permainan langsung berhenti seketika (*Instant Game Over*) tanpa menunggu hari ke-5 berakhir. Terjadi pemadaman listrik ruangan sesaat, pintu kantor didobrak paksa (*audio shock effect*), disusul serbuan kilatan blitz kamera wartawan dan penyidik kejaksaan/KPK yang membekukan layar pemain dalam konferensi pers penangkapan OTT.
 
-### Feature \#3: Siklus Kampanye 5 Hari & Tiga Cabang Ending Akhir (Jumat Pukul 17:00)
+### Feature \#3: Siklus Kampanye 5 Hari & Empat Cabang Ending Akhir (Jumat Pukul 17:00)
 
-Jika pemain berhasil bertahan hingga hari Jumat pukul 17:00 dengan menjaga **Suspicion Meter tetap berada di bawah 100%**, maka nilai akhir **Corruption Meter** akan mengevaluasi ending permainan:
+Jika pemain berhasil bertahan hingga hari Jumat pukul 17:00 dengan menjaga **Suspicion Meter tetap berada di bawah 100%**, maka nilai akhir **Corruption Meter** dan status penanganan karhutla (**ApiTertangani**) akan mengevaluasi ending permainan:
 
 1. **Happy Ending — Sang Penjaga Rimba (Corruption Meter \= 0%):**  
      
@@ -152,14 +152,19 @@ Jika pemain berhasil bertahan hingga hari Jumat pukul 17:00 dengan menjaga **Sus
 
    
 
-2. **Bad Ending — Tanggung & Rugi (Corruption Meter 1% \- 70%):**  
+2. **Bad Ending — Negeri dalam Kabut (Corruption Meter \= 0% & ApiTertangani \= false):**  
+
+   * **Kondisi:** Pemain tidak mengambil uang haram, tetapi juga tidak menanggulangi karhutla — anggaran pemadaman dan bantuan warga dibiarkan atau disunat.  
+   * **Hasil:** Titik api membesar dan kabut asap menetap sepanjang tahun. Rakyat terus terserang ISPA. Arya tidak kaya dan tidak dipenjara, tetapi dipecat/dimutasi karena kelalaian; langit Kalimantan tetap kelabu.
+
+3. **Bad Ending — Tanggung & Rugi (Corruption Meter 1% \- 70%):**  
      
    * **Kondisi:** Korupsi dilakukan setengah-setengah. Anggaran pemadaman terpotong sehingga operasi lapangan tidak maksimal, namun uang yang dikumpulkan pemain pun tidak seberapa untuk menjamin masa depan.  
    * **Hasil:** Hutan gambut tetap hangus terbakar luas dan kabut asap pekat menyelimuti kota. Rakyat menderita penyakit pernapasan, sementara dompet pemain tidak puas karena hasil korupsi tidak sebanding dengan beban moral dan sanksi mutasi jabatan ke pelosok terpencil.
 
    
 
-3. **Wealthy but Paranoid Ending — Kaya Raya Berbalut Teror (Corruption Meter 71% \- 100%):**  
+4. **Wealthy but Paranoid Ending — Kaya Raya Berbalut Teror (Corruption Meter 71% \- 100%):**  
      
    * **Kondisi:** Pemain sukses menyedot anggaran dalam jumlah masif dan menerima semua suap korporasi sawit tanpa memicu Suspicion Meter menyentuh 100%.  
    * **Hasil:** Hutan gambut hangus rata menjadi tanah siap tanam sawit, menciptakan malapetaka ekologis berkepanjangan bagi warga. Arya berhasil mengamankan miliaran rupiah dan pensiun mewah. Namun, adegan penutup memperlihatkan Arya duduk di rumah mewahnya dalam kondisi batin yang tersiksa: diliputi rasa tidak nyaman, paranoid, insomnia, dan selalu gemetar ketakutan setiap kali mendengar sirine atau ketukan pintu karena bayang-bayang audit dan aparat penegak hukum yang bisa datang sewaktu-waktu.
