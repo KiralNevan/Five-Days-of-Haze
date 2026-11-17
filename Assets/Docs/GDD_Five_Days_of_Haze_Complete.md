@@ -16,7 +16,7 @@
 
 ### Summary
 
-*Five Days of Haze* menempatkan pemain di balik meja kerja Kepala Bagian Pengalokasian Anggaran Satgas Karhutla selama **5 hari kerja krisis (Senin s.d. Jumat, pukul 09:00 s.d. 17:00)**. Di monitor PC, ribuan hektar gambut Kalimantan membara dan ribuan warga terserang ISPA. Di atas meja kerja, pemain mengendalikan pagu dana darurat Rp 10 Miliar. Setiap jam kantor berjalan, pemain menghadapi pilihan moral: menyalurkan anggaran penuh untuk armada water bombing dan tim damkar, atau menyunat dana demi rekening pribadi.
+*Five Days of Haze* menempatkan pemain di balik meja kerja Kepala Bagian Pengalokasian Anggaran Satgas Karhutla selama **5 hari kerja krisis (Senin s.d. Jumat, pukul 09:00 s.d. 17:00)**. Di monitor PC, ribuan hektar gambut Kalimantan membara dan ribuan warga terserang ISPA. Di atas meja kerja, pemain mengendalikan anggaran dana darurat Rp 10 Miliar. Setiap jam kantor berjalan, pemain menghadapi pilihan moral: menyalurkan anggaran penuh untuk armada water bombing dan tim damkar, atau menyunat dana demi rekening pribadi.
 
 Game ini menerapkan dua meteran inti yang bekerja berdampingan:
 
@@ -46,7 +46,7 @@ Perpaduan **Narrative Bureaucracy Simulator**, **Resource Management**, dan **Te
 
 ### Story (Overview)
 
-Pemain berperan sebagai Arya, pejabat perbendaharaan yang baru dimutasi ke pos krisis Karhutla Kalimantan Tengah dengan pagu Rp 10 Miliar. Di balik bencana kemarau, jejaring pemodal sawit sengaja membakar lahan gambut untuk efisiensi modal tanam. Arya berada di pusaran dua tekanan: desakan logistik damkar dan korban ISPA lapangan, versus tawaran *cashback* fiktif dan koper pelicin dari korporasi. Arya bebas memilih jalur integritas murni atau memperkaya diri, namun akumulasi kecurigaan publik dan aparat yang tidak terkendali akan menghentikan kariernya di tengah jalan.
+Pemain berperan sebagai Arya, pejabat perbendaharaan yang baru dimutasi ke pos krisis Karhutla Kalimantan Tengah dengan anggaran Rp 10 Miliar. Di balik bencana kemarau, jejaring pemodal sawit sengaja membakar lahan gambut untuk efisiensi modal tanam. Arya berada di pusaran dua tekanan: desakan logistik damkar dan korban ISPA lapangan, versus tawaran *cashback* fiktif dan koper pelicin dari korporasi. Arya bebas memilih jalur integritas murni atau memperkaya diri, namun akumulasi kecurigaan publik dan aparat yang tidak terkendali akan menghentikan kariernya di tengah jalan.
 
 ### Unique Selling Points
 
@@ -61,7 +61,7 @@ Pemain berperan sebagai Arya, pejabat perbendaharaan yang baru dimutasi ke pos k
 
 ### Main Story Overview & Setting
 
-Berlatar di Ruang 304 Kantor Satgas Penanggulangan Karhutla Daerah. Di hadapan Arya terbentang pagu darurat Rp 10 Miliar untuk dikelola selama 5 hari (09:00 s.d. 17:00). Seiring hari berganti, kebakaran gambut bawah tanah semakin meluas dan melepaskan partikel beracun PM2.5 ke pemukiman.
+Berlatar di Ruang 304 Kantor Satgas Penanggulangan Karhutla Daerah. Di hadapan Arya terbentang anggaran darurat Rp 10 Miliar untuk dikelola selama 5 hari (09:00 s.d. 17:00). Seiring hari berganti, kebakaran gambut bawah tanah semakin meluas dan melepaskan partikel beracun PM2.5 ke pemukiman.
 
 Konsorsium perkebunan sawit (*PT Mega Sawit Nusantara*) bersama vendor rekanan menyusupkan tawaran kuitansi fiktif, komisi pengadaan armada usang, dan memo pembatalan segel lahan. Arya harus bermanuver di antara instruksi kompromistis pimpinan dinas, jeritan tim damkar darat, serta ancaman kebocoran audit investigasi media sebelum lonceng jam 17:00 hari Jumat berbunyi.
 
@@ -84,7 +84,7 @@ Pemain berinteraksi melalui 3 stasiun fisik meja:
 1. **Arahkan Tangan / Kursor ke Monitor PC (Pusat Data Intelijen & E-Budgeting):**  
      
    * Mengklik layar monitor CRT membuka antarmuka sistem operasi retro yang memuat 4 tab navigasi utama:  
-     * **Tab Alokasi Anggaran (E-Budgeting):** Mengelola pembagian pagu BTT Rp 10 Miliar ke 4 pos (Damkar Lapangan, Water Bombing, Bantuan Logistik/Masker Warga, dan Lain-lain) lengkap dengan grafik diagram lingkaran (*pie chart*) dan slider penyesuaian dana/sunat anggaran.  
+     * **Tab Alokasi Anggaran (E-Budgeting):** Mengelola pembagian anggaran BTT Rp 10 Miliar ke 4 pos (Damkar Lapangan, Water Bombing, Bantuan Logistik/Masker Warga, dan Lain-lain) lengkap dengan grafik diagram lingkaran (*pie chart*) dan slider penyesuaian dana/sunat anggaran.  
      * **Tab Data Hotspot (Intelijen Bencana):** Menampilkan peta satelit Kalimantan dengan sebaran titik api merah interaktif dan indikator konsentrasi asap PM2.5 di setiap kabupaten. Pemain menggunakannya untuk memvalidasi apakah klaim bantuan darurat di lapangan sesuai dengan kondisi riil kebakaran.  
      * **Tab Laporan Realisasi:** Meninjau rekam jejak serapan anggaran harian yang telah dikonfirmasi dan melihat persentase efektivitas pemadaman di tiap sektor.  
      * **Tab Pengajuan Darurat:** Berisi daftar antrean proposal elektronik dari instansi terkait, rumah sakit daerah, dan posko bencana yang menunggu disposisi pencairan dana.  
@@ -141,9 +141,9 @@ Menunjukkan intensitas sorotan publik, kecurigaan media, audit internal BPK, dan
 * **Instant Busted Game Over (Ambang Batas 100%):**  
   * Jika Suspicion Meter mencapai **100%**, permainan langsung berhenti seketika (*Instant Game Over*) tanpa menunggu hari ke-5 berakhir. Terjadi pemadaman listrik ruangan sesaat, pintu kantor didobrak paksa (*audio shock effect*), disusul serbuan kilatan blitz kamera wartawan dan penyidik kejaksaan/KPK yang membekukan layar pemain dalam konferensi pers penangkapan OTT.
 
-### Feature \#3: Siklus Kampanye 5 Hari & Tiga Cabang Ending Akhir (Jumat Pukul 17:00)
+### Feature \#3: Siklus Kampanye 5 Hari & Empat Cabang Ending Akhir (Jumat Pukul 17:00)
 
-Jika pemain berhasil bertahan hingga hari Jumat pukul 17:00 dengan menjaga **Suspicion Meter tetap berada di bawah 100%**, maka nilai akhir **Corruption Meter** akan mengevaluasi ending permainan:
+Jika pemain berhasil bertahan hingga hari Jumat pukul 17:00 dengan menjaga **Suspicion Meter tetap berada di bawah 100%**, maka nilai akhir **Corruption Meter** dan status penanganan karhutla (**ApiTertangani**) akan mengevaluasi ending permainan:
 
 1. **Happy Ending — Sang Penjaga Rimba (Corruption Meter \= 0%):**  
      
@@ -152,14 +152,19 @@ Jika pemain berhasil bertahan hingga hari Jumat pukul 17:00 dengan menjaga **Sus
 
    
 
-2. **Bad Ending — Tanggung & Rugi (Corruption Meter 1% \- 70%):**  
+2. **Bad Ending — Negeri dalam Kabut (Corruption Meter \= 0% & ApiTertangani \= false):**  
+
+   * **Kondisi:** Pemain tidak mengambil uang haram, tetapi juga tidak menanggulangi karhutla — anggaran pemadaman dan bantuan warga dibiarkan atau disunat.  
+   * **Hasil:** Titik api membesar dan kabut asap menetap sepanjang tahun. Rakyat terus terserang ISPA. Arya tidak kaya dan tidak dipenjara, tetapi dipecat/dimutasi karena kelalaian; langit Kalimantan tetap kelabu.
+
+3. **Bad Ending — Tanggung & Rugi (Corruption Meter 1% \- 70%):**  
      
    * **Kondisi:** Korupsi dilakukan setengah-setengah. Anggaran pemadaman terpotong sehingga operasi lapangan tidak maksimal, namun uang yang dikumpulkan pemain pun tidak seberapa untuk menjamin masa depan.  
    * **Hasil:** Hutan gambut tetap hangus terbakar luas dan kabut asap pekat menyelimuti kota. Rakyat menderita penyakit pernapasan, sementara dompet pemain tidak puas karena hasil korupsi tidak sebanding dengan beban moral dan sanksi mutasi jabatan ke pelosok terpencil.
 
    
 
-3. **Wealthy but Paranoid Ending — Kaya Raya Berbalut Teror (Corruption Meter 71% \- 100%):**  
+4. **Wealthy but Paranoid Ending — Kaya Raya Berbalut Teror (Corruption Meter 71% \- 100%):**  
      
    * **Kondisi:** Pemain sukses menyedot anggaran dalam jumlah masif dan menerima semua suap korporasi sawit tanpa memicu Suspicion Meter menyentuh 100%.  
    * **Hasil:** Hutan gambut hangus rata menjadi tanah siap tanam sawit, menciptakan malapetaka ekologis berkepanjangan bagi warga. Arya berhasil mengamankan miliaran rupiah dan pensiun mewah. Namun, adegan penutup memperlihatkan Arya duduk di rumah mewahnya dalam kondisi batin yang tersiksa: diliputi rasa tidak nyaman, paranoid, insomnia, dan selalu gemetar ketakutan setiap kali mendengar sirine atau ketukan pintu karena bayang-bayang audit dan aparat penegak hukum yang bisa datang sewaktu-waktu.

@@ -80,9 +80,9 @@ Assets/_Project/
 
 ### Budgeting
 
-- **`BudgetManager`** — memegang pagu total Rp 10 Miliar dan alokasi per pos:
+- **`BudgetManager`** — memegang anggaran total Rp 10 Miliar dan alokasi per pos:
   `Damkar Lapangan`, `Water Bombing`, `Bantuan Logistik/Masker`, `Lain-lain`.
-  Menyediakan `Allocate(category, amount)` dengan validasi total ≤ pagu.
+  Menyediakan `Allocate(category, amount)` dengan validasi total ≤ anggaran.
   Event `BudgetChanged` dipakai meter dan UI.
 - **`BudgetCategory`** — enum + metadata (nama, ikon, dampak dasar ke efektivitas pemadaman).
 
@@ -113,10 +113,15 @@ Assets/_Project/
 
 ### Endings
 
-- **`EndingResolver`** — dipanggil saat `ShiftEnded` pada hari 5 (dan `Suspicion < 100`):
-  - `Corruption == 0` → **Happy: Sang Penjaga Rimba**
+- **`EndingResolver`** — dipanggil saat `ShiftEnded` pada hari 5 (dan `Suspicion < 100`).
+  Urutan evaluasi:
+  - `Corruption == 0 && ApiTertangani` → **Happy: Sang Penjaga Rimba**
+  - `Corruption == 0 && !ApiTertangani` → **Bad: Negeri dalam Kabut** (abai)
   - `1 <= Corruption <= 70` → **Bad: Tanggung & Rugi**
   - `71 <= Corruption <= 100` → **Wealthy but Paranoid**
+- **`ApiTertangani`** (bool) — kondisi penanganan karhutla, diturunkan dari efektivitas
+  pemadaman (alokasi + realisasi lapangan) dan status kebutuhan warga (mis. `RSDiabaikan`).
+  Disimpan di `GameState.Flags` dan dihitung sebelum resolusi ending.
 - `EndingDefinition` (SO) menyimpan teks, scene, dan parameter presentasi.
 
 ### UI
@@ -178,7 +183,7 @@ diuji lewat EditMode test.
 
 ## Pengujian
 
-- **EditMode test** untuk logika murni: `BudgetManager` (batas pagu), `MeterSystem`
+- **EditMode test** untuk logika murni: `BudgetManager` (batas anggaran), `MeterSystem`
   (clamp & ambang), `EndingResolver` (tiga cabang), validasi dokumen.
 - **PlayMode test** untuk alur satu hari: dokumen → stempel → meter → jam.
 - Framework: Unity Test Framework `1.6.0` (sudah terpasang).

@@ -3,7 +3,7 @@
 Narrative Bureaucracy Simulator / Resource Management / Tension Survival.
 
 Pemain berperan sebagai **Arya**, Kepala Bagian Pengalokasian Anggaran Satgas Karhutla,
-yang harus mengelola pagu darurat **Rp 10 Miliar** selama **5 hari kerja (Senin–Jumat,
+yang harus mengelola anggaran darurat **Rp 10 Miliar** selama **5 hari kerja (Senin–Jumat,
 09:00–17:00)** sambil menyeimbangkan integritas, tekanan lapangan, dan sorotan publik.
 
 - **Engine:** Unity `6000.3.28f1` (Unity 6.3 LTS)

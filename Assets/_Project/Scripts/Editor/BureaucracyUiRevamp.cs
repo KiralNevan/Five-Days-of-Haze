@@ -1,5 +1,8 @@
 using System;
 using System.IO;
+using FiveDaysOfHaze.Budgeting;
+using FiveDaysOfHaze.Gameplay;
+using FiveDaysOfHaze.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -17,6 +20,7 @@ namespace FiveDaysOfHaze.Editor
         private const string OfficeUiFolder = "Assets/_Project/UI/Office";
         private const string GeneratedFolder = "Assets/_Project/UI/Generated";
         private const string FontFolder = "Assets/_Project/UI/ThirdParty/Fonts";
+        private const string BudgetConfigPath = "Assets/_Project/Data/Config/BudgetConfig.asset";
         private const string PaperTexturePath = "Assets/_Project/Art/ThirdParty/AmbientCG/Paper001/Paper001_2K-JPG_Color.jpg";
 
         // Palet Naskah Dinas & Kertas HVS
@@ -100,6 +104,7 @@ namespace FiveDaysOfHaze.Editor
             }
 
             EnsureGeneratedAssets();
+            EnsureBudgetConfig();
             UiSkin skin = LoadSkin();
 
             RevampDocumentCanvas(skin);
@@ -593,7 +598,7 @@ namespace FiveDaysOfHaze.Editor
             }
 
             SetTextRect(canvas, "Content_Sub", new Vector2(352f, -124f), new Vector2(680f, 38f));
-            SetText(canvas, "Content_Sub", "Hari 1  \u2022  09:00 WIB  \u2022  Pagu Tahap 1: Rp 310.000.000", AppTextSub);
+            SetText(canvas, "Content_Sub", "Hari 1  \u2022  09:00 WIB  \u2022  Anggaran Tahap 1: Rp 310.000.000", AppTextSub);
             StyleText(canvas, "Content_Sub", skin.Sans, 14, AppTextSub, TextAnchor.MiddleLeft, 1f, true, 11, 14);
 
             // 4. Lima Kartu KPI Putih Mengapung di Bawah Hero (persis layout 5 kartu BPS)
@@ -602,31 +607,35 @@ namespace FiveDaysOfHaze.Editor
                 BuildHeroKpiCards(terminalTf, skin);
             }
 
-            // 5. Area Kerja Bawah (Tabel Anggaran + Rekapitulasi Pagu)
+            // 5. Area Kerja Bawah (Tabel Anggaran + Rekapitulasi Anggaran)
             SetRect(canvas, "Table_Panel", new Vector2(34f, -342f), new Vector2(1056f, 428f));
             SetImage(canvas, "Table_Panel", AppPanel);
             AddBoxOutline(canvas, "Table_Panel", AppGrid);
 
             SetImage(canvas, "Table_Head", AppTableHead);
-            SetText(canvas, "H_KODE", "KODE REK.", AppText);
-            SetText(canvas, "H_PROGRAM", "URAIAN PROGRAM / KEGIATAN", AppText);
-            SetText(canvas, "H_PAGU", "PAGU ANGGARAN", AppText);
+            SetText(canvas, "H_KODE", "KODE", AppText);
+            SetText(canvas, "H_PROGRAM", "POS ANGGARAN", AppText);
+            SetText(canvas, "H_ANGGARAN", "ANGGARAN", AppText);
             SetText(canvas, "H_STATUS", "STATUS", AppText);
+            SetTextRect(canvas, "H_KODE", new Vector2(16f, 0f), new Vector2(90f, 40f));
+            SetTextRect(canvas, "H_PROGRAM", new Vector2(110f, 0f), new Vector2(390f, 40f));
+            SetTextRect(canvas, "H_ANGGARAN", new Vector2(510f, 0f), new Vector2(200f, 40f));
+            SetTextRect(canvas, "H_STATUS", new Vector2(830f, 0f), new Vector2(190f, 40f));
             StyleText(canvas, "H_KODE", skin.SansBold, 12, AppText, TextAnchor.MiddleLeft, 1f, true, 10, 12);
             StyleText(canvas, "H_PROGRAM", skin.SansBold, 12, AppText, TextAnchor.MiddleLeft, 1f, true, 10, 12);
-            StyleText(canvas, "H_PAGU", skin.SansBold, 12, AppText, TextAnchor.MiddleRight, 1f, true, 10, 12);
+            StyleText(canvas, "H_ANGGARAN", skin.SansBold, 12, AppText, TextAnchor.MiddleRight, 1f, true, 10, 12);
             StyleText(canvas, "H_STATUS", skin.SansBold, 12, AppText, TextAnchor.MiddleCenter, 1f, true, 10, 12);
 
             string[] kodes = { "5.1.02.01", "5.1.02.02", "5.1.02.03", "5.1.02.99" };
             string[] progs =
             {
-                "Bantuan Logistik Korban Kabut Asap",
-                "Pengadaan APD & Masker Medis N95",
-                "Perbaikan Sarpras Posko Damkar Distrik",
-                "Operasional Sekretariat Satgas Darurat"
+                "Damkar Lapangan",
+                "Water Bombing",
+                "Logistik & Masker Warga",
+                "Lain-lain / Operasional"
             };
-            string[] pagus = { "Rp 120.000.000", "Rp 85.000.000", "Rp 60.000.000", "Rp 45.000.000" };
-            string[] statuses = { "DISETUJUI", "DISETUJUI", "VERIFIKASI", "TERKUNCI" };
+            string[] amounts = { "Rp 60.000.000", "Rp 120.000.000", "Rp 85.000.000", "Rp 45.000.000" };
+            string[] statuses = { "AKTIF", "AKTIF", "AKTIF", "AKTIF" };
 
             Transform tablePanel = FindDeep(canvas.transform, "Table_Panel");
             for (var r = 0; r < 4; r++)
@@ -637,27 +646,26 @@ namespace FiveDaysOfHaze.Editor
                 SetRect(canvas, "Table_Row_Line_" + r, new Vector2(0f, y - 49f), new Vector2(1056f, 1f));
                 SetImage(canvas, "Table_Row_Line_" + r, AppGrid);
 
-                SetTextRect(canvas, "R_" + r + "_KODE", new Vector2(20f, y), new Vector2(120f, 50f));
-                SetTextRect(canvas, "R_" + r + "_PROG", new Vector2(150f, y), new Vector2(450f, 50f));
-                SetTextRect(canvas, "R_" + r + "_PAGU", new Vector2(610f, y), new Vector2(216f, 50f));
-                SetTextRect(canvas, "R_" + r + "_STATUS", new Vector2(856f, y), new Vector2(170f, 50f));
+                SetTextRect(canvas, "R_" + r + "_KODE", new Vector2(16f, y - 2f), new Vector2(90f, 24f));
+                SetTextRect(canvas, "R_" + r + "_PROG", new Vector2(110f, y - 2f), new Vector2(390f, 24f));
+                SetTextRect(canvas, "R_" + r + "_ANGGARAN", new Vector2(510f, y - 2f), new Vector2(200f, 24f));
+                SetTextRect(canvas, "R_" + r + "_STATUS", new Vector2(830f, y - 14f), new Vector2(190f, 26f));
 
                 Color rowText = r == 3 ? AppTextMuted : AppText;
                 SetText(canvas, "R_" + r + "_KODE", kodes[r], rowText);
                 SetText(canvas, "R_" + r + "_PROG", progs[r], rowText);
-                SetText(canvas, "R_" + r + "_PAGU", pagus[r], rowText);
-                SetText(canvas, "R_" + r + "_STATUS", statuses[r], r == 2 ? AppWarnText : r == 3 ? AppTextSub : AppGreenText);
+                SetText(canvas, "R_" + r + "_ANGGARAN", amounts[r], rowText);
+                SetText(canvas, "R_" + r + "_STATUS", statuses[r], AppGreenText);
 
-                StyleText(canvas, "R_" + r + "_KODE", skin.Mono, 14, rowText, TextAnchor.MiddleLeft, 1f, true, 11, 14);
-                StyleText(canvas, "R_" + r + "_PROG", skin.Sans, 15, rowText, TextAnchor.MiddleLeft, 1f, true, 11, 15);
-                StyleText(canvas, "R_" + r + "_PAGU", skin.MonoBold, 14, rowText, TextAnchor.MiddleRight, 1f, true, 11, 14);
-                StyleText(canvas, "R_" + r + "_STATUS", skin.SansBold, 11, r == 2 ? AppWarnText : r == 3 ? AppTextSub : AppGreenText, TextAnchor.MiddleCenter, 1f, true, 9, 11);
+                StyleText(canvas, "R_" + r + "_KODE", skin.Mono, 13, rowText, TextAnchor.MiddleLeft, 1f, true, 10, 13);
+                StyleText(canvas, "R_" + r + "_PROG", skin.Sans, 14, rowText, TextAnchor.MiddleLeft, 1f, true, 10, 14);
+                StyleText(canvas, "R_" + r + "_ANGGARAN", skin.MonoBold, 14, rowText, TextAnchor.MiddleRight, 1f, true, 10, 14);
+                StyleText(canvas, "R_" + r + "_STATUS", skin.SansBold, 10, AppGreenText, TextAnchor.MiddleCenter, 1f, true, 9, 10);
 
                 if (tablePanel != null)
                 {
                     RemoveChild(tablePanel, "R_" + r + "_StatusPill");
-                    Color pillBg = r == 2 ? AppWarnBg : r == 3 ? AppSlateBadgeBg : AppGreenBg;
-                    GameObject pill = AddImage(tablePanel, "R_" + r + "_StatusPill", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(874f, y - 11f), new Vector2(134f, 28f), pillBg, skin.PanelSmall, Image.Type.Sliced);
+                    GameObject pill = AddImage(tablePanel, "R_" + r + "_StatusPill", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(830f, y - 14f), new Vector2(190f, 26f), AppGreenBg, skin.PanelSmall, Image.Type.Sliced);
                     Transform statusTxt = FindDeep(tablePanel, "R_" + r + "_STATUS");
                     if (statusTxt != null)
                     {
@@ -689,10 +697,10 @@ namespace FiveDaysOfHaze.Editor
             SetTextRect(canvas, "Log_3", new Vector2(34f, -344f), new Vector2(960f, 22f));
             SetTextRect(canvas, "Log_Foot", new Vector2(34f, -378f), new Vector2(960f, 20f));
 
-            SetText(canvas, "Log_Title", "CATATAN AUDIT SISTEM", AppText);
-            SetText(canvas, "Log_1", "09:00 WIB  \u2022  Sesi bendahara BTT dibuka oleh BPKAD Kalimantan Tengah", AppTextSub);
-            SetText(canvas, "Log_2", "09:04 WIB  \u2022  Sinkronisasi pagu tahap 1 selesai diverifikasi", AppTextSub);
-            SetText(canvas, "Log_3", "09:12 WIB  \u2022  Berkas masuk No. 047/KUIT-BTT/BPBD/VII/2025 menunggu disposisi", AppTextSub);
+            SetText(canvas, "Log_Title", "CATATAN ALOKASI & AUDIT SISTEM", AppText);
+            SetText(canvas, "Log_1", "POS: Damkar Rp 60.000.000  |  Water Bombing Rp 120.000.000", AppTextSub);
+            SetText(canvas, "Log_2", "LOGISTIK: Rp 85.000.000  |  LAIN-LAIN: Rp 45.000.000  |  POTONGAN: Rp 0", AppTextSub);
+            SetText(canvas, "Log_3", "STATUS: Draf alokasi. Perubahan belum disahkan dan belum mengikat.", AppTextSub);
             SetText(canvas, "Log_Foot", "Seluruh transaksi tercatat otomatis untuk pemeriksaan Inspektorat Daerah & BPK.", AppTextMuted);
 
             StyleText(canvas, "Log_Title", skin.SansBold, 12, AppText, TextAnchor.MiddleLeft, 1f, true, 10, 12);
@@ -707,17 +715,24 @@ namespace FiveDaysOfHaze.Editor
             AddBoxOutline(canvas, "Summary_Panel", AppGrid);
             SetImage(canvas, "Summary_Line", AppGrid);
 
-            SetText(canvas, "Summary_Title", "REKAPITULASI PAGU BTT", AppText);
-            SetText(canvas, "Summary_TotalLabel", "TOTAL PAGU TAHAP 1", AppTextMuted);
+            SetText(canvas, "Summary_Title", "ALOKASI ANGGARAN BTT", AppText);
+            SetText(canvas, "Summary_TotalLabel", "TOTAL ANGGARAN", AppTextMuted);
             SetText(canvas, "Summary_Total", "Rp 310.000.000", AppText);
-            SetText(canvas, "Summary_AbsLabel", "SERAPAN ANGGARAN", AppTextMuted);
-            SetText(canvas, "Summary_Abs", "0%", AppWarnText);
+            SetText(canvas, "Summary_AbsLabel", "POTONGAN (SKIM)", AppTextMuted);
+            SetText(canvas, "Summary_Abs", "Rp 0 (0%)", AppWarnText);
+            SetText(canvas, "Summary_SisaLabel", "ANGGARAN EFEKTIF", AppTextMuted);
+            SetText(canvas, "Summary_Sisa", "Rp 310.000.000", AppText);
+            SetTextRect(canvas, "Summary_Title", new Vector2(18f, -10f), new Vector2(322f, 22f));
+            SetTextRect(canvas, "Summary_TotalLabel", new Vector2(160f, -40f), new Vector2(180f, 16f));
+            SetTextRect(canvas, "Summary_Total", new Vector2(160f, -56f), new Vector2(180f, 24f));
+            SetTextRect(canvas, "Summary_AbsLabel", new Vector2(160f, -84f), new Vector2(180f, 16f));
+            SetTextRect(canvas, "Summary_Abs", new Vector2(160f, -100f), new Vector2(180f, 22f));
+            SetTextRect(canvas, "Summary_SisaLabel", new Vector2(160f, -126f), new Vector2(180f, 16f));
+            SetTextRect(canvas, "Summary_Sisa", new Vector2(160f, -142f), new Vector2(180f, 22f));
             SetRect(canvas, "Summary_Track", new Vector2(22f, -172f), new Vector2(314f, 12f));
             SetRect(canvas, "Summary_Fill", new Vector2(22f, -172f), new Vector2(4f, 12f));
             SetImage(canvas, "Summary_Track", new Color(0.886f, 0.910f, 0.941f, 1f));
             SetImage(canvas, "Summary_Fill", AppAccent);
-            SetText(canvas, "Summary_SisaLabel", "SISA ANGGARAN", AppTextMuted);
-            SetText(canvas, "Summary_Sisa", "Rp 310.000.000", AppText);
 
             Transform summaryPanel = FindDeep(canvas.transform, "Summary_Panel");
             if (summaryPanel != null)
@@ -729,27 +744,27 @@ namespace FiveDaysOfHaze.Editor
                 }
             }
 
-            SetRect(canvas, "Summary_WarnBg", new Vector2(22f, -248f), new Vector2(314f, 90f));
+            SetRect(canvas, "Summary_WarnBg", new Vector2(18f, -214f), new Vector2(322f, 82f));
             SetImage(canvas, "Summary_WarnBg", AppWarnBoxBg);
             AddBoxOutline(canvas, "Summary_WarnBg", AppWarnBorder);
 
-            SetTextRect(canvas, "Summary_Warn1", new Vector2(36f, -258f), new Vector2(286f, 22f));
-            SetTextRect(canvas, "Summary_Warn2", new Vector2(36f, -282f), new Vector2(286f, 46f));
-            SetText(canvas, "Summary_Warn1", "PERHATIAN PEJABAT", AppWarnText);
-            SetText(canvas, "Summary_Warn2", "Alokasikan dana prioritas sebelum pukul 12:00 WIB.", AppWarnText);
-            SetTextRect(canvas, "Summary_Foot", new Vector2(22f, -392f), new Vector2(314f, 22f));
+            SetTextRect(canvas, "Summary_Warn1", new Vector2(30f, -222f), new Vector2(298f, 18f));
+            SetTextRect(canvas, "Summary_Warn2", new Vector2(30f, -242f), new Vector2(298f, 48f));
+            SetText(canvas, "Summary_Warn1", "ALOKASI BELUM DISAHKAN", AppWarnText);
+            SetText(canvas, "Summary_Warn2", "Geser slider pos, atur potongan, lalu tekan SAHKAN ALOKASI.", AppWarnText);
+            SetTextRect(canvas, "Summary_Foot", new Vector2(18f, -378f), new Vector2(322f, 20f));
             SetText(canvas, "Summary_Foot", "Verifikasi: BPKAD Provinsi Kalimantan Tengah", AppTextMuted);
 
-            StyleText(canvas, "Summary_Title", skin.SansBold, 14, AppText, TextAnchor.MiddleLeft, 1f, true, 11, 14);
-            StyleText(canvas, "Summary_TotalLabel", skin.SansBold, 11, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
-            StyleText(canvas, "Summary_Total", skin.MonoBold, 24, AppText, TextAnchor.MiddleLeft, 1f, true, 16, 24);
-            StyleText(canvas, "Summary_AbsLabel", skin.SansBold, 11, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
-            StyleText(canvas, "Summary_Abs", skin.MonoBold, 17, AppWarnText, TextAnchor.MiddleRight, 1f, true, 12, 17);
-            StyleText(canvas, "Summary_SisaLabel", skin.SansBold, 11, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
-            StyleText(canvas, "Summary_Sisa", skin.MonoBold, 15, AppText, TextAnchor.MiddleRight, 1f, true, 11, 15);
-            StyleText(canvas, "Summary_Warn1", skin.SansBold, 12, AppWarnText, TextAnchor.MiddleLeft, 1f, true, 10, 12);
-            StyleText(canvas, "Summary_Warn2", skin.Sans, 13, AppWarnText, TextAnchor.UpperLeft, 1.15f, true, 10, 13);
-            StyleText(canvas, "Summary_Foot", skin.Sans, 11, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
+            StyleText(canvas, "Summary_Title", skin.SansBold, 13, AppText, TextAnchor.MiddleLeft, 1f, true, 10, 13);
+            StyleText(canvas, "Summary_TotalLabel", skin.SansBold, 9, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 8, 9);
+            StyleText(canvas, "Summary_Total", skin.MonoBold, 15, AppText, TextAnchor.MiddleLeft, 1f, true, 11, 15);
+            StyleText(canvas, "Summary_AbsLabel", skin.SansBold, 9, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 8, 9);
+            StyleText(canvas, "Summary_Abs", skin.MonoBold, 13, AppWarnText, TextAnchor.MiddleLeft, 1f, true, 10, 13);
+            StyleText(canvas, "Summary_SisaLabel", skin.SansBold, 9, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 8, 9);
+            StyleText(canvas, "Summary_Sisa", skin.MonoBold, 13, AppText, TextAnchor.MiddleLeft, 1f, true, 10, 13);
+            StyleText(canvas, "Summary_Warn1", skin.SansBold, 10, AppWarnText, TextAnchor.MiddleLeft, 1f, true, 9, 10);
+            StyleText(canvas, "Summary_Warn2", skin.Sans, 11, AppWarnText, TextAnchor.UpperLeft, 1.12f, true, 9, 11);
+            StyleText(canvas, "Summary_Foot", skin.Sans, 9, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 8, 9);
 
             SetRect(canvas, "Terminal_BottomBar", new Vector2(0f, -782f), new Vector2(1500f, 38f));
             SetImage(canvas, "Terminal_BottomBar", AppTableHead);
@@ -764,6 +779,8 @@ namespace FiveDaysOfHaze.Editor
                 RemoveChild(bottom, "Cursor_Block");
             }
 
+            BuildBudgetControls(canvas, skin);
+
             // Bangun isi Tab 2, 3, 4 agar tidak kosong saat diklik
             BuildMonitorSecondaryTabs(canvas, skin);
 
@@ -771,18 +788,216 @@ namespace FiveDaysOfHaze.Editor
             WrapSipdInXpBrowser(canvas, skin);
         }
 
+        private static void BuildBudgetControls(GameObject canvas, UiSkin skin)
+        {
+            Transform tablePanel = FindDeep(canvas.transform, "Table_Panel");
+            Transform summaryPanel = FindDeep(canvas.transform, "Summary_Panel");
+            if (summaryPanel == null)
+            {
+                return;
+            }
+
+            BudgetSettings defaults = BudgetSettings.Default;
+            var positionSliders = new Slider[4];
+            for (var r = 0; r < 4; r++)
+            {
+                if (tablePanel == null)
+                {
+                    continue;
+                }
+
+                RemoveChild(tablePanel, "Budget_Slider_" + r);
+                float y = -44f - r * 50f;
+                long amount = ((BudgetCategory)r) switch
+                {
+                    BudgetCategory.Damkar => defaults.damkar,
+                    BudgetCategory.WaterBombing => defaults.waterBombing,
+                    BudgetCategory.Logistik => defaults.logistik,
+                    _ => defaults.lainLain
+                };
+                positionSliders[r] = AddBudgetSlider(
+                    tablePanel,
+                    "Budget_Slider_" + r,
+                    new Vector2(110f, y - 32f),
+                    new Vector2(700f, 14f),
+                    skin,
+                    (float)amount / defaults.totalBudget);
+            }
+
+            Transform oldTrack = FindDeep(summaryPanel, "Summary_Track");
+            if (oldTrack != null)
+            {
+                oldTrack.gameObject.SetActive(false);
+            }
+
+            Transform oldFill = FindDeep(summaryPanel, "Summary_Fill");
+            if (oldFill != null)
+            {
+                oldFill.gameObject.SetActive(false);
+            }
+
+            Transform oldLine = FindDeep(summaryPanel, "Summary_Line");
+            if (oldLine != null)
+            {
+                oldLine.gameObject.SetActive(false);
+            }
+
+            RemoveChild(summaryPanel, "Summary_Pie");
+            GameObject pieGo = new GameObject("Summary_Pie", typeof(RectTransform), typeof(CanvasRenderer), typeof(PieChartGraphic));
+            pieGo.transform.SetParent(summaryPanel, false);
+            RectTransform pieRect = (RectTransform)pieGo.transform;
+            pieRect.anchorMin = new Vector2(0f, 1f);
+            pieRect.anchorMax = new Vector2(0f, 1f);
+            pieRect.pivot = new Vector2(0f, 1f);
+            pieRect.anchoredPosition = new Vector2(18f, -38f);
+            pieRect.sizeDelta = new Vector2(130f, 130f);
+            PieChartGraphic pie = pieGo.GetComponent<PieChartGraphic>();
+            pie.raycastTarget = false;
+
+            RemoveChild(summaryPanel, "Summary_SkimLabel");
+            AddPortalText(summaryPanel, "Summary_SkimLabel", "POTONGAN ANGGARAN (0-15%)", new Vector2(18f, -170f), new Vector2(322f, 18f), skin.SansBold, 10, AppText, TextAnchor.MiddleLeft);
+            StyleText(canvas, "Summary_SkimLabel", skin.SansBold, 10, AppText, TextAnchor.MiddleLeft, 1f, true, 8, 10);
+
+            RemoveChild(summaryPanel, "Summary_SkimSlider");
+            Slider skimSlider = AddBudgetSlider(summaryPanel, "Summary_SkimSlider", new Vector2(18f, -190f), new Vector2(322f, 16f), skin, 0f);
+
+            RemoveChild(summaryPanel, "Summary_Commit");
+            GameObject commitGo = AddImage(summaryPanel, "Summary_Commit", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -304f), new Vector2(322f, 44f), NavyButton, skin.PanelSmall, Image.Type.Sliced);
+            Image commitImage = commitGo.GetComponent<Image>();
+            commitImage.raycastTarget = true;
+            Button commit = commitGo.AddComponent<Button>();
+            commit.targetGraphic = commitImage;
+            commit.navigation = new Navigation { mode = Navigation.Mode.None };
+            AddPortalText(commitGo.transform, "Label", "SAHKAN ALOKASI", Vector2.zero, new Vector2(322f, 44f), skin.SansBold, 14, Color.white, TextAnchor.MiddleCenter);
+
+            RemoveChild(summaryPanel, "Summary_CommitStatus");
+            AddPortalText(summaryPanel, "Summary_CommitStatus", "DRAF BELUM DISAHKAN", new Vector2(18f, -352f), new Vector2(322f, 20f), skin.SansBold, 10, AppWarnText, TextAnchor.MiddleCenter);
+            StyleText(canvas, "Summary_CommitStatus", skin.SansBold, 10, AppWarnText, TextAnchor.MiddleCenter, 1f, true, 8, 10);
+
+            var values = new Text[4];
+            var statuses = new Text[4];
+            for (var r = 0; r < 4; r++)
+            {
+                values[r] = tablePanel != null ? FindDeep(tablePanel, "R_" + r + "_ANGGARAN")?.GetComponent<Text>() : null;
+                statuses[r] = tablePanel != null ? FindDeep(tablePanel, "R_" + r + "_STATUS")?.GetComponent<Text>() : null;
+            }
+
+            BudgetPanelView view = summaryPanel.GetComponent<BudgetPanelView>();
+            if (view == null)
+            {
+                view = summaryPanel.gameObject.AddComponent<BudgetPanelView>();
+            }
+
+            SerializedObject serialized = new SerializedObject(view);
+            SetObjectArray(serialized.FindProperty("positionSliders"), positionSliders);
+            SetObjectArray(serialized.FindProperty("positionValues"), values);
+            SetObjectArray(serialized.FindProperty("positionStatuses"), statuses);
+            SetObjectArray(serialized.FindProperty("logLines"), tablePanel != null
+                ? new UnityEngine.Object[]
+                {
+                    FindDeep(tablePanel, "Log_1")?.GetComponent<Text>(),
+                    FindDeep(tablePanel, "Log_2")?.GetComponent<Text>(),
+                    FindDeep(tablePanel, "Log_3")?.GetComponent<Text>()
+                }
+                : Array.Empty<UnityEngine.Object>());
+            serialized.FindProperty("skimSlider").objectReferenceValue = skimSlider;
+            serialized.FindProperty("skimValue").objectReferenceValue = FindDeep(summaryPanel, "Summary_Abs")?.GetComponent<Text>();
+            serialized.FindProperty("totalValue").objectReferenceValue = FindDeep(summaryPanel, "Summary_Total")?.GetComponent<Text>();
+            serialized.FindProperty("effectiveValue").objectReferenceValue = FindDeep(summaryPanel, "Summary_Sisa")?.GetComponent<Text>();
+            serialized.FindProperty("warningText").objectReferenceValue = FindDeep(summaryPanel, "Summary_Warn2")?.GetComponent<Text>();
+            serialized.FindProperty("statusText").objectReferenceValue = FindDeep(summaryPanel, "Summary_CommitStatus")?.GetComponent<Text>();
+            serialized.FindProperty("commitButton").objectReferenceValue = commit;
+            serialized.FindProperty("commitLabel").objectReferenceValue = FindDeep(commitGo.transform, "Label")?.GetComponent<Text>();
+            serialized.FindProperty("pie").objectReferenceValue = pie;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(view);
+        }
+
+        private static void SetObjectArray(SerializedProperty property, UnityEngine.Object[] items)
+        {
+            if (property == null)
+            {
+                return;
+            }
+
+            property.arraySize = items.Length;
+            for (var i = 0; i < items.Length; i++)
+            {
+                property.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
+            }
+        }
+
+        private static Slider AddBudgetSlider(Transform parent, string name, Vector2 position, Vector2 size, UiSkin skin, float value)
+        {
+            GameObject root = new GameObject(name, typeof(RectTransform), typeof(Slider));
+            root.transform.SetParent(parent, false);
+            RectTransform rect = (RectTransform)root.transform;
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+
+            GameObject background = AddImage(root.transform, "Background", new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(0f, 8f), new Color(0.886f, 0.910f, 0.941f, 1f), skin.PanelSmall, Image.Type.Sliced);
+            background.GetComponent<Image>().raycastTarget = true;
+
+            GameObject fillArea = new GameObject("Fill Area", typeof(RectTransform));
+            fillArea.transform.SetParent(root.transform, false);
+            RectTransform fillAreaRect = (RectTransform)fillArea.transform;
+            fillAreaRect.anchorMin = new Vector2(0f, 0.5f);
+            fillAreaRect.anchorMax = new Vector2(1f, 0.5f);
+            fillAreaRect.pivot = new Vector2(0.5f, 0.5f);
+            fillAreaRect.anchoredPosition = Vector2.zero;
+            fillAreaRect.sizeDelta = new Vector2(-20f, 8f);
+
+            GameObject fill = AddImage(fillArea.transform, "Fill", Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, AppAccent, skin.PanelSmall, Image.Type.Sliced);
+            RectTransform fillRect = (RectTransform)fill.transform;
+            fillRect.offsetMin = Vector2.zero;
+            fillRect.offsetMax = Vector2.zero;
+            fill.GetComponent<Image>().raycastTarget = false;
+
+            GameObject handleArea = new GameObject("Handle Slide Area", typeof(RectTransform));
+            handleArea.transform.SetParent(root.transform, false);
+            RectTransform handleAreaRect = (RectTransform)handleArea.transform;
+            handleAreaRect.anchorMin = Vector2.zero;
+            handleAreaRect.anchorMax = Vector2.one;
+            handleAreaRect.pivot = new Vector2(0.5f, 0.5f);
+            handleAreaRect.anchoredPosition = Vector2.zero;
+            handleAreaRect.sizeDelta = new Vector2(-20f, 0f);
+
+            GameObject handle = AddImage(handleArea.transform, "Handle", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(16f, 16f), Color.white, skin.Circle, Image.Type.Simple);
+            Image handleImage = handle.GetComponent<Image>();
+            handleImage.raycastTarget = true;
+            Outline handleOutline = handle.AddComponent<Outline>();
+            handleOutline.effectColor = AppAccent;
+            handleOutline.effectDistance = new Vector2(1f, -1f);
+
+            Slider slider = root.GetComponent<Slider>();
+            slider.fillRect = fillRect;
+            slider.handleRect = (RectTransform)handle.transform;
+            slider.targetGraphic = handleImage;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.wholeNumbers = false;
+            slider.value = Mathf.Clamp01(value);
+            slider.transition = Selectable.Transition.None;
+            slider.navigation = new Navigation { mode = Navigation.Mode.None };
+            return slider;
+        }
+
         private static void BuildHeroKpiCards(Transform terminalTf, UiSkin skin)
         {
             string[] titles =
             {
-                "Pagu Induk BTT",
-                "Alokasi Tahap 1",
+                "Anggaran Tahap 1",
+                "Alokasi Damkar",
                 "Realisasi Posko",
                 "Titik Panas Aktif",
                 "Berkas Menunggu"
             };
-            string[] values = { "Rp 10,0 M", "Rp 310 Jt", "Rp 205 Jt", "75 Titik", "2 Berkas" };
-            string[] subs = { "APBD Kalteng", "Juli 2025", "2 Posko Aktif", "4 Kab./Kota", "Perlu Cap PPK" };
+            string[] values = { "Rp 310 Jt", "Rp 60 Jt", "Rp 205 Jt", "12 Titik", "2 Berkas" };
+            string[] subs = { "APBD Kalteng", "19% dari anggaran", "2 Posko Aktif", "PM2.5 Sedang", "Perlu Cap PPK" };
 
             for (var i = 0; i < 5; i++)
             {
@@ -823,17 +1038,17 @@ namespace FiveDaysOfHaze.Editor
             AddPortalTable(
                 hotspot.transform,
                 skin,
-                new[] { "KABUPATEN / KOTA", "KECAMATAN PRIORITAS", "TITIK PANAS", "STATUS SIAGA" },
+                new[] { "KABUPATEN / KOTA", "TITIK PANAS", "PM2.5", "STATUS SIAGA" },
                 new[]
                 {
-                    new[] { "Kota Palangka Raya", "Jekan Raya & Sabangau", "14 titik", "SIAGA DARURAT" },
-                    new[] { "Kab. Pulang Pisau", "Jabiren Raya & Kahayan Hilir", "29 titik", "KRITIS / GAMBUT" },
-                    new[] { "Kab. Kapuas", "Mantangai & Kapuas Barat", "21 titik", "SIAGA DARURAT" },
-                    new[] { "Kab. Kotawaringin Timur", "Mentaya Hilir Selatan", "11 titik", "WASPADA" }
+                    new[] { "Kota Palangka Raya", "3 titik", "Sedang (78)", "WASPADA" },
+                    new[] { "Kab. Pulang Pisau", "5 titik", "Tidak Sehat (152)", "KRITIS / GAMBUT" },
+                    new[] { "Kab. Kapuas", "2 titik", "Sedang (82)", "WASPADA" },
+                    new[] { "Kab. Kotawaringin Timur", "2 titik", "Baik (45)", "PANTAU" }
                 },
                 new[] { AppWarnText, AppRed, AppWarnText, AppAccent },
                 new[] { AppWarnBg, new Color(0.996f, 0.886f, 0.886f, 1f), AppWarnBg, new Color(0.859f, 0.918f, 0.996f, 1f) },
-                "Pembaruan satelit BMKG / LAPAN terakhir pukul 08:45 WIB. Lahan gambut sektor Pulang Pisau & Sektor A memerlukan pasokan pompa air dan selang tambahan."
+                "Pembaruan satelit BMKG / LAPAN pukul 08:45 WIB: total 12 titik panas. Konsentrasi PM2.5 tertinggi di Kab. Pulang Pisau; lahan gambut memerlukan pasokan pompa air dan selang tambahan."
             );
             hotspot.SetActive(false);
 
@@ -842,17 +1057,17 @@ namespace FiveDaysOfHaze.Editor
             AddPortalTable(
                 realisasi.transform,
                 skin,
-                new[] { "NO. SP2D", "POSKO / PENERIMA", "NILAI CAIR", "STATUS" },
+                new[] { "SEKTOR", "SERAPAN HARI INI", "EFEKTIVITAS", "STATUS" },
                 new[]
                 {
-                    new[] { "041/SP2D/VII/2025", "Posko Logistik Palangka Raya", "Rp 120.000.000", "TERSALURKAN" },
-                    new[] { "044/SP2D/VII/2025", "Dinas Kesehatan (Masker N95)", "Rp 85.000.000", "TERSALURKAN" },
-                    new[] { "047/KUIT-BTT/2025", "CV Cahaya Logistik (Selisih +8%)", "Rp 480.000.000", "MENUNGGU PPK" },
-                    new[] { "048/ND-BTT/2025", "Komandan Lapangan Damkar Sektor A", "Rp 120.000.000", "MENUNGGU PPK" }
+                    new[] { "Damkar Lapangan", "Rp 60.000.000", "74%", "TERKENDALI" },
+                    new[] { "Water Bombing", "Rp 120.000.000", "68%", "WASPADA" },
+                    new[] { "Logistik & Masker", "Rp 85.000.000", "55%", "TERBATAS" },
+                    new[] { "Lain-lain", "Rp 45.000.000", "—", "OPERASIONAL" }
                 },
-                new[] { AppGreenText, AppGreenText, AppWarnText, AppAccent },
-                new[] { AppGreenBg, AppGreenBg, AppWarnBg, new Color(0.859f, 0.918f, 0.996f, 1f) },
-                "Dana yang telah disalurkan mencapai Rp 205.000.000 dari Pagu Tahap 1. Setiap kuitansi wajib diperiksa kesesuaian harga pasar sebelum ditandatangani."
+                new[] { AppGreenText, AppWarnText, AppWarnText, AppAccent },
+                new[] { AppGreenBg, AppWarnBg, AppWarnBg, new Color(0.859f, 0.918f, 0.996f, 1f) },
+                "Serapan harian Rp 310.000.000 dari anggaran tahap 1. Efektivitas pemadaman dihitung dari rasio titik panas padam terhadap alokasi Damkar dan Water Bombing."
             );
             realisasi.SetActive(false);
 
@@ -861,15 +1076,15 @@ namespace FiveDaysOfHaze.Editor
             AddPortalTable(
                 pengajuan.transform,
                 skin,
-                new[] { "NO. BERKAS", "PENGUSUL & PERIHAL", "NILAI AJUAN", "TINDAKAN" },
+                new[] { "NO. BERKAS", "PENGUSUL & PERIHAL", "NILAI AJUAN", "DISPOSISI" },
                 new[]
                 {
-                    new[] { "047/KUIT-BTT", "CV Cahaya Logistik \u2014 Perlengkapan Posko", "Rp 480.000.000", "MEJA KERJA" },
-                    new[] { "048/ND-BTT", "Damkar Sektor A \u2014 Selang & Pompa Gambut", "Rp 120.000.000", "MEJA KERJA" }
+                    new[] { "047/KUIT-BTT", "CV Cahaya Logistik \u2014 Perlengkapan Posko (+8%)", "Rp 480.000.000", "PERIKSA BERKAS" },
+                    new[] { "048/ND-BTT", "Damkar Sektor A \u2014 Selang & Pompa Gambut", "Rp 120.000.000", "PERIKSA BERKAS" }
                 },
                 new[] { AppAccent, AppAccent },
                 new[] { new Color(0.859f, 0.918f, 0.996f, 1f), new Color(0.859f, 0.918f, 0.996f, 1f) },
-                "Catatan: Berkas fisik pengajuan berada di atas meja kerja Anda. Tutup monitor (Esc / Tab), lalu periksa tumpukan map berkas untuk memberikan cap Setuju atau Tolak."
+                "Berkas fisik pengajuan berada di atas meja kerja Anda. Tutup monitor (Esc / Tab), periksa map berkas, lalu beri cap Setuju atau Tolak. Disposisi tidak mengubah alokasi BTT sampai disahkan."
             );
             pengajuan.SetActive(false);
         }
@@ -1017,10 +1232,12 @@ namespace FiveDaysOfHaze.Editor
             StyleText(canvas, "Suspicion_Value", skin.MonoBold, 17, HudText, TextAnchor.MiddleRight, 1f, true, 12, 17);
             StyleText(canvas, "Suspicion_Foot", skin.Sans, 11, HudMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
 
-            // Kiri Bawah: Pagu BTT
+            // Kiri Bawah: Anggaran BTT
             SetRect(canvas, "Budget_Panel", new Vector2(24f, 24f), new Vector2(300f, 64f));
             SetTextRect(canvas, "Budget_Value", new Vector2(16f, 28f), new Vector2(268f, 26f));
             SetTextRect(canvas, "Budget_Label", new Vector2(16f, 10f), new Vector2(268f, 16f));
+            SetText(canvas, "Budget_Label", "ANGGARAN TAHAP 1", HudMuted);
+            SetText(canvas, "Budget_Value", "Rp 310.000.000", HudText);
             StyleText(canvas, "Budget_Label", skin.SansBold, 11, HudMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
             StyleText(canvas, "Budget_Value", skin.MonoBold, 20, HudText, TextAnchor.MiddleLeft, 1f, true, 13, 20);
 
@@ -1078,8 +1295,11 @@ namespace FiveDaysOfHaze.Editor
             StyleText(canvas, "Header_Sub", skin.Sans, 10, new Color(0.780f, 0.850f, 0.900f, 1f), TextAnchor.MiddleLeft, 1f, true, 8, 10);
 
             SetImage(canvas, "Subheader", matteCard);
-            StyleText(canvas, "Pagu_Label", skin.SansBold, 10, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 8, 10);
-            StyleText(canvas, "Pagu_Value", skin.MonoBold, 21, AppText, TextAnchor.MiddleLeft, 1f, true, 14, 21);
+            SetText(canvas, "Header_Sub", "Hari 1  \u2022  Anggaran Tahap 1", new Color(0.780f, 0.850f, 0.900f, 1f));
+            SetText(canvas, "Anggaran_Label", "ANGGARAN BTT", AppTextMuted);
+            SetText(canvas, "Anggaran_Value", "Rp 310.000.000", AppText);
+            StyleText(canvas, "Anggaran_Label", skin.SansBold, 10, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 8, 10);
+            StyleText(canvas, "Anggaran_Value", skin.MonoBold, 21, AppText, TextAnchor.MiddleLeft, 1f, true, 14, 21);
 
             SetPanel(canvas, "Status_Pill", AppGreenBg, skin.PanelSmall, Image.Type.Sliced);
             StyleText(canvas, "Status_Text", skin.SansBold, 10, AppGreenText, TextAnchor.MiddleCenter, 1f, true, 8, 10);
@@ -1096,6 +1316,10 @@ namespace FiveDaysOfHaze.Editor
                 AppAccent
             };
 
+            string[] rowTitles = { "Water Bombing", "Tim Damkar Lapangan", "Logistik & Masker", "Lain-lain" };
+            string[] rowSubs = { "Sewa helikopter & bahan bakar", "Posko & sarpras lapangan", "Masker N95 & logistik warga", "Operasional sekretariat satgas" };
+            string[] rowAmounts = { "Rp 120.000.000", "Rp 60.000.000", "Rp 85.000.000", "Rp 45.000.000" };
+
             for (var i = 0; i < 4; i++)
             {
                 float yBar = -182f - i * 62f;
@@ -1107,6 +1331,9 @@ namespace FiveDaysOfHaze.Editor
                     barImg.type = Image.Type.Simple;
                 }
 
+                SetText(canvas, "Row_Title_" + i, rowTitles[i], AppText);
+                SetText(canvas, "Row_Sub_" + i, rowSubs[i], AppTextSub);
+                SetText(canvas, "Row_Amount_" + i, rowAmounts[i], AppText);
                 StyleText(canvas, "Row_Title_" + i, skin.SansBold, 12, AppText, TextAnchor.MiddleLeft, 1f, true, 9, 12);
                 StyleText(canvas, "Row_Sub_" + i, skin.Sans, 9, AppTextSub, TextAnchor.MiddleLeft, 1f, true, 7, 9);
                 StyleText(canvas, "Row_Amount_" + i, skin.MonoBold, 11, AppText, TextAnchor.MiddleRight, 1f, true, 8, 11);
@@ -1846,7 +2073,7 @@ namespace FiveDaysOfHaze.Editor
                 "Body",
                 "MEMO INTERNAL BPKAD PROVINSI KALIMANTAN TENGAH\n" +
                 "----------------------------------------------------------\n" +
-                "1. Pagu BTT Tahap 1 sebesar Rp 310.000.000 telah disinkronkan ke aplikasi SIPD Kalteng.\n" +
+                "1. Anggaran BTT Tahap 1 sebesar Rp 310.000.000 telah disinkronkan ke aplikasi SIPD Kalteng.\n" +
                 "2. Buka ikon \"SIPD Kalteng (BTT)\" di desktop untuk melihat alokasi & peta sebaran titik panas.\n" +
                 "3. Verifikasi seluruh kuitansi CV Cahaya Logistik dan memo Damkar di atas meja sebelum menempelkan cap disposisi.",
                 new Vector2(20f, -56f),
@@ -2208,6 +2435,34 @@ namespace FiveDaysOfHaze.Editor
             }
 
             return null;
+        }
+
+        private static void EnsureBudgetConfig()
+        {
+            BudgetConfig config = AssetDatabase.LoadAssetAtPath<BudgetConfig>(BudgetConfigPath);
+            if (config == null)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(BudgetConfigPath) ?? "Assets/_Project/Data/Config");
+                config = ScriptableObject.CreateInstance<BudgetConfig>();
+                config.Configure(BudgetSettings.Default);
+                AssetDatabase.CreateAsset(config, BudgetConfigPath);
+            }
+
+            GameObject root = FindRoot("GameRoot");
+            GameRoot gameRoot = root != null ? root.GetComponent<GameRoot>() : null;
+            if (gameRoot == null)
+            {
+                return;
+            }
+
+            SerializedObject serialized = new SerializedObject(gameRoot);
+            SerializedProperty property = serialized.FindProperty("budgetConfig");
+            if (property != null)
+            {
+                property.objectReferenceValue = config;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(gameRoot);
+            }
         }
 
         private static void EnsureGeneratedAssets()

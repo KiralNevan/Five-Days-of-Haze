@@ -10,7 +10,7 @@ Acuan utama: [`GDD_Five_Days_of_Haze_Complete.md`](GDD_Five_Days_of_Haze_Complet
 
 ## Premis
 
-Arya, pejabat perbendaharaan yang baru dimutasi, mendapat mandat mengelola pagu darurat
+Arya, pejabat perbendaharaan yang baru dimutasi, mendapat mandat mengelola anggaran darurat
 **Rp 10 Miliar** untuk penanggulangan Karhutla Kalimantan Tengah. Selama lima hari kerja
 (09:00–17:00) ia duduk di Ruang 304, menerima berkas, menjawab telepon, dan menggeser
 anggaran. Di luar jendela, kabut asap menebal; di dalam ruangan, tawaran gelap datang
@@ -30,12 +30,12 @@ Urutan ini terjadi sekali di awal permainan dan berfungsi sebagai tutorial diege
 ### 1. Layar Judul → New Game
 - Fade dari hitam. Audio: radio AM samar, deru angin, dan suara hujan abu.
 - Kartu tanggal: **"Senin, 09:00 — Ruang 304"**.
-- Teks kecil: "Pagu Darurat: Rp 10.000.000.000".
+- Teks kecil: "Anggaran Darurat: Rp 10.000.000.000".
 
 ### 2. Cutscene Pembuka (30–45 detik, bisa di-skip)
 - Kamera first-person duduk di meja. Jendela menunjukkan langit kuning keabuan.
 - Radio: "Dua belas titik api terdeteksi di Kalimantan Tengah. Kualitas udara tidak sehat."
-- Bu Ratna meletakkan map berkas: "Selamat pagi, Pak Arya. Ini pagu BTT dan berkas hari ini."
+- Bu Ratna meletakkan map berkas: "Selamat pagi, Pak Arya. Ini anggaran BTT dan berkas hari ini."
 - Layar berhenti di meja; kontrol diberikan ke pemain.
 
 ### 3. Tutorial Interaktif (hanya Hari 1)
@@ -138,7 +138,7 @@ godaan kecil yang terasa masuk akal.
 
 ### Saat Shift Dimulai (09:00)
 1. Kartu tanggal dan cutscene pembuka (lihat bagian New Game).
-2. Bu Ratna menyerahkan map berkas dan menjelaskan pagu Rp 10 Miliar.
+2. Bu Ratna menyerahkan map berkas dan menjelaskan anggaran Rp 10 Miliar.
 3. Tutorial interaktif berjalan (8 langkah).
 4. Setelah tutorial: Objective Panel muncul, radio menyebut 12 titik api.
 5. Dokumen pertama masuk ke tumpukan; telepon belum berdering sampai 10:40.
@@ -169,7 +169,7 @@ godaan kecil yang terasa masuk akal.
   `BudiRejected_D1`) / laporkan (Suspicion −2, Budi marah).
 
 ### Hotspot
-12 titik api, PM2.5 sedang. Jika alokasi Damkar < 20% pagu, muncul peringatan dini.
+12 titik api, PM2.5 sedang. Jika alokasi Damkar < 20% anggaran, muncul peringatan dini.
 
 ### Akhir Hari (17:00)
 Ringkasan objective + Bu Ratna menutup shift. Jika koper/uang terlihat di meja,
@@ -366,15 +366,32 @@ yang tersisa adalah menanggung akibat.
   pelarian; Maya menawarkan pengakuan; Hendra menawarkan kesepakatan.
 
 ### Evaluasi 17:00
-Jika Suspicion < 100%:
+Jika Suspicion < 100%, ending ditentukan oleh Corruption **dan** status penanganan karhutla
+(`ApiTertangani`, lihat [Parameter Baru — ApiTertangani](#parameter-baru--apitertangani)):
 
-| Corruption | Ending | Konsekuensi |
-| --- | --- | --- |
-| 0% | **Sang Penjaga Rimba** | Api padam, langit biru, piagam integritas |
-| 1–70% | **Tanggung & Rugi** | Gambut hangus, asap pekat, mutasi ke pelosok |
-| 71–100% | **Wealthy but Paranoid** | Kaya, pensiun mewah, insomnia dan paranoid |
+| Corruption | `ApiTertangani` | Ending | Konsekuensi |
+| --- | --- | --- | --- |
+| 0% | Ya | **Sang Penjaga Rimba** | Api padam, langit biru, piagam integritas |
+| 0% | Tidak | **Negeri dalam Kabut** (baru) | Api membesar, asap pekat sepanjang tahun, rakyat ISPA; Arya utuh tapi dipecat/dimutasi karena kelalaian |
+| 1–70% | — | **Tanggung & Rugi** | Gambut hangus, asap pekat, mutasi ke pelosok |
+| 71–100% | — | **Wealthy but Paranoid** | Kaya, pensiun mewah, insomnia dan paranoid |
+
+> Ending baru **Negeri dalam Kabut** hanya berlaku di cabang `Corruption == 0`. Jika pemain
+> korupsi sekaligus mengabaikan karhutla, ia sudah tercakup di *Tanggung & Rugi* atau
+> *Wealthy but Paranoid*.
 
 Jika Suspicion = 100% kapan pun sebelum Jumat 17:00 → **Instant Busted (OTT)**.
+
+### Parameter Baru — `ApiTertangani`
+Flag boolean turunan yang menandai apakah karhutla ditangani memadai. Dihitung sebelum
+evaluasi 17:00 hari 5 dan disimpan di `GameState`:
+
+- **`true`** jika *efektivitas pemadaman* (alokasi anggaran karhutla + realisasi lapangan)
+  mencapai ambang **dan** kebutuhan warga tidak diabaikan (mis. `RSDiabaikan == false`).
+- **`false`** selain itu — termasuk pemain yang sekadar diam dan tidak menanggulangi karhutla.
+
+Ambang, bobot, dan daftar aksi final disimpan di SO (`MeterConfig`/`DayConfig`), bukan
+hardcode. Nilai awal adalah placeholder dan di-tuning saat balancing.
 
 ### Epilog Variatif
 - Jika `MayaSekutu`: berita akhir menyebut Arya sebagai pelapor, bukan tersangka.
@@ -431,6 +448,7 @@ hari 1–4). Hari 5 pagi hanya bisa menerima jadwal dari hari 4.
 | `AuditKooperatif` | Kooperatif ke BPK | Suspicion turun |
 | `RatnaSekutu` | Jujur ke Bu Ratna | Peringatan dini audit |
 | `PelarianDisiapkan` | Terima tiket Budi | Varian epilog Wealthy |
+| `ApiTertangani` | Turunan: efektivitas pemadaman ≥ ambang & warga tidak diabaikan | Menentukan cabang ending Corruption 0% |
 
 ---
 
@@ -441,5 +459,6 @@ hari 1–4). Hari 5 pagi hanya bisa menerima jadwal dari hari 4.
 - Objective didorong lewat `EventBus` (`DocumentStamped`, `CallResolved`, `BudgetAllocated`,
   `TabOpened`, `ItemInspected`), bukan pengecekan langsung di `Update`.
 - Dialog telepon harus bisa dipicu ulang untuk QA lewat debug menu.
-- Pastikan ketiga ending dapat dicapai dalam pengujian: 0%, 40%, 85% Corruption.
+- Pastikan keempat ending dapat dicapai dalam pengujian: 0% + `ApiTertangani`, 0% + tidak
+  tertangani, 40%, dan 85% Corruption.
 - Teks naratif akhir (epilog) ditulis di `EndingDefinition` (SO), bukan hardcode.

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10107530aa11e28429e58a098b60032b, type: 3}
+  m_Name: SO_Document_N95Mask_D1
+  m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.DocumentDefinition
+  id: doc.n95_mask.01
+  title: Proposal Masker N95
+  type: 3
+  bodyText: 'Dari: Posko Bencana Kabupaten. Perihal: pengadaan 5.000 masker N95 untuk
+    warga terdampak asap. Harga satuan sesuai standar pengadaan.'
+  amountRupiah: 75000000
+  approveRuleId: doc.n95_mask.approve
+  rejectRuleId: doc.n95_mask.reject
+  consequenceOnApprove: Masker N95 dibagikan ke warga. Keluhan pernapasan menurun.
+  consequenceOnReject: Pengadaan masker ditolak. Warga terus terpapar asap tanpa
+    pelindung.

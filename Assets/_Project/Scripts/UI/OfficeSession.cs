@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
+using FiveDaysOfHaze.Budgeting;
 using FiveDaysOfHaze.Core;
 using FiveDaysOfHaze.Documents;
 using FiveDaysOfHaze.Gameplay;
@@ -24,6 +26,7 @@ namespace FiveDaysOfHaze.UI
         [SerializeField] private FirstPersonController player;
         [SerializeField] private GameObject documentCanvas;
         [SerializeField] private GameObject phoneCanvas;
+        [SerializeField] private OverlaySkin overlaySkin = new OverlaySkin();
 
         private GameSession session;
         private DocumentSystem documentSystem;
@@ -33,6 +36,11 @@ namespace FiveDaysOfHaze.UI
         private bool documentOpen;
         private bool phoneOpen;
         private int documentTotal;
+        private int lastObjectiveVersion = int.MinValue;
+        private DaySummaryView summaryView;
+        private OttOverlayView ottView;
+        private SipdRevampView sipdRevamp;
+        private bool ottShown;
 
         public GameSession Session => session;
 
@@ -66,6 +74,15 @@ namespace FiveDaysOfHaze.UI
             phoneController.Initialize(session.Bus, phone);
 
             session.Bus.Subscribe<DayEnded>(OnDayEnded);
+            session.Bus.Subscribe<BudgetCommitted>(OnBudgetCommitted);
+            session.Bus.Subscribe<BudgetChanged>(OnBudgetChanged);
+            session.Bus.Subscribe<MeterMaxed>(OnMeterMaxed);
+            monitorShell?.BindBudget(session.Budget);
+            monitorShell?.BindBus(session.Bus);
+            sipdRevamp = SipdRevampView.Attach(monitorShell, session, overlaySkin, documentSystem);
+
+            summaryView = DaySummaryView.Attach(transform, overlaySkin);
+            ottView = OttOverlayView.Attach(transform, overlaySkin);
 
             if (documentView != null)
             {
@@ -104,6 +121,9 @@ namespace FiveDaysOfHaze.UI
             if (session != null)
             {
                 session.Bus.Unsubscribe<DayEnded>(OnDayEnded);
+                session.Bus.Unsubscribe<BudgetCommitted>(OnBudgetCommitted);
+                session.Bus.Unsubscribe<BudgetChanged>(OnBudgetChanged);
+                session.Bus.Unsubscribe<MeterMaxed>(OnMeterMaxed);
             }
 
             if (documentView != null)
@@ -136,26 +156,28 @@ namespace FiveDaysOfHaze.UI
             return true;
         }
 
-        public bool ApproveCurrentDocument()
+        public bool ApproveCurrentDocument(string reason = null)
         {
             if (documentSystem == null || documentSystem.Current == null)
             {
                 return false;
             }
 
-            documentController.StampApprove();
+            reason ??= documentView != null ? documentView.LastDecisionReason : null;
+            documentController.StampApprove(reason);
             AdvanceAfterStamp();
             return true;
         }
 
-        public bool RejectCurrentDocument()
+        public bool RejectCurrentDocument(string reason = null)
         {
             if (documentSystem == null || documentSystem.Current == null)
             {
                 return false;
             }
 
-            documentController.StampReject();
+            reason ??= documentView != null ? documentView.LastDecisionReason : null;
+            documentController.StampReject(reason);
             AdvanceAfterStamp();
             return true;
         }
@@ -315,14 +337,134 @@ namespace FiveDaysOfHaze.UI
                 return;
             }
 
-            hud?.Refresh(session.Clock, session.Meters);
+            hud?.Refresh(session.Clock, session.Meters, session.Fire);
+            RefreshAgenda();
 
             if (monitorShell != null)
             {
                 var clock = session.Clock;
-                monitorShell.SetStatus("Hari " + clock.Day + "  \u2022  " + clock.Hour.ToString("00") + ":" + clock.Minute.ToString("00") + " WIB  \u2022  Pagu Tahap 1: Rp 310.000.000");
+                monitorShell.SetStatus("Hari " + clock.Day + "  \u2022  " + clock.Hour.ToString("00") + ":" + clock.Minute.ToString("00") + " WIB  \u2022  Anggaran Tahap 1: Rp " + session.Budget.TotalBudget.ToString("N0").Replace(',', '.'));
                 monitorShell.SetClock(clock.Hour, clock.Minute);
             }
+        }
+
+        private void RefreshAgenda()
+        {
+            var objectives = session.Objectives;
+            if (objectives == null || objectives.Version == lastObjectiveVersion)
+            {
+                return;
+            }
+
+            lastObjectiveVersion = objectives.Version;
+            var lines = BuildAgenda(objectives);
+            hud?.SetAgenda(string.Join("\n", lines), lines.Count);
+        }
+
+        private List<string> BuildAgenda(ObjectiveSystem objectives)
+        {
+            var lines = new List<string>();
+            var all = objectives.All;
+            var total = 0;
+            var completed = 0;
+
+            for (var i = 0; i < all.Count; i++)
+            {
+                if (!all[i].IsHidden)
+                {
+                    total++;
+                    if (all[i].State == ObjectiveState.Completed)
+                    {
+                        completed++;
+                    }
+                }
+            }
+
+            lines.Add("Kegiatan selesai: " + completed + "/" + total);
+
+            for (var i = 0; i < all.Count; i++)
+            {
+                var status = all[i];
+                if (status.IsHidden)
+                {
+                    if (status.State == ObjectiveState.Active)
+                    {
+                        continue;
+                    }
+                }
+                else if (status.State == ObjectiveState.Active && !IsUnlocked(all, status))
+                {
+                    continue;
+                }
+
+                var marker = status.State == ObjectiveState.Completed
+                    ? "[x]"
+                    : status.State == ObjectiveState.Failed ? "[!]" : "[ ]";
+                var line = marker + " " + status.Title;
+
+                if (status.Definition.Kind == ObjectiveKind.DocumentCount)
+                {
+                    line += " (" + Mathf.Min(status.Progress, status.Target) + "/" + status.Target + ")";
+                }
+                else if (status.Definition.Kind == ObjectiveKind.BudgetMin)
+                {
+                    var allocated = status.State == ObjectiveState.Completed
+                        ? status.Definition.TargetAmount
+                        : session.Budget.Allocated(BudgetCategory.Damkar);
+                    line += " (Rp " + FormatMillions(allocated) + " / " + FormatMillions(status.Definition.TargetAmount) + ")";
+                }
+
+                if (status.IsOptional)
+                {
+                    line += " \u2022 sekunder";
+                }
+
+                lines.Add(line);
+            }
+
+            if (objectives.HotspotCount > 0)
+            {
+                lines.Add("[i] " + objectives.HotspotCount + " titik panas \u2022 PM2.5 " + objectives.AirQuality);
+            }
+
+            return lines;
+        }
+
+        private static bool IsUnlocked(IReadOnlyList<ObjectiveStatus> all, ObjectiveStatus status)
+        {
+            switch (status.Definition.Kind)
+            {
+                case ObjectiveKind.TabOpened:
+                    return true;
+                case ObjectiveKind.BudgetMin:
+                    return IsResolved(all, ObjectiveKind.TabOpened);
+                case ObjectiveKind.DocumentCount:
+                    return IsResolved(all, ObjectiveKind.BudgetMin);
+                case ObjectiveKind.CallResolved:
+                    return true;
+                case ObjectiveKind.DocumentApproved:
+                    return IsResolved(all, ObjectiveKind.DocumentCount);
+                default:
+                    return false;
+            }
+        }
+
+        private static bool IsResolved(IReadOnlyList<ObjectiveStatus> all, ObjectiveKind kind)
+        {
+            for (var i = 0; i < all.Count; i++)
+            {
+                if (all[i].Definition.Kind == kind && all[i].State != ObjectiveState.Active)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static string FormatMillions(long amount)
+        {
+            return (amount / 1_000_000L) + "jt";
         }
 
         private void CloseOverlay()
@@ -363,7 +505,96 @@ namespace FiveDaysOfHaze.UI
                 phone.DismissMissed();
             }
 
-            hud?.SetObjective("Shift selesai. Tekan TAB untuk melihat terminal.");
+            summaryView?.Show("RINGKASAN HARI " + evt.Day, BuildSummary(evt.Day));
+        }
+
+        private void OnMeterMaxed(MeterMaxed evt)
+        {
+            if (evt.Type != MeterType.Suspicion || ottShown)
+            {
+                return;
+            }
+
+            ottShown = true;
+            session?.Clock.Stop();
+            ottView?.Show(
+                "Kecurigaan publik mencapai 100%.\n\n" +
+                "Inspektorat menemukan aliran dana yang tidak wajar di meja Anda. " +
+                "Operasi tangkap tangan dilakukan sore ini.\n\n" +
+                "Demo berakhir. Muat ulang hari untuk mencoba jalur lain.");
+        }
+
+        private string BuildSummary(int day)
+        {
+            var builder = new StringBuilder();
+            var objectives = session.Objectives;
+            var all = objectives.All;
+            var completed = 0;
+            var failed = 0;
+
+            for (var i = 0; i < all.Count; i++)
+            {
+                var status = all[i];
+                if (status.IsHidden && status.State == ObjectiveState.Active)
+                {
+                    continue;
+                }
+
+                var marker = status.State == ObjectiveState.Completed
+                    ? "[x]"
+                    : status.State == ObjectiveState.Failed ? "[!]" : "[ ]";
+                builder.AppendLine(marker + " " + status.Title + (status.IsOptional ? " (sekunder)" : string.Empty));
+
+                if (status.State == ObjectiveState.Completed)
+                {
+                    completed++;
+                }
+                else if (status.State == ObjectiveState.Failed)
+                {
+                    failed++;
+                }
+            }
+
+            builder.AppendLine();
+            builder.AppendLine("Kegiatan selesai: " + completed + "   Gagal: " + failed);
+            builder.AppendLine("Korupsi: " + Mathf.RoundToInt(session.Meters.Corruption) + "%");
+            builder.AppendLine("Kecurigaan: " + Mathf.RoundToInt(session.Meters.Suspicion) + "%");
+            builder.AppendLine("Anggaran tersalur: " + FormatRupiah(session.Budget.TotalAllocated) + " dari " + FormatRupiah(session.Budget.TotalBudget));
+            builder.AppendLine("Dana efektif: " + FormatRupiah(session.Budget.EffectiveTotal) + " (potongan " + Mathf.RoundToInt(session.Budget.SkimPercent) + "%)");
+            builder.AppendLine();
+            builder.Append("Hari " + day + " selesai pukul 17:00. Demo Day 1 berakhir di sini.");
+            return builder.ToString();
+        }
+
+        private static string FormatRupiah(long amount)
+        {
+            return "Rp " + amount.ToString("N0").Replace(',', '.');
+        }
+
+        private void OnBudgetChanged(BudgetChanged evt)
+        {
+            lastObjectiveVersion = int.MinValue;
+        }
+
+        private void OnBudgetCommitted(BudgetCommitted evt)
+        {
+            if (session == null)
+            {
+                return;
+            }
+
+            var budget = session.Budget;
+            if (budget.SkimPercent > 0f)
+            {
+                session.Meters.Add(MeterType.Corruption, budget.SkimPercent * budget.Settings.corruptionPerSkimPercent, "budget.skim");
+            }
+
+            var damkar = budget.Allocated(BudgetCategory.Damkar);
+            var warningFloor = budget.TotalBudget * budget.Settings.damkarWarningShare;
+            if (damkar < warningFloor && damkar < budget.Settings.damkar)
+            {
+                session.Meters.Apply("budget.imbalance");
+            }
         }
     }
 }

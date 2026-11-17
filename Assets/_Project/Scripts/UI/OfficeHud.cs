@@ -1,5 +1,6 @@
 ﻿using System;
 using FiveDaysOfHaze.Core;
+using FiveDaysOfHaze.Gameplay;
 using FiveDaysOfHaze.Meters;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,8 +15,11 @@ namespace FiveDaysOfHaze.UI
         [SerializeField] private Text objectiveText;
         [SerializeField] private Text corruptionValue;
         [SerializeField] private Text suspicionValue;
+        [SerializeField] private Text fireValue;
+        [SerializeField] private Text fireStatus;
         [SerializeField] private RectTransform corruptionFill;
         [SerializeField] private RectTransform suspicionFill;
+        [SerializeField] private RectTransform fireFill;
 
         private static readonly string[] DayNames = { "Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu" };
         private static readonly string[] MonthNames =
@@ -26,17 +30,30 @@ namespace FiveDaysOfHaze.UI
 
         private static readonly DateTime FirstDay = new DateTime(2025, 7, 14);
 
+        private static readonly Color FireHandledColor = new Color(0.36f, 0.78f, 0.45f, 1f);
+        private static readonly Color FireWarnColor = new Color(0.96f, 0.62f, 0.04f, 1f);
+        private static readonly Color FireUnhandledColor = new Color(0.94f, 0.42f, 0.32f, 1f);
+
         private float corruptionWidth;
         private float suspicionWidth;
+        private float fireWidth;
+        private Image fireFillImage;
+        private RectTransform objectivePanel;
+        private bool agendaStyled;
         private int lastMinuteOfDay = int.MinValue;
         private int lastDay = int.MinValue;
         private int lastCorruption = int.MinValue;
         private int lastSuspicion = int.MinValue;
+        private int lastFire = int.MinValue;
+        private int lastFireHandled = int.MinValue;
+        private int lastFireColor = int.MinValue;
 
         private void Awake()
         {
             corruptionWidth = ResolveTrackWidth(corruptionFill);
             suspicionWidth = ResolveTrackWidth(suspicionFill);
+            fireWidth = ResolveTrackWidth(fireFill);
+            fireFillImage = fireFill != null ? fireFill.GetComponent<Image>() : null;
         }
 
         private static float ResolveTrackWidth(RectTransform fill)
@@ -54,7 +71,7 @@ namespace FiveDaysOfHaze.UI
             return fill.sizeDelta.x;
         }
 
-        public void Refresh(GameClock clock, MeterSystem meters)
+        public void Refresh(GameClock clock, MeterSystem meters, FireCondition fire = null)
         {
             if (clock == null || meters == null)
             {
@@ -98,6 +115,41 @@ namespace FiveDaysOfHaze.UI
                 lastSuspicion = suspicion;
                 SetMeter(suspicion, suspicionValue, suspicionFill, suspicionWidth);
             }
+
+            if (fire == null)
+            {
+                return;
+            }
+
+            var fireContainment = Mathf.RoundToInt(Mathf.Clamp(fire.Containment, 0f, MeterSystem.MaxValue));
+            if (fireContainment != lastFire)
+            {
+                lastFire = fireContainment;
+                SetMeter(fireContainment, fireValue, fireFill, fireWidth);
+            }
+
+            var handled = fire.ApiTertangani ? 1 : 0;
+            if (handled != lastFireHandled)
+            {
+                lastFireHandled = handled;
+                if (fireStatus != null)
+                {
+                    fireStatus.text = handled == 1 ? "STATUS: TERTANGANI" : "STATUS: BELUM TERTANGANI";
+                    fireStatus.color = handled == 1 ? FireHandledColor : FireUnhandledColor;
+                }
+            }
+
+            var colorState = handled == 1 ? 2 : (fireContainment >= 50 ? 1 : 0);
+            if (colorState != lastFireColor)
+            {
+                lastFireColor = colorState;
+                if (fireFillImage != null)
+                {
+                    fireFillImage.color = colorState == 2
+                        ? FireHandledColor
+                        : (colorState == 1 ? FireWarnColor : FireUnhandledColor);
+                }
+            }
         }
 
         public void SetObjective(string text)
@@ -106,6 +158,44 @@ namespace FiveDaysOfHaze.UI
             {
                 objectiveText.text = text;
             }
+        }
+
+        public void SetAgenda(string text, int lineCount)
+        {
+            if (objectiveText == null)
+            {
+                return;
+            }
+
+            if (!agendaStyled)
+            {
+                agendaStyled = true;
+                objectivePanel = objectiveText.rectTransform.parent as RectTransform;
+                objectiveText.fontSize = 12;
+                objectiveText.lineSpacing = 1.05f;
+                objectiveText.alignment = TextAnchor.UpperLeft;
+                objectiveText.horizontalOverflow = HorizontalWrapMode.Wrap;
+                objectiveText.verticalOverflow = VerticalWrapMode.Overflow;
+
+                if (objectivePanel != null)
+                {
+                    var panelSize = objectivePanel.sizeDelta;
+                    objectiveText.rectTransform.sizeDelta = new Vector2(
+                        Mathf.Max(objectiveText.rectTransform.sizeDelta.x, panelSize.x - 28f),
+                        objectiveText.rectTransform.sizeDelta.y);
+                }
+            }
+
+            if (objectivePanel != null)
+            {
+                var panelSize = objectivePanel.sizeDelta;
+                var panelHeight = Mathf.Max(140f, 62f + Mathf.Max(1, lineCount) * 18f);
+                objectivePanel.sizeDelta = new Vector2(panelSize.x, panelHeight);
+                var textSize = objectiveText.rectTransform.sizeDelta;
+                objectiveText.rectTransform.sizeDelta = new Vector2(textSize.x, panelHeight - 42f);
+            }
+
+            objectiveText.text = text ?? string.Empty;
         }
 
         public static string FormatDate(int day)

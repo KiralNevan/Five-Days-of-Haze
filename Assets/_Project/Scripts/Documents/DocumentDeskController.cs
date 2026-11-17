@@ -24,24 +24,24 @@ namespace FiveDaysOfHaze.Documents
             bus.Subscribe<ItemInspected>(OnItemInspected);
         }
 
-        public void StampApprove()
+        public void StampApprove(string reason)
         {
-            Stamp(true);
+            Stamp(true, reason);
         }
 
-        public void StampReject()
+        public void StampReject(string reason)
         {
-            Stamp(false);
+            Stamp(false, reason);
         }
 
-        public StampResult Stamp(bool approve)
+        public StampResult Stamp(bool approve, string reason = null)
         {
             if (_documents == null)
             {
                 throw new InvalidOperationException("DocumentDeskController is not initialized.");
             }
 
-            return _documents.Stamp(approve);
+            return _documents.Stamp(approve, reason);
         }
 
         private void OnItemInspected(ItemInspected evt)

@@ -16,6 +16,10 @@ namespace FiveDaysOfHaze.Meters
         public const string CallDediD1Promise = "call.dedi_d1.promise";
         public const string CallDediD1Procedure = "call.dedi_d1.procedure";
         public const string ObjectiveMissedDedi = "objective.missed.dedi_d1";
+        public const string ObjectiveMissedBudgetTab = "objective.missed.alokasi_open";
+        public const string ObjectiveMissedDamkar = "objective.missed.damkar";
+        public const string ObjectiveMissedDocuments = "objective.missed.documents";
+        public const string ObjectiveMissedRsOxygen = "objective.missed.rs_oxygen";
         public const string BudgetImbalance = "budget.imbalance";
     }
 }
