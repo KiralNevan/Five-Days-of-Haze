@@ -108,10 +108,6 @@ namespace FiveDaysOfHaze.Player
                 {
                     CloseOverlay();
                 }
-                else
-                {
-                    OpenOverlay(monitorCanvas);
-                }
                 return;
             }
 
