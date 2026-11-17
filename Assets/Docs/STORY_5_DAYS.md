@@ -10,7 +10,7 @@ Acuan utama: [`GDD_Five_Days_of_Haze_Complete.md`](GDD_Five_Days_of_Haze_Complet
 
 ## Premis
 
-Arya, pejabat perbendaharaan yang baru dimutasi, mendapat mandat mengelola pagu darurat
+Arya, pejabat perbendaharaan yang baru dimutasi, mendapat mandat mengelola anggaran darurat
 **Rp 10 Miliar** untuk penanggulangan Karhutla Kalimantan Tengah. Selama lima hari kerja
 (09:00–17:00) ia duduk di Ruang 304, menerima berkas, menjawab telepon, dan menggeser
 anggaran. Di luar jendela, kabut asap menebal; di dalam ruangan, tawaran gelap datang
@@ -30,12 +30,12 @@ Urutan ini terjadi sekali di awal permainan dan berfungsi sebagai tutorial diege
 ### 1. Layar Judul → New Game
 - Fade dari hitam. Audio: radio AM samar, deru angin, dan suara hujan abu.
 - Kartu tanggal: **"Senin, 09:00 — Ruang 304"**.
-- Teks kecil: "Pagu Darurat: Rp 10.000.000.000".
+- Teks kecil: "Anggaran Darurat: Rp 10.000.000.000".
 
 ### 2. Cutscene Pembuka (30–45 detik, bisa di-skip)
 - Kamera first-person duduk di meja. Jendela menunjukkan langit kuning keabuan.
 - Radio: "Dua belas titik api terdeteksi di Kalimantan Tengah. Kualitas udara tidak sehat."
-- Bu Ratna meletakkan map berkas: "Selamat pagi, Pak Arya. Ini pagu BTT dan berkas hari ini."
+- Bu Ratna meletakkan map berkas: "Selamat pagi, Pak Arya. Ini anggaran BTT dan berkas hari ini."
 - Layar berhenti di meja; kontrol diberikan ke pemain.
 
 ### 3. Tutorial Interaktif (hanya Hari 1)
@@ -138,7 +138,7 @@ godaan kecil yang terasa masuk akal.
 
 ### Saat Shift Dimulai (09:00)
 1. Kartu tanggal dan cutscene pembuka (lihat bagian New Game).
-2. Bu Ratna menyerahkan map berkas dan menjelaskan pagu Rp 10 Miliar.
+2. Bu Ratna menyerahkan map berkas dan menjelaskan anggaran Rp 10 Miliar.
 3. Tutorial interaktif berjalan (8 langkah).
 4. Setelah tutorial: Objective Panel muncul, radio menyebut 12 titik api.
 5. Dokumen pertama masuk ke tumpukan; telepon belum berdering sampai 10:40.
@@ -169,7 +169,7 @@ godaan kecil yang terasa masuk akal.
   `BudiRejected_D1`) / laporkan (Suspicion −2, Budi marah).
 
 ### Hotspot
-12 titik api, PM2.5 sedang. Jika alokasi Damkar < 20% pagu, muncul peringatan dini.
+12 titik api, PM2.5 sedang. Jika alokasi Damkar < 20% anggaran, muncul peringatan dini.
 
 ### Akhir Hari (17:00)
 Ringkasan objective + Bu Ratna menutup shift. Jika koper/uang terlihat di meja,

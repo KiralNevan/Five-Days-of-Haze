@@ -20,7 +20,7 @@ sebelum produksi konten penuh. Tandai `[x]` saat selesai.
 
 - [x] `GameClock`: 09:00–17:00 dengan skala waktu, event `HourChanged`.
 - [x] `MeterSystem`: Corruption & Suspicion, clamp 0–100, event `MeterChanged`.
-- [ ] `BudgetManager`: pagu Rp 10 Miliar, 4 pos, validasi total.
+- [ ] `BudgetManager`: anggaran Rp 10 Miliar, 4 pos, validasi total.
 - [x] `DocumentSystem`: buka dokumen, stempel Setuju/Tolak, terapkan dampak meter.
 - [x] `PhoneSystem`: satu panggilan darurat + satu tawaran suap, opsi dialog.
 - [x] `HUDController`: meter bar, jam, indikator hari.

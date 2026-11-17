@@ -39,7 +39,7 @@ namespace FiveDaysOfHaze.Documents
             return true;
         }
 
-        public StampResult Stamp(bool approve)
+        public StampResult Stamp(bool approve, string reason = null)
         {
             if (Current == null)
             {
@@ -50,7 +50,7 @@ namespace FiveDaysOfHaze.Documents
             var ruleId = document.RuleIdFor(approve);
             var applied = !string.IsNullOrEmpty(ruleId) && _meters.Apply(ruleId);
 
-            _bus.Publish(new DocumentStamped(document.Id, approve));
+            _bus.Publish(new DocumentStamped(document.Id, approve, reason));
             _queue.Advance();
             Current = null;
 

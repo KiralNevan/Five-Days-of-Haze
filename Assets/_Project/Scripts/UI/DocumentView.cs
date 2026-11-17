@@ -29,14 +29,20 @@ namespace FiveDaysOfHaze.UI
         private Image stampBg;
         private Image[] stampBorders;
         private GameObject[] signatureElements;
+        private DecisionReasonPanel reasonPanel;
 
         public event Action ApproveRequested;
         public event Action RejectRequested;
         public event Action CloseRequested;
 
+        public string LastDecisionReason { get; private set; }
+
         private void Awake()
         {
             CachePaperVisuals();
+            Font font = body != null ? body.font : title != null ? title.font : null;
+            Font bold = title != null ? title.font : font;
+            reasonPanel = DecisionReasonPanel.Attach(transform, font, bold);
 
             if (approveButton != null)
             {
@@ -117,6 +123,9 @@ namespace FiveDaysOfHaze.UI
                 rejectConsequence.text = rejectPreview;
             }
 
+            LastDecisionReason = null;
+            reasonPanel?.Hide();
+            BindButtons();
             SetSignatureVisible(true);
             SetStampVisible(true);
             ResetStampIdle();
@@ -160,6 +169,8 @@ namespace FiveDaysOfHaze.UI
                 rejectConsequence.text = string.Empty;
             }
 
+            LastDecisionReason = null;
+            reasonPanel?.Hide();
             SetSignatureVisible(false);
             SetStampVisible(false);
             SetDecisionButtons(false);
@@ -346,18 +357,62 @@ namespace FiveDaysOfHaze.UI
             }
         }
 
+        private void BindButtons()
+        {
+            if (approveButton != null)
+            {
+                approveButton.onClick.RemoveListener(OnApproveClicked);
+                approveButton.onClick.AddListener(OnApproveClicked);
+            }
+
+            if (rejectButton != null)
+            {
+                rejectButton.onClick.RemoveListener(OnRejectClicked);
+                rejectButton.onClick.AddListener(OnRejectClicked);
+            }
+
+            if (closeButton != null)
+            {
+                closeButton.onClick.RemoveListener(OnCloseClicked);
+                closeButton.onClick.AddListener(OnCloseClicked);
+            }
+        }
+
         private void OnApproveClicked()
         {
-            ApproveRequested?.Invoke();
+            if (reasonPanel == null)
+            {
+                LastDecisionReason = "Tanpa alasan";
+                ApproveRequested?.Invoke();
+                return;
+            }
+
+            reasonPanel.Show(true, reason =>
+            {
+                LastDecisionReason = reason;
+                ApproveRequested?.Invoke();
+            });
         }
 
         private void OnRejectClicked()
         {
-            RejectRequested?.Invoke();
+            if (reasonPanel == null)
+            {
+                LastDecisionReason = "Tanpa alasan";
+                RejectRequested?.Invoke();
+                return;
+            }
+
+            reasonPanel.Show(false, reason =>
+            {
+                LastDecisionReason = reason;
+                RejectRequested?.Invoke();
+            });
         }
 
         private void OnCloseClicked()
         {
+            reasonPanel?.Hide();
             CloseRequested?.Invoke();
         }
     }

@@ -58,3 +58,15 @@ MonoBehaviour:
   - id: call.dedi_d1.procedure
     corruptionDelta: 0
     suspicionDelta: 2
+  - id: objective.missed.alokasi_open
+    corruptionDelta: 0
+    suspicionDelta: 1
+  - id: objective.missed.damkar
+    corruptionDelta: 0
+    suspicionDelta: 3
+  - id: objective.missed.documents
+    corruptionDelta: 0
+    suspicionDelta: 5
+  - id: objective.missed.rs_oxygen
+    corruptionDelta: 0
+    suspicionDelta: 5

@@ -122,7 +122,7 @@ namespace FiveDaysOfHaze.Editor
             GameObject budget = CreatePanel(root, "Budget_Panel", new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(24f, 24f), new Vector2(320f, 74f), panelColor, true, panel, outline);
             CreateImage(budget.transform, "Budget_Icon", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(28f, 28f), money, textColor);
             CreateText(budget.transform, "Budget_Value", new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(56f, 38f), new Vector2(240f, 26f), "Rp 10.000.000.000", 19, semiBold, textColor, TextAnchor.MiddleLeft);
-            CreateText(budget.transform, "Budget_Label", new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(56f, 18f), new Vector2(200f, 16f), "(Pagu BTT)", 11, regular, secondary, TextAnchor.MiddleLeft);
+            CreateText(budget.transform, "Budget_Label", new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(56f, 18f), new Vector2(200f, 16f), "(Anggaran BTT)", 11, regular, secondary, TextAnchor.MiddleLeft);
 
             GameObject controls = CreatePanel(root, "Controls_Panel", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-24f, 24f), new Vector2(320f, 74f), panelColor, true, panel, outline);
             CreateImage(controls.transform, "Mouse_Icon", new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(18f, 44f), new Vector2(20f, 20f), mouse, textColor);
@@ -177,8 +177,8 @@ namespace FiveDaysOfHaze.Editor
             CreateText(t, "Header_Sub", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -44f), new Vector2(430f, 16f), "SISTEM INFORMASI PENGALOKASIAN ANGGARAN", 9, regular, new Color(1f, 1f, 1f, 0.65f), TextAnchor.MiddleLeft);
 
             CreateSolid(t, "Subheader", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -64f), new Vector2(0f, 80f), Color.white);
-            CreateText(t, "Pagu_Label", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -76f), new Vector2(300f, 16f), "Pagu Anggaran BTT", 11, regular, soft, TextAnchor.MiddleLeft);
-            CreateText(t, "Pagu_Value", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -98f), new Vector2(420f, 32f), "Rp 10.000.000.000", 24, semiBold, ink, TextAnchor.MiddleLeft);
+            CreateText(t, "Anggaran_Label", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -76f), new Vector2(300f, 16f), "Anggaran BTT", 11, regular, soft, TextAnchor.MiddleLeft);
+            CreateText(t, "Anggaran_Value", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -98f), new Vector2(420f, 32f), "Rp 10.000.000.000", 24, semiBold, ink, TextAnchor.MiddleLeft);
             GameObject status = CreatePanel(t, "Status_Pill", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-24f, -86f), new Vector2(110f, 26f), new Color(0.86f, 0.99f, 0.91f), false, panelSmall, null);
             CreateText(status.transform, "Status_Text", Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, "TERSEDIA", 10, semiBold, green, TextAnchor.MiddleCenter);
 

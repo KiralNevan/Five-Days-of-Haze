@@ -1,3 +1,5 @@
+using System;
+using FiveDaysOfHaze.Budgeting;
 using FiveDaysOfHaze.Core;
 using FiveDaysOfHaze.Meters;
 using UnityEngine;
@@ -9,6 +11,8 @@ namespace FiveDaysOfHaze.Gameplay
     {
         [SerializeField] private MeterRuleCatalog meterRules;
         [SerializeField] private GameConfig gameConfig;
+        [SerializeField] private BudgetConfig budgetConfig;
+        [SerializeField] private DayConfig[] dayConfigs = Array.Empty<DayConfig>();
         [SerializeField] private bool autoStart = true;
         [SerializeField] private int startDay = 1;
 
@@ -18,6 +22,8 @@ namespace FiveDaysOfHaze.Gameplay
         public MeterRuleCatalog MeterRules => meterRules;
 
         public GameConfig Config => gameConfig;
+
+        public BudgetConfig BudgetConfig => budgetConfig;
 
         private void Awake()
         {
@@ -31,14 +37,14 @@ namespace FiveDaysOfHaze.Gameplay
 
             var config = gameConfig != null ? gameConfig : ScriptableObject.CreateInstance<GameConfig>();
             var rules = meterRules != null ? meterRules : ScriptableObject.CreateInstance<MeterRuleCatalog>();
-            Session = new GameSession(rules, config);
+            Session = new GameSession(rules, config, budgetConfig);
         }
 
         private void Start()
         {
             if (autoStart)
             {
-                Session.StartNewGame(startDay);
+                Session.StartNewGame(startDay, ResolveDay(startDay));
             }
         }
 
@@ -63,7 +69,25 @@ namespace FiveDaysOfHaze.Gameplay
 
         public void StartNewGame(int day = 1)
         {
-            Session?.StartNewGame(day);
+            Session?.StartNewGame(day, ResolveDay(day));
+        }
+
+        private DayConfig ResolveDay(int day)
+        {
+            if (dayConfigs == null)
+            {
+                return null;
+            }
+
+            for (var i = 0; i < dayConfigs.Length; i++)
+            {
+                if (dayConfigs[i] != null && dayConfigs[i].Day == day)
+                {
+                    return dayConfigs[i];
+                }
+            }
+
+            return null;
         }
     }
 }

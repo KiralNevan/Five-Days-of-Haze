@@ -1,3 +1,5 @@
+using FiveDaysOfHaze.Budgeting;
+using FiveDaysOfHaze.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -11,13 +13,14 @@ namespace FiveDaysOfHaze.UI
         [SerializeField] private Text contentTitle;
         [SerializeField] private Text contentSub;
         [SerializeField] private GameObject[] alokasiPanels;
+        [SerializeField] private BudgetPanelView budgetPanel;
 
         private static readonly string[] Titles =
         {
-            "RENCANA ALOKASI BELANJA TIDAK TERDUGA (BTT)",
+            "RENCANA ALOKASI ANGGARAN BELANJA TIDAK TERDUGA (BTT)",
             "PETA SEBARAN TITIK PANAS (HOTSPOT) KALTENG",
-            "REALISASI & SERAPAN DANA DARURAT",
-            "PENGAJUAN PROPOSAL BELANJA MENDESAK"
+            "ARSIP LAPORAN BAWAHAN",
+            "LAPORAN HARIAN KE PIMPINAN"
         };
 
         private static readonly string[] SecondaryPanelNames =
@@ -28,6 +31,14 @@ namespace FiveDaysOfHaze.UI
             "TabPanel_Pengajuan"
         };
 
+        private static readonly string[] TabIds =
+        {
+            "alokasi",
+            "hotspot",
+            "arsip",
+            "laporan"
+        };
+
         private static readonly Color ActiveColor = Color.white;
         private static readonly Color IdleColor = new Color(0.760f, 0.850f, 0.960f);
         private static readonly Color ActiveTabBackground = new Color(1f, 1f, 1f, 0.10f);
@@ -36,6 +47,7 @@ namespace FiveDaysOfHaze.UI
         private int activeTab;
         private string status = string.Empty;
         private GameObject[] secondaryPanels;
+        private EventBus bus;
 
         // Windows XP Desktop layer
         private GameObject xpDesktop;
@@ -131,6 +143,21 @@ namespace FiveDaysOfHaze.UI
             }
         }
 
+        public void BindBus(EventBus eventBus)
+        {
+            bus = eventBus;
+        }
+
+        public void BindBudget(BudgetManager budget)
+        {
+            if (budgetPanel == null)
+            {
+                budgetPanel = GetComponentInChildren<BudgetPanelView>(true);
+            }
+
+            budgetPanel?.Bind(budget);
+        }
+
         public void Select(int index)
         {
             if (index < 0 || index >= Titles.Length)
@@ -140,6 +167,7 @@ namespace FiveDaysOfHaze.UI
 
             activeTab = index;
             Apply(index);
+            bus?.Publish(new TabOpened(TabIds[index]));
         }
 
         public void OpenSipd()

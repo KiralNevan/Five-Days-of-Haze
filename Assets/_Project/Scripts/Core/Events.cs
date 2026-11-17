@@ -48,11 +48,13 @@ namespace FiveDaysOfHaze.Core
     {
         public readonly string DocumentId;
         public readonly bool Approved;
+        public readonly string Reason;
 
-        public DocumentStamped(string documentId, bool approved)
+        public DocumentStamped(string documentId, bool approved, string reason = null)
         {
             DocumentId = documentId;
             Approved = approved;
+            Reason = reason;
         }
     }
 

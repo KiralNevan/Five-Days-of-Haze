@@ -4,6 +4,7 @@
     "references": [
         "FiveDaysOfHaze.Core",
         "FiveDaysOfHaze.Meters",
+        "FiveDaysOfHaze.Budgeting",
         "FiveDaysOfHaze.Gameplay",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

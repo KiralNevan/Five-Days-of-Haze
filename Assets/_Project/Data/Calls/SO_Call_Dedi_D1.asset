@@ -35,4 +35,4 @@ MonoBehaviour:
     ruleId: call.dedi_d1.procedure
     responseText: Prosedur tetap harus dilalui. Surat permohonan resmi dulu.
     flagId: 
-  missedRuleId: objective.missed.dedi_d1
+  missedRuleId: 

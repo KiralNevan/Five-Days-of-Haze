@@ -34,7 +34,7 @@ MonoBehaviour:
     label: Tolak sopan
     ruleId: call.budi_d1.reject
     responseText: Terima kasih, Pak Budi. Saya ikut prosedur saja.
-    flagId: budi_rejected_d1
+    flagId: BudiRejected_D1
   - id: report
     label: Laporkan
     ruleId: call.budi_d1.report

@@ -29,8 +29,10 @@ Jika instruksi bertentangan dengan GDD, tanyakan dulu sebelum berasumsi.
 - **Namespace:** `FiveDaysOfHaze.<Domain>` (contoh: `FiveDaysOfHaze.Budgeting`).
 - **Script** ditempatkan sesuai domain di `Assets/_Project/Scripts/<Domain>/`.
 - **Assembly Definition** per domain; hindari satu assembly raksasa.
-- **Data-driven:** parameter gameplay (pagu, bobot meter, isi dokumen, dialog) disimpan di
+- **Data-driven:** parameter gameplay (anggaran, bobot meter, isi dokumen, dialog) disimpan di
   **ScriptableObject** di `Assets/_Project/Data/`, bukan hardcode di `MonoBehaviour`.
+- **Kosa kata anggaran:** gunakan hanya "anggaran", "batas anggaran", atau "total anggaran" di
+  UI, dokumen, komentar, dan kode. Istilah lama untuk anggaran tidak boleh dipakai lagi.
 - **Input** memakai **Input System** (`Assets/InputSystem_Actions.inputactions`), bukan
   `Input.GetKey` legacy.
 - **Referensi scene:** gunakan `[SerializeField] private`, hindari `public` field.

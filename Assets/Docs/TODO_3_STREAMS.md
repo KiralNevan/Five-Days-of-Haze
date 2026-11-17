@@ -71,7 +71,7 @@ Aturan kepemilikan:
 **Tujuan:** kelima hari bisa dimainkan; empat ending bisa dipicu lewat debug.
 
 ### Stream A — Systems
-- [ ] `BudgetManager`: pagu Rp 10 Miliar, 4 pos, validasi total, event `BudgetChanged`.
+- [ ] `BudgetManager`: anggaran Rp 10 Miliar, 4 pos, validasi total, event `BudgetChanged`.
 - [ ] Integrasi Budget ↔ Meter (ketimpangan alokasi menaikkan Suspicion).
 - [ ] `EndingResolver`: Happy (0% + `ApiTertangani`), Bad Negeri dalam Kabut (0% + tidak tertangani), Bad (1–70%), Wealthy (71–100%).
 - [ ] `InstantBusted` saat Suspicion 100% (event + hook presentasi).

@@ -3,7 +3,8 @@
     "rootNamespace": "FiveDaysOfHaze.Gameplay",
     "references": [
         "FiveDaysOfHaze.Core",
-        "FiveDaysOfHaze.Meters"
+        "FiveDaysOfHaze.Meters",
+        "FiveDaysOfHaze.Budgeting"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
