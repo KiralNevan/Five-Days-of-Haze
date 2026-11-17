@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using FiveDaysOfHaze.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -10,9 +11,9 @@ using UnityEngine.SceneManagement;
 namespace FiveDaysOfHaze.Editor
 {
     /// <summary>
-    /// Upgrades Office scene materials with real CC0 PBR textures and replaces
-    /// primitive cube/cylinder environment props (excluding desk items) with
-    /// open-source 3D models.
+    /// Upgrades Office scene materials with dark-themed CC0 PBR textures, replaces
+    /// primitive environment props (excluding desk items) with open-source 3D models,
+    /// aligns lighting to 3D fixtures, and wires fan rotation & government frame art.
     /// </summary>
     public static class OfficeEnvironmentOverhaul
     {
@@ -24,6 +25,7 @@ namespace FiveDaysOfHaze.Editor
         private const string PolyHavenMod = "Assets/_Project/Art/ThirdParty/PolyHavenModels";
         private const string PolyPizzaMod = "Assets/_Project/Art/ThirdParty/PolyPizza";
         private const string KenneyMod = "Assets/_Project/Art/ThirdParty/KenneyFurniture";
+        private const string GarudaSealPath = "Assets/_Project/UI/Generated/GovSeal_Garuda.png";
 
         private struct PbrSpec
         {
@@ -51,7 +53,7 @@ namespace FiveDaysOfHaze.Editor
             public float TargetDepth;
             public bool AddCollider;
             public bool CastShadows;
-            public string SnapMode; // "floor", "surface_y", "wall_z_plus", "wall_z_minus", "wall_x_plus", "wall_x_minus", "ceiling"
+            public string SnapMode;
         }
 
         [MenuItem("Tools/Five Days of Haze/Apply Office PBR & Open-Source Props")]
@@ -69,12 +71,13 @@ namespace FiveDaysOfHaze.Editor
             ConfigureNormalMaps();
             ApplyPbrMaterials();
             ReplaceEnvironmentProps(scene);
+            SyncLightingToFixtures(scene);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[OfficeOverhaul] Applied PBR textures and open-source 3D props cleanly.");
+            Debug.Log("[OfficeOverhaul] Applied dark-themed PBR textures, aligned lights, spinning fans, and government frames.");
         }
 
         private static void ConfigureNormalMaps()
@@ -123,6 +126,7 @@ namespace FiveDaysOfHaze.Editor
 
         private static void ApplyPbrMaterials()
         {
+            // Darker, moody noir bureaucracy palette matching Five Days of Haze
             PbrSpec[] specs =
             {
                 new PbrSpec
@@ -132,12 +136,12 @@ namespace FiveDaysOfHaze.Editor
                     NorPath = PolyHavenTex + "/floor_tiles_06/floor_tiles_06_nor_gl_1k.jpg",
                     RoughPath = PolyHavenTex + "/floor_tiles_06/floor_tiles_06_rough_1k.jpg",
                     AoPath = PolyHavenTex + "/floor_tiles_06/floor_tiles_06_ao_1k.jpg",
-                    Tint = new Color(0.68f, 0.68f, 0.66f, 1f),
+                    Tint = new Color(0.34f, 0.33f, 0.31f, 1f),
                     Tiling = new Vector2(8f, 7.5f),
                     BumpScale = 0.7f,
                     Metallic = 0f,
-                    SmoothnessScale = 0.7f,
-                    AoStrength = 0.7f
+                    SmoothnessScale = 0.62f,
+                    AoStrength = 0.75f
                 },
                 new PbrSpec
                 {
@@ -146,12 +150,12 @@ namespace FiveDaysOfHaze.Editor
                     NorPath = PolyHavenTex + "/painted_plaster_wall/painted_plaster_wall_nor_gl_2k.jpg",
                     RoughPath = PolyHavenTex + "/painted_plaster_wall/painted_plaster_wall_rough_2k.jpg",
                     AoPath = PolyHavenTex + "/painted_plaster_wall/painted_plaster_wall_ao_2k.jpg",
-                    Tint = new Color(0.76f, 0.72f, 0.65f, 1f),
+                    Tint = new Color(0.42f, 0.39f, 0.34f, 1f),
                     Tiling = new Vector2(2.6f, 1.4f),
                     BumpScale = 0.55f,
                     Metallic = 0f,
-                    SmoothnessScale = 0.45f,
-                    AoStrength = 0.6f
+                    SmoothnessScale = 0.35f,
+                    AoStrength = 0.65f
                 },
                 new PbrSpec
                 {
@@ -160,12 +164,12 @@ namespace FiveDaysOfHaze.Editor
                     NorPath = PolyHavenTex + "/painted_plaster_wall/painted_plaster_wall_nor_gl_2k.jpg",
                     RoughPath = PolyHavenTex + "/painted_plaster_wall/painted_plaster_wall_rough_2k.jpg",
                     AoPath = PolyHavenTex + "/painted_plaster_wall/painted_plaster_wall_ao_2k.jpg",
-                    Tint = new Color(0.42f, 0.41f, 0.38f, 1f),
+                    Tint = new Color(0.24f, 0.23f, 0.21f, 1f),
                     Tiling = new Vector2(2.5f, 1.5f),
                     BumpScale = 0.55f,
                     Metallic = 0f,
-                    SmoothnessScale = 0.45f,
-                    AoStrength = 0.6f
+                    SmoothnessScale = 0.35f,
+                    AoStrength = 0.65f
                 },
                 new PbrSpec
                 {
@@ -174,12 +178,12 @@ namespace FiveDaysOfHaze.Editor
                     NorPath = PolyHavenTex + "/white_stucco/white_stucco_nor_gl_1k.jpg",
                     RoughPath = PolyHavenTex + "/white_stucco/white_stucco_rough_1k.jpg",
                     AoPath = PolyHavenTex + "/white_stucco/white_stucco_ao_1k.jpg",
-                    Tint = new Color(0.68f, 0.68f, 0.66f, 1f),
+                    Tint = new Color(0.26f, 0.26f, 0.25f, 1f),
                     Tiling = new Vector2(5f, 5f),
                     BumpScale = 0.45f,
                     Metallic = 0f,
-                    SmoothnessScale = 0.35f,
-                    AoStrength = 0.55f
+                    SmoothnessScale = 0.28f,
+                    AoStrength = 0.6f
                 },
                 new PbrSpec
                 {
@@ -188,12 +192,12 @@ namespace FiveDaysOfHaze.Editor
                     NorPath = PolyHavenTex + "/wood_table_001/wood_table_001_nor_gl_2k.jpg",
                     RoughPath = PolyHavenTex + "/wood_table_001/wood_table_001_rough_2k.jpg",
                     AoPath = PolyHavenTex + "/wood_table_001/wood_table_001_ao_2k.jpg",
-                    Tint = new Color(0.72f, 0.64f, 0.56f, 1f),
+                    Tint = new Color(0.50f, 0.39f, 0.30f, 1f),
                     Tiling = new Vector2(1.6f, 1.6f),
                     BumpScale = 0.65f,
                     Metallic = 0f,
-                    SmoothnessScale = 0.85f,
-                    AoStrength = 0.65f
+                    SmoothnessScale = 0.78f,
+                    AoStrength = 0.7f
                 },
                 new PbrSpec
                 {
@@ -202,12 +206,12 @@ namespace FiveDaysOfHaze.Editor
                     NorPath = PolyHavenTex + "/dark_wood/dark_wood_nor_gl_1k.jpg",
                     RoughPath = PolyHavenTex + "/dark_wood/dark_wood_rough_1k.jpg",
                     AoPath = PolyHavenTex + "/dark_wood/dark_wood_ao_1k.jpg",
-                    Tint = new Color(0.58f, 0.50f, 0.44f, 1f),
+                    Tint = new Color(0.32f, 0.24f, 0.18f, 1f),
                     Tiling = new Vector2(2f, 2f),
                     BumpScale = 0.6f,
                     Metallic = 0f,
-                    SmoothnessScale = 0.8f,
-                    AoStrength = 0.6f
+                    SmoothnessScale = 0.72f,
+                    AoStrength = 0.65f
                 },
                 new PbrSpec
                 {
@@ -216,11 +220,11 @@ namespace FiveDaysOfHaze.Editor
                     NorPath = PolyHavenTex + "/poly_wool_herringbone/poly_wool_herringbone_nor_gl_1k.jpg",
                     RoughPath = PolyHavenTex + "/poly_wool_herringbone/poly_wool_herringbone_rough_1k.jpg",
                     AoPath = PolyHavenTex + "/poly_wool_herringbone/poly_wool_herringbone_ao_1k.jpg",
-                    Tint = new Color(0.38f, 0.21f, 0.19f, 1f),
+                    Tint = new Color(0.28f, 0.15f, 0.14f, 1f),
                     Tiling = new Vector2(4.5f, 3.2f),
                     BumpScale = 0.75f,
                     Metallic = 0f,
-                    SmoothnessScale = 0.35f,
+                    SmoothnessScale = 0.28f,
                     AoStrength = 0.75f
                 },
                 new PbrSpec
@@ -230,11 +234,11 @@ namespace FiveDaysOfHaze.Editor
                     NorPath = PolyHavenTex + "/fabric_pattern_07/fabric_pattern_07_nor_gl_1k.jpg",
                     RoughPath = PolyHavenTex + "/fabric_pattern_07/fabric_pattern_07_rough_1k.jpg",
                     AoPath = PolyHavenTex + "/fabric_pattern_07/fabric_pattern_07_ao_1k.jpg",
-                    Tint = new Color(0.45f, 0.50f, 0.56f, 1f),
+                    Tint = new Color(0.32f, 0.36f, 0.40f, 1f),
                     Tiling = new Vector2(3f, 3f),
                     BumpScale = 0.6f,
                     Metallic = 0f,
-                    SmoothnessScale = 0.35f,
+                    SmoothnessScale = 0.3f,
                     AoStrength = 0.65f
                 },
                 new PbrSpec
@@ -244,12 +248,12 @@ namespace FiveDaysOfHaze.Editor
                     NorPath = PolyHavenTex + "/metal_plate/metal_plate_nor_gl_2k.jpg",
                     RoughPath = PolyHavenTex + "/metal_plate/metal_plate_rough_2k.jpg",
                     AoPath = PolyHavenTex + "/metal_plate/metal_plate_ao_2k.jpg",
-                    Tint = new Color(0.62f, 0.64f, 0.66f, 1f),
+                    Tint = new Color(0.44f, 0.46f, 0.48f, 1f),
                     Tiling = new Vector2(2f, 2f),
                     BumpScale = 0.45f,
                     Metallic = 0.78f,
-                    SmoothnessScale = 0.9f,
-                    AoStrength = 0.6f
+                    SmoothnessScale = 0.82f,
+                    AoStrength = 0.65f
                 },
                 new PbrSpec
                 {
@@ -258,11 +262,11 @@ namespace FiveDaysOfHaze.Editor
                     NorPath = PolyHavenTex + "/scuba_suede/scuba_suede_nor_gl_1k.jpg",
                     RoughPath = PolyHavenTex + "/scuba_suede/scuba_suede_rough_1k.jpg",
                     AoPath = null,
-                    Tint = new Color(0.06f, 0.065f, 0.072f, 1f),
+                    Tint = new Color(0.055f, 0.060f, 0.068f, 1f),
                     Tiling = new Vector2(4f, 4f),
                     BumpScale = 0.14f,
                     Metallic = 0.05f,
-                    SmoothnessScale = 0.55f,
+                    SmoothnessScale = 0.5f,
                     AoStrength = 0f
                 },
                 new PbrSpec
@@ -272,11 +276,11 @@ namespace FiveDaysOfHaze.Editor
                     NorPath = PolyHavenTex + "/scuba_suede/scuba_suede_nor_gl_1k.jpg",
                     RoughPath = PolyHavenTex + "/scuba_suede/scuba_suede_rough_1k.jpg",
                     AoPath = null,
-                    Tint = new Color(0.55f, 0.38f, 0.22f, 1f),
+                    Tint = new Color(0.52f, 0.35f, 0.20f, 1f),
                     Tiling = new Vector2(2f, 2f),
                     BumpScale = 0.35f,
                     Metallic = 0f,
-                    SmoothnessScale = 0.4f,
+                    SmoothnessScale = 0.35f,
                     AoStrength = 0f
                 },
                 new PbrSpec
@@ -286,11 +290,11 @@ namespace FiveDaysOfHaze.Editor
                     NorPath = AmbientCgTex + "/Paper001/Paper001_2K-JPG_NormalGL.jpg",
                     RoughPath = AmbientCgTex + "/Paper001/Paper001_2K-JPG_Roughness.jpg",
                     AoPath = null,
-                    Tint = new Color(0.84f, 0.81f, 0.73f, 1f),
+                    Tint = new Color(0.80f, 0.77f, 0.69f, 1f),
                     Tiling = new Vector2(1f, 1f),
                     BumpScale = 0.25f,
                     Metallic = 0f,
-                    SmoothnessScale = 0.3f,
+                    SmoothnessScale = 0.28f,
                     AoStrength = 0f
                 },
                 new PbrSpec
@@ -300,11 +304,11 @@ namespace FiveDaysOfHaze.Editor
                     NorPath = AmbientCgTex + "/Paper001/Paper001_2K-JPG_NormalGL.jpg",
                     RoughPath = AmbientCgTex + "/Paper001/Paper001_2K-JPG_Roughness.jpg",
                     AoPath = null,
-                    Tint = new Color(0.72f, 0.66f, 0.54f, 1f),
+                    Tint = new Color(0.66f, 0.60f, 0.49f, 1f),
                     Tiling = new Vector2(1f, 1f),
                     BumpScale = 0.35f,
                     Metallic = 0f,
-                    SmoothnessScale = 0.25f,
+                    SmoothnessScale = 0.22f,
                     AoStrength = 0f
                 }
             };
@@ -389,13 +393,11 @@ namespace FiveDaysOfHaze.Editor
             }
 
             string dir = Path.GetDirectoryName(path);
-            string baseFile = Path.GetFileNameWithoutExtension(path);
             if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir))
             {
                 return null;
             }
 
-            string stem = baseFile.Replace("_diff_1k", "").Replace("_col_1_1k", "");
             foreach (string candidate in Directory.GetFiles(dir, "*.jpg"))
             {
                 string cLower = Path.GetFileName(candidate).ToLowerInvariant();
@@ -417,7 +419,6 @@ namespace FiveDaysOfHaze.Editor
                 }
             }
 
-            Debug.LogWarning("[OfficeOverhaul] Texture not found: " + path + " (stem=" + stem + ")");
             return null;
         }
 
@@ -515,13 +516,11 @@ namespace FiveDaysOfHaze.Editor
                 return;
             }
 
-            // Clean any previous run's Env_* container so re-running is idempotent
             DestroyChild(room.transform, "Ceiling_Panel_C");
             DestroyChild(room.transform, "Hall_PosterFrame");
             DestroyChild(room.transform, "Hall_Poster");
             DestroyMatchingPrefix(room.transform, "Env_");
 
-            // Remove primitive non-desk Furniture items (keep Desk_*, Monitor_*, Keyboard*, Rug!)
             string[] keepFurniture =
             {
                 "Rug", "Desk_Top", "Desk_Leg_FL", "Desk_Leg_FR", "Desk_Leg_BL", "Desk_Leg_BR", "Desk_Panel",
@@ -529,16 +528,27 @@ namespace FiveDaysOfHaze.Editor
             };
             RemoveExcept(furniture.transform, keepFurniture);
 
-            // Remove primitive non-desk Props items (keep Document_*, Stamp_*, Phone_*, Lamp_*)
             string[] keepPropsPrefixes = { "Document_", "Stamp_", "Phone_", "Lamp_" };
             RemoveExceptPrefixes(props.transform, keepPropsPrefixes);
 
-            // Create clean sub-containers
             Transform envFurniture = EnsureContainer(furniture.transform, "Env_OpenSourceFurniture");
             Transform envRoom = EnsureContainer(room.transform, "Env_OpenSourceFixtures");
 
-            // 1. Lounge Sofa & Coffee Table (Right Side, facing -X into room)
-            GameObject sofa = PlaceModel(envFurniture, new AnchorPlacement
+            Material darkWoodMat = AssetDatabase.LoadAssetAtPath<Material>(MatRoot + "/Office_WoodDark.mat");
+            Material metalMat = AssetDatabase.LoadAssetAtPath<Material>(MatRoot + "/Office_Metal.mat");
+            Material fanBodyMat = CreateSolidOrTexturedMaterial("Office_FanDarkMetal.mat", new Color(0.18f, 0.20f, 0.22f, 1f), 0.72f, 0.55f);
+            Material fanBladeMat = CreateSolidOrTexturedMaterial("Office_FanBladeMetal.mat", new Color(0.28f, 0.30f, 0.33f, 1f), 0.80f, 0.65f);
+            Material copierBodyMat = CreateSolidOrTexturedMaterial("Office_CopierDarkBody.mat", new Color(0.32f, 0.31f, 0.29f, 1f), 0.12f, 0.38f);
+            Material fluorescentTubeMat = CreateEmissiveMaterial("Office_FluorescentTube.mat", new Color(0.82f, 0.88f, 0.96f, 1f), new Color(1.35f, 1.50f, 1.75f, 1f));
+            Material invisibleGlassMat = CreateInvisibleCutoutMaterial("Office_InvisibleGlass.mat");
+
+            Material govPlaqueMat = CreateFrameArtworkMaterial("Office_GovPlaqueArt.mat", GenerateGovPlaqueTexture());
+            Material credenzaPhotoMat = CreateFrameArtworkMaterial("Office_CredenzaPhotoArt.mat", GenerateCredenzaPhotoTexture());
+            Material wallRightArtMat = CreateFrameArtworkMaterial("Office_WallRightArt.mat", GenerateWallRightChartTexture());
+            Material wallHallArtMat = CreateFrameArtworkMaterial("Office_WallHallArt.mat", GenerateWallHallMapTexture());
+
+            // 1. Lounge Sofa & Coffee Table (No transparent paper clutter!)
+            PlaceModel(envFurniture, new AnchorPlacement
             {
                 Name = "Env_Sofa",
                 AssetPath = PolyHavenMod + "/sofa_02/sofa_02_1k.gltf",
@@ -564,12 +574,11 @@ namespace FiveDaysOfHaze.Editor
 
             float coffeeTopY = coffeeTable != null ? GetBounds(coffeeTable).max.y : 0.42f;
 
-            // Coffee Mug & Notepads resting flush on coffee table
             PlaceModel(envFurniture, new AnchorPlacement
             {
                 Name = "Env_CoffeeMug",
                 AssetPath = PolyPizzaMod + "/Coffee_Cup_PolyByGoogle.glb",
-                Position = new Vector3(3.12f, coffeeTopY, -1.60f),
+                Position = new Vector3(3.14f, coffeeTopY, -1.65f),
                 RotationEuler = new Vector3(0f, 35f, 0f),
                 TargetHeight = 0.11f,
                 AddCollider = false,
@@ -577,19 +586,6 @@ namespace FiveDaysOfHaze.Editor
                 SnapMode = "surface_y"
             });
 
-            PlaceModel(envFurniture, new AnchorPlacement
-            {
-                Name = "Env_CoffeeTable_Notepads",
-                AssetPath = PolyHavenMod + "/office_notepads/office_notepads_1k.gltf",
-                Position = new Vector3(3.18f, coffeeTopY, -2.18f),
-                RotationEuler = new Vector3(0f, 22f, 0f),
-                TargetWidth = 0.34f,
-                AddCollider = false,
-                CastShadows = true,
-                SnapMode = "surface_y"
-            });
-
-            // Lounge Guest Armchair angled toward coffee table
             PlaceModel(envFurniture, new AnchorPlacement
             {
                 Name = "Env_LoungeArmchair",
@@ -602,20 +598,21 @@ namespace FiveDaysOfHaze.Editor
                 SnapMode = "floor"
             });
 
-            // 2. Standing Fan (North-Right corner by window) & Ceiling Fan
-            PlaceModel(envFurniture, new AnchorPlacement
+            // 2. Dark Industrial Standing Fan (Spinning!) & Ceiling Fan (Spinning!)
+            GameObject standingFan = PlaceModel(envFurniture, new AnchorPlacement
             {
                 Name = "Env_StandingFan",
                 AssetPath = PolyPizzaMod + "/Standing_Fan_Neko.glb",
                 Position = new Vector3(4.38f, 0f, 2.82f),
-                RotationEuler = new Vector3(0f, -55f, 0f),
+                RotationEuler = new Vector3(0f, 138f, 0f),
                 TargetHeight = 1.40f,
                 AddCollider = true,
                 CastShadows = true,
                 SnapMode = "floor"
             });
+            ConfigureStandingFan(standingFan, fanBodyMat, fanBladeMat);
 
-            PlaceModel(envRoom, new AnchorPlacement
+            GameObject ceilingFan = PlaceModel(envRoom, new AnchorPlacement
             {
                 Name = "Env_CeilingFan",
                 AssetPath = PolyHavenMod + "/ceiling_fan/ceiling_fan_1k.gltf",
@@ -626,6 +623,7 @@ namespace FiveDaysOfHaze.Editor
                 CastShadows = false,
                 SnapMode = "ceiling"
             });
+            ConfigureCeilingFan(ceilingFan);
 
             // 3. Potted Plant in Window Corner
             PlaceModel(envFurniture, new AnchorPlacement
@@ -640,7 +638,7 @@ namespace FiveDaysOfHaze.Editor
                 SnapMode = "floor"
             });
 
-            // 4. Right Wall Filing Cabinet (replaced Cube cabinet with Poly Haven drawer_cabinet)
+            // 4. Right Wall Filing Cabinet + Books on exact shelf heights (1.08m & 1.43m)
             PlaceModel(envFurniture, new AnchorPlacement
             {
                 Name = "Env_DrawerCabinet",
@@ -655,18 +653,30 @@ namespace FiveDaysOfHaze.Editor
 
             PlaceModel(envFurniture, new AnchorPlacement
             {
-                Name = "Env_Cabinet_Books",
+                Name = "Env_Cabinet_Books_0",
                 AssetPath = PolyHavenMod + "/book_encyclopedia_set_01/book_encyclopedia_set_01_1k.gltf",
-                Position = new Vector3(4.65f, 1.07f, 1.35f),
+                Position = new Vector3(4.65f, 1.08f, 1.32f),
                 RotationEuler = new Vector3(0f, -90f, 0f),
-                TargetHeight = 0.24f,
+                TargetHeight = 0.23f,
                 AddCollider = false,
                 CastShadows = true,
                 SnapMode = "surface_y"
             });
 
-            // 5. Left Wall Bookshelf + Books & Archive Cardboard Boxes
-            GameObject shelf = PlaceModel(envFurniture, new AnchorPlacement
+            PlaceModel(envFurniture, new AnchorPlacement
+            {
+                Name = "Env_Cabinet_Books_1",
+                AssetPath = PolyHavenMod + "/book_encyclopedia_set_01/book_encyclopedia_set_01_1k.gltf",
+                Position = new Vector3(4.65f, 1.43f, 1.42f),
+                RotationEuler = new Vector3(0f, -90f, 0f),
+                TargetHeight = 0.22f,
+                AddCollider = false,
+                CastShadows = true,
+                SnapMode = "surface_y"
+            });
+
+            // 5. Left Wall Bookshelf + Books seated at EXACT wooden shelf board heights (NO open notebook underneath!)
+            PlaceModel(envFurniture, new AnchorPlacement
             {
                 Name = "Env_Bookshelf",
                 AssetPath = PolyHavenMod + "/wooden_bookshelf_worn/wooden_bookshelf_worn_1k.gltf",
@@ -678,34 +688,22 @@ namespace FiveDaysOfHaze.Editor
                 SnapMode = "wall_x_plus"
             });
 
-            // Place books inside the bookshelf cavity cleanly
-            float[] shelfHeights = { 0.44f, 0.87f, 1.30f, 1.72f };
-            for (int i = 0; i < shelfHeights.Length; i++)
+            float[] exactShelfBoardY = { 0.375f, 0.65f, 0.94f, 1.25f, 1.64f };
+            float[] shelfZOffsets = { 0.22f, 0.62f, 0.28f, 0.58f, 0.35f };
+            for (int i = 0; i < exactShelfBoardY.Length; i++)
             {
                 PlaceModel(envFurniture, new AnchorPlacement
                 {
                     Name = "Env_Books_Set_" + i,
                     AssetPath = PolyHavenMod + "/book_encyclopedia_set_01/book_encyclopedia_set_01_1k.gltf",
-                    Position = new Vector3(-4.58f, shelfHeights[i], 0.15f + (i % 2) * 0.48f),
+                    Position = new Vector3(-4.58f, exactShelfBoardY[i], shelfZOffsets[i]),
                     RotationEuler = new Vector3(0f, 90f, 0f),
-                    TargetHeight = 0.24f,
+                    TargetHeight = 0.23f,
                     AddCollider = false,
                     CastShadows = true,
                     SnapMode = "surface_y"
                 });
             }
-
-            PlaceModel(envFurniture, new AnchorPlacement
-            {
-                Name = "Env_Bookshelf_Binders",
-                AssetPath = PolyHavenMod + "/binder_notebook/binder_notebook_1k.gltf",
-                Position = new Vector3(-4.58f, 1.30f, 0.48f),
-                RotationEuler = new Vector3(0f, 90f, 0f),
-                TargetWidth = 0.26f,
-                AddCollider = false,
-                CastShadows = true,
-                SnapMode = "surface_y"
-            });
 
             // Stacked Archive Cardboard Boxes next to Bookshelf
             GameObject box0 = PlaceModel(envFurniture, new AnchorPlacement
@@ -745,7 +743,7 @@ namespace FiveDaysOfHaze.Editor
                 SnapMode = "floor"
             });
 
-            // 6. Front Wall Credenza + Standing Photo Frame + Notepads
+            // 6. Front Wall Credenza + Standing Photo Frame (with BPBD Satgas photo, facing into room, NO transparent paper!)
             GameObject credenza = PlaceModel(envFurniture, new AnchorPlacement
             {
                 Name = "Env_Credenza",
@@ -760,57 +758,47 @@ namespace FiveDaysOfHaze.Editor
 
             float credenzaTop = credenza != null ? GetBounds(credenza).max.y : 0.78f;
 
-            PlaceModel(envFurniture, new AnchorPlacement
+            GameObject standingFrame = PlaceModel(envFurniture, new AnchorPlacement
             {
                 Name = "Env_Credenza_PhotoFrame",
                 AssetPath = PolyHavenMod + "/standing_picture_frame_01/standing_picture_frame_01_1k.gltf",
-                Position = new Vector3(1.75f, credenzaTop, -4.76f),
-                RotationEuler = new Vector3(0f, -15f, 0f),
-                TargetHeight = 0.26f,
+                Position = new Vector3(1.68f, credenzaTop, -4.74f),
+                RotationEuler = new Vector3(0f, 108f, 0f),
+                TargetHeight = 0.27f,
                 AddCollider = false,
                 CastShadows = true,
                 SnapMode = "surface_y"
             });
+            ReplaceFrameMaterials(standingFrame, credenzaPhotoMat, invisibleGlassMat);
 
+            // Closed archival book set on the left side of Credenza (replaces transparent office_notepads)
             PlaceModel(envFurniture, new AnchorPlacement
             {
-                Name = "Env_Credenza_Notepads",
-                AssetPath = PolyHavenMod + "/office_notepads/office_notepads_1k.gltf",
-                Position = new Vector3(0.35f, credenzaTop, -4.74f),
-                RotationEuler = new Vector3(0f, 6f, 0f),
-                TargetWidth = 0.45f,
+                Name = "Env_Credenza_Books",
+                AssetPath = PolyHavenMod + "/book_encyclopedia_set_01/book_encyclopedia_set_01_1k.gltf",
+                Position = new Vector3(0.32f, credenzaTop, -4.74f),
+                RotationEuler = new Vector3(0f, 0f, 0f),
+                TargetHeight = 0.21f,
                 AddCollider = false,
                 CastShadows = true,
                 SnapMode = "surface_y"
             });
 
-            // 7. Printer Side Table + Office Printer/Copier (Front-Left corner)
-            GameObject printerStand = PlaceModel(envFurniture, new AnchorPlacement
+            // 7. Full-Size Floor-Standing Office Photocopier in Front-Left Corner (NO miniature copier on side table!)
+            GameObject copier = PlaceModel(envFurniture, new AnchorPlacement
             {
-                Name = "Env_PrinterStand",
-                AssetPath = PolyHavenMod + "/side_table_01/side_table_01_1k.gltf",
-                Position = new Vector3(-4.35f, 0f, -4.35f),
-                RotationEuler = new Vector3(0f, 90f, 0f),
-                TargetHeight = 0.68f,
+                Name = "Env_Printer",
+                AssetPath = PolyPizzaMod + "/Office_Printer_Copier__Bruno_Oliveira.glb",
+                Position = new Vector3(-4.32f, 0f, -4.25f),
+                RotationEuler = new Vector3(0f, 50f, 0f),
+                TargetHeight = 1.06f,
                 AddCollider = true,
                 CastShadows = true,
                 SnapMode = "floor"
             });
+            TintModelMaterials(copier, copierBodyMat);
 
-            float standTop = printerStand != null ? GetBounds(printerStand).max.y : 0.68f;
-            PlaceModel(envFurniture, new AnchorPlacement
-            {
-                Name = "Env_Printer",
-                AssetPath = PolyPizzaMod + "/Office_Printer_Copier__Bruno_Oliveira.glb",
-                Position = new Vector3(-4.35f, standTop, -4.35f),
-                RotationEuler = new Vector3(0f, 45f, 0f),
-                TargetHeight = 0.46f,
-                AddCollider = true,
-                CastShadows = true,
-                SnapMode = "surface_y"
-            });
-
-            // 8. Floor Lamp, Coat Rack & Trash Bin
+            // 8. Floor Lamp, Dark Wood Coat Rack & Dark Metal Trash Bin
             PlaceModel(envFurniture, new AnchorPlacement
             {
                 Name = "Env_FloorLamp",
@@ -823,7 +811,7 @@ namespace FiveDaysOfHaze.Editor
                 SnapMode = "floor"
             });
 
-            PlaceModel(envFurniture, new AnchorPlacement
+            GameObject coatRack = PlaceModel(envFurniture, new AnchorPlacement
             {
                 Name = "Env_CoatRack",
                 AssetPath = KenneyMod + "/coatRackStanding.fbx",
@@ -834,8 +822,9 @@ namespace FiveDaysOfHaze.Editor
                 CastShadows = true,
                 SnapMode = "floor"
             });
+            TintModelMaterials(coatRack, darkWoodMat);
 
-            PlaceModel(envFurniture, new AnchorPlacement
+            GameObject trashBin = PlaceModel(envFurniture, new AnchorPlacement
             {
                 Name = "Env_TrashBin",
                 AssetPath = KenneyMod + "/trashcan.fbx",
@@ -846,8 +835,9 @@ namespace FiveDaysOfHaze.Editor
                 CastShadows = true,
                 SnapMode = "floor"
             });
+            TintModelMaterials(trashBin, metalMat);
 
-            // 9. Wall Fixtures: Clock, Notice Cork Board, Framed Art, Wall Sconce, AC, Ceiling Lights
+            // 9. Wall Fixtures: Clock, Official Government Wall Plaque (Left Wall), Framed BPBD Chart (Right Wall), Hallway Map, Wall Sconce
             PlaceModel(envRoom, new AnchorPlacement
             {
                 Name = "Env_WallClock",
@@ -860,31 +850,34 @@ namespace FiveDaysOfHaze.Editor
                 SnapMode = "wall_z_plus"
             });
 
-            PlaceModel(envRoom, new AnchorPlacement
+            // Official Government Wall Plaque (Lambang Pemerintah Daerah & BPBD Kalteng) on Left Wall
+            GameObject govPlaque = PlaceModel(envRoom, new AnchorPlacement
             {
-                Name = "Env_NoticeBoard",
-                AssetPath = PolyPizzaMod + "/Message_Board_PolyByGoogle.glb",
-                Position = new Vector3(-4.89f, 1.72f, -2.35f),
-                RotationEuler = new Vector3(0f, 0f, 0f),
-                TargetHeight = 0.88f,
+                Name = "Env_GovWallPlaque",
+                AssetPath = PolyHavenMod + "/hanging_picture_frame_02/hanging_picture_frame_02_1k.gltf",
+                Position = new Vector3(-4.89f, 1.76f, -2.20f),
+                RotationEuler = new Vector3(0f, 90f, 0f),
+                TargetHeight = 0.78f,
                 AddCollider = false,
                 CastShadows = true,
                 SnapMode = "wall_x_plus"
             });
+            ReplaceFrameMaterials(govPlaque, govPlaqueMat, invisibleGlassMat);
 
-            PlaceModel(envRoom, new AnchorPlacement
+            GameObject rightFrame = PlaceModel(envRoom, new AnchorPlacement
             {
                 Name = "Env_WallFrame_Right",
                 AssetPath = PolyHavenMod + "/hanging_picture_frame_02/hanging_picture_frame_02_1k.gltf",
                 Position = new Vector3(4.89f, 1.72f, -1.90f),
                 RotationEuler = new Vector3(0f, -90f, 0f),
-                TargetHeight = 0.62f,
+                TargetHeight = 0.64f,
                 AddCollider = false,
                 CastShadows = true,
                 SnapMode = "wall_x_minus"
             });
+            ReplaceFrameMaterials(rightFrame, wallRightArtMat, invisibleGlassMat);
 
-            PlaceModel(envRoom, new AnchorPlacement
+            GameObject hallFrame = PlaceModel(envRoom, new AnchorPlacement
             {
                 Name = "Env_WallFrame_Hall",
                 AssetPath = PolyHavenMod + "/hanging_picture_frame_02/hanging_picture_frame_02_1k.gltf",
@@ -895,6 +888,7 @@ namespace FiveDaysOfHaze.Editor
                 CastShadows = true,
                 SnapMode = "wall_z_plus"
             });
+            ReplaceFrameMaterials(hallFrame, wallHallArtMat, invisibleGlassMat);
 
             PlaceModel(envRoom, new AnchorPlacement
             {
@@ -908,28 +902,16 @@ namespace FiveDaysOfHaze.Editor
                 SnapMode = "wall_x_plus"
             });
 
-            PlaceModel(envRoom, new AnchorPlacement
-            {
-                Name = "Env_AirConditioner",
-                AssetPath = PolyPizzaMod + "/AC_5KohLH0xc8d.glb",
-                Position = new Vector3(-2.25f, 2.58f, 3.29f),
-                RotationEuler = Vector3.zero,
-                TargetWidth = 1.15f,
-                AddCollider = false,
-                CastShadows = true,
-                SnapMode = "wall_z_minus"
-            });
-
+            // 10. Ceiling Fluorescent Lights aligned 1:1 with Lighting/Ceiling_Fluorescent & Ceiling_Fluorescent_2
             Vector3[] ceilingLightPos =
             {
-                new Vector3(-1.10f, 2.995f, 0.45f),
-                new Vector3(1.30f, 2.995f, 0.45f),
-                new Vector3(0.00f, 2.995f, -3.25f)
+                new Vector3(0.00f, 2.995f, 0.20f),
+                new Vector3(0.00f, 2.995f, -2.80f)
             };
 
             for (int i = 0; i < ceilingLightPos.Length; i++)
             {
-                PlaceModel(envRoom, new AnchorPlacement
+                GameObject cl = PlaceModel(envRoom, new AnchorPlacement
                 {
                     Name = "Env_CeilingLight_" + i,
                     AssetPath = PolyHavenMod + "/mounted_fluorescent_lights/mounted_fluorescent_lights_1k.gltf",
@@ -940,7 +922,445 @@ namespace FiveDaysOfHaze.Editor
                     CastShadows = false,
                     SnapMode = "ceiling"
                 });
+                ConfigureFluorescentTubes(cl, fluorescentTubeMat);
             }
+        }
+
+        private static void SyncLightingToFixtures(Scene scene)
+        {
+            GameObject lighting = FindRoot(scene, "Lighting");
+            if (lighting == null)
+            {
+                return;
+            }
+
+            // Align ceiling lights directly beneath the 2 ceiling fixtures and tone down for moody dark atmosphere
+            SetLight(lighting.transform, "Ceiling_Fluorescent", new Vector3(0.00f, 2.86f, 0.20f), 1.15f, new Color(0.66f, 0.75f, 0.88f, 1f));
+            SetLight(lighting.transform, "Ceiling_Fluorescent_2", new Vector3(0.00f, 2.86f, -2.80f), 1.35f, new Color(0.66f, 0.75f, 0.88f, 1f));
+            SetLight(lighting.transform, "Shelf_Glow", new Vector3(-4.15f, 1.55f, 0.45f), 1.25f, new Color(1.00f, 0.58f, 0.32f, 1f));
+            SetLight(lighting.transform, "Notice_Glow", new Vector3(-4.35f, 1.82f, -2.20f), 0.95f, new Color(1.00f, 0.74f, 0.46f, 1f));
+            SetLight(lighting.transform, "Wall_Sconce_Glow", new Vector3(-4.62f, 2.02f, 2.30f), 1.25f, new Color(1.00f, 0.65f, 0.35f, 1f));
+            SetLight(lighting.transform, "FloorLamp_Glow", new Vector3(4.52f, 1.52f, -3.35f), 1.45f, new Color(1.00f, 0.68f, 0.40f, 1f));
+        }
+
+        private static void SetLight(Transform lightingRoot, string name, Vector3 pos, float intensity, Color color)
+        {
+            Transform t = lightingRoot.Find(name);
+            if (t == null)
+            {
+                return;
+            }
+
+            t.position = pos;
+            Light l = t.GetComponent<Light>();
+            if (l != null)
+            {
+                l.intensity = intensity;
+                l.color = color;
+                EditorUtility.SetDirty(l);
+            }
+            EditorUtility.SetDirty(t);
+        }
+
+        private static void ConfigureStandingFan(GameObject fan, Material bodyMat, Material bladeMat)
+        {
+            if (fan == null)
+            {
+                return;
+            }
+
+            foreach (MeshRenderer mr in fan.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                bool isBlade = mr.name.IndexOf("blade", StringComparison.OrdinalIgnoreCase) >= 0;
+                mr.sharedMaterial = isBlade ? bladeMat : bodyMat;
+                if (isBlade)
+                {
+                    MeshFilter mf = mr.GetComponent<MeshFilter>();
+                    Vector3 pivot = mf != null && mf.sharedMesh != null ? mf.sharedMesh.bounds.center : Vector3.zero;
+                    PropSpinController spinner = mr.gameObject.GetComponent<PropSpinController>();
+                    if (spinner == null)
+                    {
+                        spinner = mr.gameObject.AddComponent<PropSpinController>();
+                    }
+                    spinner.Configure(pivot, Vector3.right, 540f);
+                }
+            }
+        }
+
+        private static void ConfigureCeilingFan(GameObject ceilingFan)
+        {
+            if (ceilingFan == null)
+            {
+                return;
+            }
+
+            Transform blades = ceilingFan.transform.Find("ceiling_fan_blades");
+            if (blades != null)
+            {
+                PropSpinController spinner = blades.gameObject.GetComponent<PropSpinController>();
+                if (spinner == null)
+                {
+                    spinner = blades.gameObject.AddComponent<PropSpinController>();
+                }
+                spinner.Configure(Vector3.zero, Vector3.up, 180f);
+            }
+        }
+
+        private static void ConfigureFluorescentTubes(GameObject fixture, Material tubeMat)
+        {
+            if (fixture == null || tubeMat == null)
+            {
+                return;
+            }
+
+            foreach (MeshRenderer mr in fixture.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (!mr.name.EndsWith("_a", StringComparison.OrdinalIgnoreCase))
+                {
+                    mr.sharedMaterial = tubeMat;
+                }
+            }
+        }
+
+        private static void TintModelMaterials(GameObject target, Material mat)
+        {
+            if (target == null || mat == null)
+            {
+                return;
+            }
+
+            foreach (MeshRenderer mr in target.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var mats = mr.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    mats[i] = mat;
+                }
+                mr.sharedMaterials = mats;
+            }
+        }
+
+        private static void ReplaceFrameMaterials(GameObject frame, Material artworkMat, Material clearGlassMat)
+        {
+            if (frame == null || artworkMat == null)
+            {
+                return;
+            }
+
+            foreach (MeshRenderer mr in frame.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                Material[] mats = mr.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null)
+                    {
+                        continue;
+                    }
+
+                    string mName = mats[i].name.ToLowerInvariant();
+                    if (mName.Contains("artwork"))
+                    {
+                        mats[i] = artworkMat;
+                    }
+                    else if (mName.Contains("glass") && clearGlassMat != null)
+                    {
+                        mats[i] = clearGlassMat;
+                    }
+                }
+                mr.sharedMaterials = mats;
+            }
+        }
+
+        private static Material CreateSolidOrTexturedMaterial(string fileName, Color baseColor, float metallic, float smoothness)
+        {
+            string path = MatRoot + "/" + fileName;
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                Shader sh = Shader.Find("Universal Render Pipeline/Lit");
+                mat = new Material(sh);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+
+            mat.SetColor("_BaseColor", baseColor);
+            mat.SetFloat("_Metallic", metallic);
+            mat.SetFloat("_Smoothness", smoothness);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static Material CreateEmissiveMaterial(string fileName, Color baseColor, Color emissionColor)
+        {
+            Material mat = CreateSolidOrTexturedMaterial(fileName, baseColor, 0.1f, 0.7f);
+            mat.EnableKeyword("_EMISSION");
+            if (mat.HasProperty("_EmissionColor"))
+            {
+                mat.SetColor("_EmissionColor", emissionColor);
+            }
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static Material CreateInvisibleCutoutMaterial(string fileName)
+        {
+            string path = MatRoot + "/" + fileName;
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                Shader sh = Shader.Find("Universal Render Pipeline/Lit");
+                mat = new Material(sh);
+                AssetDatabase.CreateAsset(mat, path);
+            }
+
+            mat.SetColor("_BaseColor", new Color(0f, 0f, 0f, 0f));
+            mat.SetFloat("_AlphaClip", 1f);
+            mat.SetFloat("_Cutoff", 0.99f);
+            mat.EnableKeyword("_ALPHATEST_ON");
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static Material CreateFrameArtworkMaterial(string fileName, Texture2D tex)
+        {
+            Material mat = CreateSolidOrTexturedMaterial(fileName, Color.white, 0f, 0.22f);
+            if (mat.HasProperty("_BaseMap"))
+            {
+                mat.SetTexture("_BaseMap", tex);
+            }
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static Texture2D GenerateGovPlaqueTexture()
+        {
+            // Mapped into hanging_picture_frame_02_artwork: u = 0.01..0.99, v = 0.20..0.78
+            const int w = 512;
+            const int h = 512;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var bg = new Color32(18, 24, 34, 255);
+            var gold = new Color32(198, 162, 78, 255);
+            var goldDim = new Color32(142, 114, 54, 255);
+            var ivory = new Color32(218, 212, 196, 255);
+
+            FillRect(tex, 0, 0, w, h, bg);
+
+            int yMin = Mathf.RoundToInt(0.20f * h);
+            int yMax = Mathf.RoundToInt(0.78f * h);
+            int uPad = 24;
+            int vPad = 16;
+
+            // Double official brass border inside the visible UV window
+            DrawBorder(tex, uPad, yMin + vPad, w - uPad * 2, (yMax - yMin) - vPad * 2, 4, gold);
+            DrawBorder(tex, uPad + 8, yMin + vPad + 8, w - (uPad + 8) * 2, (yMax - yMin) - (vPad + 8) * 2, 2, goldDim);
+
+            // Stamp Garuda seal in the top-center of the UV window
+            StampGarudaCrest(tex, w / 2, yMin + Mathf.RoundToInt((yMax - yMin) * 0.66f), 112);
+
+            // Official title bars ("PEMERINTAH PROVINSI KALIMANTAN TENGAH / BPBD / SATGAS KARHUTLA")
+            FillRect(tex, w / 2 - 150, yMin + 86, 300, 10, gold);
+            FillRect(tex, w / 2 - 120, yMin + 68, 240, 8, ivory);
+            FillRect(tex, w / 2 - 170, yMin + 52, 340, 3, goldDim);
+            FillRect(tex, w / 2 - 95, yMin + 36, 190, 6, goldDim);
+
+            return SaveGeneratedTex(tex, "GovPlaque_Art.png");
+        }
+
+        private static Texture2D GenerateCredenzaPhotoTexture()
+        {
+            // Mapped into standing_picture_frame_01_artwork: u = 0.165..0.835, v = 0.002..0.998
+            const int w = 512;
+            const int h = 512;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+
+            for (int y = 0; y < h; y++)
+            {
+                float t = y / (float)h;
+                // Smoky orange-amber dusk sky over dark Kalimantan peat forest silhouette
+                Color sky = Color.Lerp(new Color(0.38f, 0.21f, 0.12f), new Color(0.14f, 0.12f, 0.13f), Mathf.Clamp01((t - 0.35f) / 0.65f));
+                if (t < 0.38f)
+                {
+                    // Dark gedung posko & treeline silhouette
+                    sky = new Color(0.08f, 0.07f, 0.07f);
+                }
+                Color32 c = sky;
+                for (int x = 0; x < w; x++)
+                {
+                    tex.SetPixel(x, y, c);
+                }
+            }
+
+            // Gedung BPBD / Command Post silhouette + watchtower in center (u = 0.165..0.835 -> x = 84..427)
+            FillRect(tex, 130, 90, 175, 135, new Color32(28, 26, 25, 255));
+            FillRect(tex, 118, 220, 199, 14, new Color32(46, 36, 28, 255));
+            // Warm lit windows in the BPBD building
+            for (int row = 0; row < 3; row++)
+            {
+                for (int col = 0; col < 4; col++)
+                {
+                    Color32 winCol = ((row + col) % 2 == 0) ? new Color32(215, 148, 72, 255) : new Color32(55, 48, 42, 255);
+                    FillRect(tex, 146 + col * 38, 115 + row * 34, 22, 18, winCol);
+                }
+            }
+
+            // Radio/fire watchtower on the right
+            FillRect(tex, 345, 90, 8, 195, new Color32(22, 20, 20, 255));
+            FillRect(tex, 365, 90, 8, 195, new Color32(22, 20, 20, 255));
+            FillRect(tex, 338, 275, 42, 18, new Color32(36, 30, 26, 255));
+            FillRect(tex, 355, 293, 6, 32, new Color32(180, 60, 40, 255));
+
+            // Archival photo mat border & bottom brass nameplate
+            DrawBorder(tex, 96, 18, 320, 476, 6, new Color32(175, 148, 92, 255));
+            FillRect(tex, 110, 28, 292, 52, new Color32(18, 22, 28, 255));
+            FillRect(tex, 140, 56, 232, 8, new Color32(204, 172, 94, 255));
+            FillRect(tex, 168, 38, 176, 6, new Color32(160, 154, 140, 255));
+            StampGarudaCrest(tex, 256, 432, 54);
+
+            return SaveGeneratedTex(tex, "CredenzaPhoto_Art.png");
+        }
+
+        private static Texture2D GenerateWallRightChartTexture()
+        {
+            // Bagan Struktur Komando Satgas Karhutla BPBD Kalteng (u = 0.01..0.99, v = 0.20..0.78)
+            const int w = 512;
+            const int h = 512;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var bg = new Color32(22, 26, 32, 255);
+            var boxFill = new Color32(34, 42, 54, 255);
+            var gold = new Color32(196, 160, 82, 255);
+            var lineCol = new Color32(130, 112, 68, 255);
+
+            FillRect(tex, 0, 0, w, h, bg);
+            int yMin = Mathf.RoundToInt(0.20f * h);
+            int yMax = Mathf.RoundToInt(0.78f * h);
+
+            DrawBorder(tex, 20, yMin + 14, w - 40, (yMax - yMin) - 28, 3, gold);
+            StampGarudaCrest(tex, w / 2, yMax - 48, 48);
+
+            // Top commander node
+            FillRect(tex, w / 2 - 75, yMax - 102, 150, 28, boxFill);
+            DrawBorder(tex, w / 2 - 75, yMax - 102, 150, 28, 2, gold);
+            FillRect(tex, w / 2 - 55, yMax - 91, 110, 6, gold);
+
+            // Connector lines
+            FillRect(tex, w / 2 - 1, yMax - 134, 3, 32, lineCol);
+            FillRect(tex, 108, yMax - 134, w - 216, 3, lineCol);
+
+            // 3 Division nodes (PPK BTT, Operasi Darurat, Logistik)
+            int[] xs = { 108, w / 2, w - 108 };
+            foreach (int cx in xs)
+            {
+                FillRect(tex, cx - 1, yMax - 154, 3, 20, lineCol);
+                FillRect(tex, cx - 58, yMax - 190, 116, 36, boxFill);
+                DrawBorder(tex, cx - 58, yMax - 190, 116, 36, 2, gold);
+                FillRect(tex, cx - 42, yMax - 174, 84, 6, gold);
+
+                FillRect(tex, cx - 1, yMax - 214, 3, 24, lineCol);
+                FillRect(tex, cx - 52, yMax - 246, 104, 32, boxFill);
+                DrawBorder(tex, cx - 52, yMax - 246, 104, 32, 1, lineCol);
+                FillRect(tex, cx - 36, yMax - 232, 72, 5, lineCol);
+            }
+
+            return SaveGeneratedTex(tex, "WallFrameRight_Art.png");
+        }
+
+        private static Texture2D GenerateWallHallMapTexture()
+        {
+            // Peta Zona Rawan Karhutla Kalimantan Tengah (u = 0.01..0.99, v = 0.20..0.78)
+            const int w = 512;
+            const int h = 512;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var bg = new Color32(20, 24, 28, 255);
+            var land = new Color32(38, 46, 38, 255);
+            var gold = new Color32(184, 148, 76, 255);
+            var red = new Color32(205, 58, 42, 255);
+
+            FillRect(tex, 0, 0, w, h, bg);
+            int yMin = Mathf.RoundToInt(0.20f * h);
+            int yMax = Mathf.RoundToInt(0.78f * h);
+
+            DrawBorder(tex, 20, yMin + 14, w - 40, (yMax - yMin) - 28, 3, gold);
+            FillRect(tex, 95, yMin + 55, 320, 175, land);
+            DrawBorder(tex, 95, yMin + 55, 320, 175, 2, gold);
+
+            // Hotspot markers
+            FillRect(tex, 165, yMin + 120, 18, 18, red);
+            FillRect(tex, 235, yMin + 150, 22, 22, red);
+            FillRect(tex, 310, yMin + 95, 16, 16, red);
+            FillRect(tex, 280, yMin + 165, 14, 14, red);
+
+            return SaveGeneratedTex(tex, "WallFrameHall_Art.png");
+        }
+
+        private static void StampGarudaCrest(Texture2D dst, int centerX, int centerY, int size)
+        {
+            if (!File.Exists(GarudaSealPath))
+            {
+                return;
+            }
+
+            var seal = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            if (!seal.LoadImage(File.ReadAllBytes(GarudaSealPath)))
+            {
+                UnityEngine.Object.DestroyImmediate(seal);
+                return;
+            }
+
+            int x0 = centerX - size / 2;
+            int y0 = centerY - size / 2;
+            for (int y = 0; y < size; y++)
+            {
+                float v = y / (float)size;
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (float)size;
+                    Color sc = seal.GetPixelBilinear(u, v);
+                    if (sc.a > 0.05f)
+                    {
+                        int dx = x0 + x;
+                        int dy = y0 + y;
+                        if (dx >= 0 && dx < dst.width && dy >= 0 && dy < dst.height)
+                        {
+                            Color bg = dst.GetPixel(dx, dy);
+                            dst.SetPixel(dx, dy, Color.Lerp(bg, sc, sc.a));
+                        }
+                    }
+                }
+            }
+
+            UnityEngine.Object.DestroyImmediate(seal);
+        }
+
+        private static void FillRect(Texture2D tex, int x, int y, int w, int h, Color32 col)
+        {
+            int xMax = Mathf.Min(tex.width, x + w);
+            int yMax = Mathf.Min(tex.height, y + h);
+            int xMin = Mathf.Max(0, x);
+            int yMin = Mathf.Max(0, y);
+            for (int py = yMin; py < yMax; py++)
+            {
+                for (int px = xMin; px < xMax; px++)
+                {
+                    tex.SetPixel(px, py, col);
+                }
+            }
+        }
+
+        private static void DrawBorder(Texture2D tex, int x, int y, int w, int h, int thickness, Color32 col)
+        {
+            FillRect(tex, x, y, w, thickness, col);
+            FillRect(tex, x, y + h - thickness, w, thickness, col);
+            FillRect(tex, x, y, thickness, h, col);
+            FillRect(tex, x + w - thickness, y, thickness, h, col);
+        }
+
+        private static Texture2D SaveGeneratedTex(Texture2D tex, string fileName)
+        {
+            tex.Apply();
+            string outPath = MaskRoot + "/" + fileName;
+            File.WriteAllBytes(outPath, tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(outPath, ImportAssetOptions.ForceUpdate);
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(outPath);
         }
 
         private static GameObject PlaceModel(Transform parent, AnchorPlacement cfg)
@@ -976,12 +1396,10 @@ namespace FiveDaysOfHaze.Editor
             instance.transform.localScale = Vector3.one * scale;
             b = GetBounds(instance);
 
-            Vector3 offset = Vector3.zero;
+            Vector3 offset;
             switch (cfg.SnapMode)
             {
                 case "floor":
-                    offset = new Vector3(cfg.Position.x - b.center.x, cfg.Position.y - b.min.y, cfg.Position.z - b.center.z);
-                    break;
                 case "surface_y":
                     offset = new Vector3(cfg.Position.x - b.center.x, cfg.Position.y - b.min.y, cfg.Position.z - b.center.z);
                     break;
@@ -989,7 +1407,7 @@ namespace FiveDaysOfHaze.Editor
                     offset = new Vector3(cfg.Position.x - b.center.x, cfg.Position.y - b.max.y, cfg.Position.z - b.center.z);
                     break;
                 case "wall_z_plus":
-                    offset = new Vector3(cfg.Position.x - b.center.x, cfg.SnapMode == "wall_z_plus" && cfg.Position.y == 0f ? -b.min.y : (cfg.Position.y - b.center.y), cfg.Position.z - b.min.z);
+                    offset = new Vector3(cfg.Position.x - b.center.x, cfg.Position.y == 0f ? -b.min.y : (cfg.Position.y - b.center.y), cfg.Position.z - b.min.z);
                     break;
                 case "wall_z_minus":
                     offset = new Vector3(cfg.Position.x - b.center.x, cfg.Position.y - b.center.y, cfg.Position.z - b.max.z);
