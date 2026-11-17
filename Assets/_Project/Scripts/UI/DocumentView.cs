@@ -84,22 +84,22 @@ namespace FiveDaysOfHaze.UI
 
             if (title != null)
             {
-                title.text = "Perihal     : " + document.Title;
+                title.text = "Perihal      :   " + document.Title + "\n                      Penanganan Darurat Karhutla";
             }
 
             if (body != null)
             {
-                body.text = document.BodyText;
+                body.text = FormatOfficialLetterBody(document);
             }
 
             if (meta1 != null)
             {
-                meta1.text = "Nomor      : " + FormatOfficialNumber(document, index);
+                meta1.text = "Nomor       :   " + FormatOfficialNumber(document, index);
             }
 
             if (meta2 != null)
             {
-                meta2.text = "Lampiran : 1 (satu) Berkas Rencana Anggaran (RAB)";
+                meta2.text = string.Empty;
             }
 
             if (foot != null)
@@ -211,7 +211,7 @@ namespace FiveDaysOfHaze.UI
                 }
             }
 
-            string[] signNames = { "Doc_Sign1", "Doc_Sign2", "Doc_SignLine", "Doc_SignName", "Doc_Signature", "Doc_Recipient", "Doc_Tembusan" };
+            string[] signNames = { "Doc_Sign1", "Doc_Sign2", "Doc_SignLine", "Doc_SignName", "Doc_Signature", "Doc_Recipient", "Doc_Tembusan", "Doc_TembusanLine", "Doc_Divider" };
             signatureElements = new GameObject[signNames.Length];
             for (var i = 0; i < signNames.Length; i++)
             {
@@ -330,7 +330,48 @@ namespace FiveDaysOfHaze.UI
                     break;
             }
 
-            return seq.ToString("000") + "/" + kodeJenis + "/BPBD/VII/2025";
+            return seq.ToString("000") + " / " + kodeJenis + " / VII / 2025";
+        }
+
+        private static string FormatOfficialLetterBody(DocumentDefinition document)
+        {
+            string raw = document.BodyText ?? string.Empty;
+            string sender = "Satuan Pelaksana Lapangan BPBD";
+            string detail = raw;
+
+            int dariIdx = raw.IndexOf("Dari:", StringComparison.OrdinalIgnoreCase);
+            int perihalIdx = raw.IndexOf("Perihal:", StringComparison.OrdinalIgnoreCase);
+            if (dariIdx >= 0 && perihalIdx > dariIdx)
+            {
+                sender = raw.Substring(dariIdx + 5, perihalIdx - (dariIdx + 5)).Trim().TrimEnd('.');
+                detail = raw.Substring(perihalIdx + 8).Trim();
+            }
+
+            string nominal = document.AmountRupiah > 0
+                ? "Rp " + document.AmountRupiah.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("id-ID")) + ",-"
+                : "Sesuai Rencana Anggaran Biaya (RAB)";
+
+            string line1 = detail;
+            string line2 = string.Empty;
+            int dotIdx = detail.IndexOf(". ", StringComparison.Ordinal);
+            if (dotIdx > 0 && dotIdx < detail.Length - 2)
+            {
+                line1 = detail.Substring(0, dotIdx + 1).Trim();
+                line2 = detail.Substring(dotIdx + 2).Trim();
+            }
+
+            string uraianBlock = "        Uraian & Audit   :   " + line1;
+            if (!string.IsNullOrEmpty(line2))
+            {
+                uraianBlock += "\n                                      " + line2;
+            }
+
+            return "        Sehubungan dengan pelaksanaan operasi tanggap darurat bencana kabut asap dan kebakaran hutan/lahan (Karhutla) di wilayah Provinsi Kalimantan Tengah, bersama ini Badan Penanggulangan Bencana Daerah menyampaikan berkas permohonan pengesahan anggaran pada:\n\n"
+                + "        Hari, Tanggal     :   Senin, 14 Juli 2025\n"
+                + "        Pengaju / Unit    :   " + sender + "\n"
+                + "        Nilai Pengajuan  :   " + nominal + "\n"
+                + uraianBlock + "\n\n"
+                + "        Demikian atas perhatian dan ketetapan Bapak/Ibu Pejabat Pembuat Komitmen, kami sampaikan terima kasih.";
         }
 
         private void SetDecisionButtons(bool visible)

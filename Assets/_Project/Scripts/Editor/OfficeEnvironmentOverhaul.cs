@@ -26,6 +26,8 @@ namespace FiveDaysOfHaze.Editor
         private const string PolyPizzaMod = "Assets/_Project/Art/ThirdParty/PolyPizza";
         private const string KenneyMod = "Assets/_Project/Art/ThirdParty/KenneyFurniture";
         private const string GarudaSealPath = "Assets/_Project/UI/Generated/GovSeal_Garuda.png";
+        private const string GovStampCirclePath = "Assets/_Project/UI/Generated/GovStamp_Circle.png";
+        private const string SignaturePath = "Assets/_Project/UI/Generated/Signature.png";
 
         private struct PbrSpec
         {
@@ -530,6 +532,7 @@ namespace FiveDaysOfHaze.Editor
 
             string[] keepPropsPrefixes = { "Document_", "Stamp_", "Phone_", "Lamp_" };
             RemoveExceptPrefixes(props.transform, keepPropsPrefixes);
+            ApplyDeskDocumentMaterials(props.transform);
 
             Transform envFurniture = EnsureContainer(furniture.transform, "Env_OpenSourceFurniture");
             Transform envRoom = EnsureContainer(room.transform, "Env_OpenSourceFixtures");
@@ -1289,6 +1292,222 @@ namespace FiveDaysOfHaze.Editor
             FillRect(tex, 280, yMin + 165, 14, 14, red);
 
             return SaveGeneratedTex(tex, "WallFrameHall_Art.png");
+        }
+
+        private static void ApplyDeskDocumentMaterials(Transform propsRoot)
+        {
+            if (propsRoot == null)
+            {
+                return;
+            }
+
+            Texture2D letterTex = GenerateDeskLetterTexture();
+            Texture2D paperNor = AssetDatabase.LoadAssetAtPath<Texture2D>(AmbientCgTex + "/Paper001/Paper001_2K-JPG_NormalGL.jpg");
+            Material topLetterMat = CreateFrameArtworkMaterial("Office_DeskLetterTop.mat", letterTex);
+            topLetterMat.SetColor("_BaseColor", new Color(0.88f, 0.85f, 0.78f, 1f));
+            topLetterMat.SetFloat("_Smoothness", 0.16f);
+            if (paperNor != null && topLetterMat.HasProperty("_BumpMap"))
+            {
+                topLetterMat.SetTexture("_BumpMap", paperNor);
+                topLetterMat.SetFloat("_BumpScale", 0.22f);
+                topLetterMat.EnableKeyword("_NORMALMAP");
+            }
+            EditorUtility.SetDirty(topLetterMat);
+
+            Material underSheetMat = CreateFrameArtworkMaterial("Office_DeskLetterUnder.mat", letterTex);
+            underSheetMat.SetColor("_BaseColor", new Color(0.76f, 0.71f, 0.60f, 1f));
+            underSheetMat.SetFloat("_Smoothness", 0.12f);
+            if (paperNor != null && underSheetMat.HasProperty("_BumpMap"))
+            {
+                underSheetMat.SetTexture("_BumpMap", paperNor);
+                underSheetMat.SetFloat("_BumpScale", 0.28f);
+                underSheetMat.EnableKeyword("_NORMALMAP");
+            }
+            EditorUtility.SetDirty(underSheetMat);
+
+            for (int i = 0; i < propsRoot.childCount; i++)
+            {
+                Transform c = propsRoot.GetChild(i);
+                if (!c.name.StartsWith("Document_", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                MeshRenderer mr = c.GetComponent<MeshRenderer>();
+                if (mr != null)
+                {
+                    bool isTop = c.name == "Document_6" || c.name == "Document_5" || c.name == "Document_3" || c.name == "Document_1";
+                    mr.sharedMaterial = isTop ? topLetterMat : underSheetMat;
+                    EditorUtility.SetDirty(mr);
+                }
+            }
+        }
+
+        private static Texture2D GenerateDeskLetterTexture()
+        {
+            const int w = 768;
+            const int h = 1080;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+
+            // Warm off-white archival paper base with subtle fiber variation
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float n = Mathf.PerlinNoise(x * 0.045f, y * 0.045f) * 0.025f;
+                    float edge = Mathf.Min(Mathf.Min(x, w - 1 - x), Mathf.Min(y, h - 1 - y)) / 36f;
+                    float vig = Mathf.Lerp(0.94f, 1f, Mathf.Clamp01(edge));
+                    var c = new Color((0.965f - n) * vig, (0.952f - n) * vig, (0.915f - n) * vig, 1f);
+                    tex.SetPixel(x, y, c);
+                }
+            }
+
+            var ink = new Color32(26, 30, 38, 255);
+            var inkBody = new Color32(42, 46, 56, 235);
+            var inkMuted = new Color32(68, 74, 86, 215);
+
+            // 1. Top-center Garuda Emblem (Pict 3 style)
+            StampSpriteAt(tex, GarudaSealPath, w / 2, h - 92, 82, 82, Color.white);
+
+            // 2. Centered Institution Header ("PEMERINTAH PROVINSI KALIMANTAN TENGAH / BPBD / PALANGKA RAYA")
+            DrawSimulatedTextLine(tex, w / 2 - 175, h - 156, 350, 8, ink, 11);
+            DrawSimulatedTextLine(tex, w / 2 - 148, h - 172, 296, 8, ink, 9);
+            DrawSimulatedTextLine(tex, w / 2 - 64, h - 194, 128, 7, ink, 4);
+
+            // 3. Left-aligned Nomor & Perihal (with underlined Perihal)
+            int marginL = 88;
+            DrawSimulatedTextLine(tex, marginL, h - 242, 68, 6, inkBody, 2);
+            FillRect(tex, marginL + 84, h - 242, 4, 6, inkBody);
+            DrawSimulatedTextLine(tex, marginL + 102, h - 242, 186, 6, inkBody, 6);
+
+            DrawSimulatedTextLine(tex, marginL, h - 260, 68, 6, inkBody, 2);
+            FillRect(tex, marginL + 84, h - 260, 4, 6, inkBody);
+            DrawSimulatedTextLine(tex, marginL + 102, h - 260, 224, 6, ink, 7);
+            DrawSimulatedTextLine(tex, marginL + 102, h - 275, 198, 6, ink, 6);
+            FillRect(tex, marginL + 102, h - 281, 202, 2, ink);
+
+            // 4. Kepada Yth. Block
+            DrawSimulatedTextLine(tex, marginL, h - 314, 92, 6, ink, 3);
+            DrawSimulatedTextLine(tex, marginL, h - 330, 218, 6, inkBody, 7);
+            DrawSimulatedTextLine(tex, marginL, h - 346, 246, 6, inkBody, 8);
+            DrawSimulatedTextLine(tex, marginL, h - 362, 134, 6, inkBody, 4);
+
+            // 5. Opening Paragraph (indented first line, 4 lines)
+            int bodyW = w - marginL * 2;
+            DrawSimulatedTextLine(tex, marginL + 48, h - 404, bodyW - 48, 6, inkBody, 16);
+            DrawSimulatedTextLine(tex, marginL, h - 422, bodyW, 6, inkBody, 18);
+            DrawSimulatedTextLine(tex, marginL, h - 440, bodyW - 12, 6, inkBody, 17);
+            DrawSimulatedTextLine(tex, marginL, h - 458, bodyW - 140, 6, inkBody, 13);
+
+            // 6. Indented Tabular Details Block (Hari/Tanggal, Pengaju, Nilai, Uraian)
+            int tabL = marginL + 48;
+            int[] rowY = { h - 494, h - 512, h - 530, h - 548, h - 566 };
+            int[] valWidths = { 184, 168, 152, 290, 245 };
+            for (int r = 0; r < rowY.Length; r++)
+            {
+                if (r < 4)
+                {
+                    DrawSimulatedTextLine(tex, tabL, rowY[r], 96, 6, inkBody, 3);
+                    FillRect(tex, tabL + 116, rowY[r], 4, 6, inkBody);
+                }
+                DrawSimulatedTextLine(tex, tabL + 134, rowY[r], valWidths[r], 6, r == 2 ? ink : inkBody, 7);
+            }
+
+            // 7. Closing Paragraph (2 lines)
+            DrawSimulatedTextLine(tex, marginL + 48, h - 606, bodyW - 48, 6, inkBody, 16);
+            DrawSimulatedTextLine(tex, marginL, h - 624, 210, 6, inkBody, 7);
+
+            // 8. Right-aligned Signature Block + Handwritten Signature + Overlapping Circular Wet-Ink Stamp
+            int sigL = w / 2 + 28;
+            DrawSimulatedTextLine(tex, sigL, h - 684, 176, 6, inkBody, 6);
+            DrawSimulatedTextLine(tex, sigL, h - 700, 192, 6, ink, 6);
+
+            // Handwritten signature & overlapping circular wet-ink stamp
+            StampSpriteAt(tex, SignaturePath, sigL + 95, h - 748, 190, 56, new Color(0.06f, 0.12f, 0.28f, 0.92f));
+            StampSpriteAt(tex, GovStampCirclePath, sigL - 12, h - 742, 148, 148, new Color(0.24f, 0.16f, 0.54f, 0.78f));
+
+            // Underlined Signer Name & Title
+            DrawSimulatedTextLine(tex, sigL, h - 784, 178, 7, ink, 6);
+            FillRect(tex, sigL, h - 790, 182, 2, ink);
+            DrawSimulatedTextLine(tex, sigL, h - 804, 164, 6, inkBody, 5);
+            DrawSimulatedTextLine(tex, sigL - 24, h - 820, 228, 6, inkMuted, 8);
+
+            // 9. Bottom-left Tembusan Block (underlined header + 4 numbered items)
+            DrawSimulatedTextLine(tex, marginL, h - 882, 78, 6, ink, 2);
+            FillRect(tex, marginL, h - 887, 80, 2, ink);
+            DrawSimulatedTextLine(tex, marginL, h - 902, 248, 5, inkMuted, 9);
+            DrawSimulatedTextLine(tex, marginL, h - 916, 196, 5, inkMuted, 7);
+            DrawSimulatedTextLine(tex, marginL, h - 930, 214, 5, inkMuted, 8);
+            DrawSimulatedTextLine(tex, marginL, h - 944, 162, 5, inkMuted, 6);
+
+            // Rotate 180 degrees to match Unity Cube top-face UV orientation on Document_1..6 (rot.y ~ 180)
+            Color32[] pixels = tex.GetPixels32();
+            Color32[] rotated = new Color32[pixels.Length];
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    rotated[y * w + x] = pixels[(h - 1 - y) * w + (w - 1 - x)];
+                }
+            }
+            tex.SetPixels32(rotated);
+
+            return SaveGeneratedTex(tex, "DeskSuratDinas_Albedo.png");
+        }
+
+        private static void DrawSimulatedTextLine(Texture2D tex, int x, int y, int totalWidth, int height, Color32 col, int wordCount)
+        {
+            int curX = x;
+            int endX = x + totalWidth;
+            int step = Mathf.Max(14, totalWidth / Mathf.Max(1, wordCount));
+            for (int i = 0; i < wordCount && curX < endX; i++)
+            {
+                int wLen = Mathf.Min(endX - curX, step - 5 + ((i * 7 + y) % 5));
+                if (wLen > 3)
+                {
+                    FillRect(tex, curX, y, wLen, height, col);
+                }
+                curX += wLen + 5;
+            }
+        }
+
+        private static void StampSpriteAt(Texture2D dst, string path, int centerX, int centerY, int width, int height, Color tint)
+        {
+            if (!File.Exists(path))
+            {
+                return;
+            }
+
+            var src = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            if (!src.LoadImage(File.ReadAllBytes(path)))
+            {
+                UnityEngine.Object.DestroyImmediate(src);
+                return;
+            }
+
+            int x0 = centerX - width / 2;
+            int y0 = centerY - height / 2;
+            for (int y = 0; y < height; y++)
+            {
+                float v = y / (float)height;
+                for (int x = 0; x < width; x++)
+                {
+                    float u = x / (float)width;
+                    Color sc = src.GetPixelBilinear(u, v) * tint;
+                    if (sc.a > 0.04f)
+                    {
+                        int dx = x0 + x;
+                        int dy = y0 + y;
+                        if (dx >= 0 && dx < dst.width && dy >= 0 && dy < dst.height)
+                        {
+                            Color bg = dst.GetPixel(dx, dy);
+                            dst.SetPixel(dx, dy, Color.Lerp(bg, new Color(sc.r, sc.g, sc.b, 1f), sc.a));
+                        }
+                    }
+                }
+            }
+
+            UnityEngine.Object.DestroyImmediate(src);
         }
 
         private static void StampGarudaCrest(Texture2D dst, int centerX, int centerY, int size)
