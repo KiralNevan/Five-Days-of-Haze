@@ -19,15 +19,13 @@ namespace FiveDaysOfHaze.UI
         [SerializeField] private Button rejectButton;
         [SerializeField] private Button closeButton;
 
-        private static readonly Color IdleStampInk = new Color(0.39f, 0.44f, 0.50f, 0.60f);
-        private static readonly Color IdleStampBg = new Color(0.93f, 0.92f, 0.89f, 0.25f);
-        private static readonly Color ApproveStampInk = new Color(0.08f, 0.28f, 0.52f, 0.95f);
-        private static readonly Color ApproveStampBg = new Color(0.08f, 0.28f, 0.52f, 0.06f);
-        private static readonly Color RejectStampInk = new Color(0.62f, 0.13f, 0.13f, 0.95f);
-        private static readonly Color RejectStampBg = new Color(0.62f, 0.13f, 0.13f, 0.06f);
+        private static readonly Color IdleStampInk = new Color(0.32f, 0.38f, 0.48f, 0.42f);
+        private static readonly Color ApproveStampInk = new Color(0.24f, 0.14f, 0.54f, 0.90f);
+        private static readonly Color RejectStampInk = new Color(0.68f, 0.12f, 0.12f, 0.92f);
 
         private Transform stampRoot;
         private Text stampText;
+        private Image stampCircle;
         private Image stampBg;
         private Image[] stampBorders;
         private GameObject[] signatureElements;
@@ -86,7 +84,7 @@ namespace FiveDaysOfHaze.UI
 
             if (title != null)
             {
-                title.text = document.Title;
+                title.text = "Perihal     : " + document.Title;
             }
 
             if (body != null)
@@ -96,12 +94,12 @@ namespace FiveDaysOfHaze.UI
 
             if (meta1 != null)
             {
-                meta1.text = "Nomor : " + FormatOfficialNumber(document, index);
+                meta1.text = "Nomor      : " + FormatOfficialNumber(document, index);
             }
 
             if (meta2 != null)
             {
-                meta2.text = "Lamp. : 1 (satu) Berkas Rencana Anggaran (RAB)";
+                meta2.text = "Lampiran : 1 (satu) Berkas Rencana Anggaran (RAB)";
             }
 
             if (foot != null)
@@ -129,7 +127,7 @@ namespace FiveDaysOfHaze.UI
         {
             if (title != null)
             {
-                title.text = "Seluruh Berkas Selesai Diproses";
+                title.text = "Perihal     : Seluruh Berkas Selesai Diproses";
             }
 
             if (body != null)
@@ -139,7 +137,7 @@ namespace FiveDaysOfHaze.UI
 
             if (meta1 != null)
             {
-                meta1.text = "Status : Arsip Hari Ini Lengkap";
+                meta1.text = "Status      : Arsip Hari Ini Lengkap";
             }
 
             if (meta2 != null)
@@ -184,6 +182,12 @@ namespace FiveDaysOfHaze.UI
                     stampText = txtTransform.GetComponent<Text>();
                 }
 
+                Transform circleTransform = stampRoot.Find("Stamp_CircleImg");
+                if (circleTransform != null)
+                {
+                    stampCircle = circleTransform.GetComponent<Image>();
+                }
+
                 Transform bgTransform = stampRoot.Find("Stamp_Bg");
                 if (bgTransform != null)
                 {
@@ -207,7 +211,7 @@ namespace FiveDaysOfHaze.UI
                 }
             }
 
-            string[] signNames = { "Doc_Sign1", "Doc_Sign2", "Doc_SignLine", "Doc_SignName", "Doc_Signature" };
+            string[] signNames = { "Doc_Sign1", "Doc_Sign2", "Doc_SignLine", "Doc_SignName", "Doc_Signature", "Doc_Recipient", "Doc_Tembusan" };
             signatureElements = new GameObject[signNames.Length];
             for (var i = 0; i < signNames.Length; i++)
             {
@@ -232,8 +236,7 @@ namespace FiveDaysOfHaze.UI
             }
 
             Color ink = !activePreview ? IdleStampInk : (approve ? ApproveStampInk : RejectStampInk);
-            Color bg = !activePreview ? IdleStampBg : (approve ? ApproveStampBg : RejectStampBg);
-            string label = !activePreview ? "KOLOM DISPOSISI\nMENUNGGU PUTUSAN" : (approve ? "DISPOSISI:\nDISETUJUI" : "DISPOSISI:\nDITOLAK");
+            string label = !activePreview ? "BPBD KALTENG\nMENUNGGU\nDISPOSISI" : (approve ? "BPBD KALTENG\nDISETUJUI\nPPK" : "BPBD KALTENG\nDITOLAK\nPPK");
 
             if (stampText != null)
             {
@@ -241,9 +244,14 @@ namespace FiveDaysOfHaze.UI
                 stampText.color = ink;
             }
 
+            if (stampCircle != null)
+            {
+                stampCircle.color = ink;
+            }
+
             if (stampBg != null)
             {
-                stampBg.color = bg;
+                stampBg.color = Color.clear;
             }
 
             if (stampBorders != null)
@@ -252,7 +260,7 @@ namespace FiveDaysOfHaze.UI
                 {
                     if (stampBorders[i] != null)
                     {
-                        stampBorders[i].color = i < 4 ? ink : new Color(ink.r, ink.g, ink.b, ink.a * 0.55f);
+                        stampBorders[i].color = Color.clear;
                     }
                 }
             }

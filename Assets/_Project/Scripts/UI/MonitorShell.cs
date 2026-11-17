@@ -28,10 +28,10 @@ namespace FiveDaysOfHaze.UI
             "TabPanel_Pengajuan"
         };
 
-        private static readonly Color ActiveColor = new Color(0.067f, 0.220f, 0.420f);
-        private static readonly Color IdleColor = new Color(0.320f, 0.360f, 0.410f);
-        private static readonly Color ActiveTabBackground = new Color(0.992f, 0.992f, 0.988f);
-        private static readonly Color IdleTabBackground = new Color(0.875f, 0.890f, 0.905f);
+        private static readonly Color ActiveColor = Color.white;
+        private static readonly Color IdleColor = new Color(0.760f, 0.850f, 0.960f);
+        private static readonly Color ActiveTabBackground = new Color(1f, 1f, 1f, 0.10f);
+        private static readonly Color IdleTabBackground = new Color(1f, 1f, 1f, 0.01f);
 
         private int activeTab;
         private string status = string.Empty;
