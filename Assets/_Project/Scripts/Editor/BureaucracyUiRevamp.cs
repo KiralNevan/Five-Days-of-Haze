@@ -130,8 +130,10 @@ namespace FiveDaysOfHaze.Editor
             SetAllFonts(canvas, skin.Sans);
 
             SetImage(canvas, "Document_Dim", new Color(0.035f, 0.042f, 0.052f, 0.78f));
-            SetImage(canvas, "Paper_Shadow", new Color(0.010f, 0.012f, 0.016f, 0.45f));
-            SetImage(canvas, "Document_Paper", new Color(0.992f, 0.990f, 0.980f, 1f));
+            SetRect(canvas, "Paper_Shadow", new Vector2(10f, -10f), new Vector2(680f, 960f));
+            SetImage(canvas, "Paper_Shadow", new Color(0.010f, 0.012f, 0.016f, 0.48f));
+            SetRect(canvas, "Document_Paper", Vector2.zero, new Vector2(680f, 960f));
+            SetImage(canvas, "Document_Paper", new Color(0.992f, 0.990f, 0.982f, 1f));
 
             Transform paper = FindDeep(canvas.transform, "Document_Paper");
             if (paper != null)
@@ -143,93 +145,105 @@ namespace FiveDaysOfHaze.Editor
                 RemoveChild(paper, "Doc_Signature");
                 RemoveChild(paper, "Doc_Recipient");
                 RemoveChild(paper, "Doc_Tembusan");
+                RemoveChild(paper, "Doc_TembusanLine");
                 RemoveChild(paper, "Doc_Divider_Thin");
 
-                AddPaperGrain(paper, skin, 0.035f, new Rect(0f, 0f, 1f, 1f));
+                AddPaperGrain(paper, skin, 0.030f, new Rect(0f, 0f, 1f, 1f));
                 AddPaperEdges(paper);
 
-                // Lambang Garuda / Daerah terpusat di puncak Kop Surat (di atas Letterhead_Band)
+                // Lambang Garuda terpusat di puncak surat (sesuai template Pict 3)
                 if (skin.GovSeal != null)
                 {
-                    GameObject crest = AddImage(paper, "Doc_GarudaCrest", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(54f, 54f), Color.white, skin.GovSeal, Image.Type.Simple);
+                    GameObject crest = AddImage(paper, "Doc_GarudaCrest", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(60f, 60f), Color.white, skin.GovSeal, Image.Type.Simple);
                     crest.transform.SetAsLastSibling();
                 }
 
-                // Watermark halus di tengah kertas
+                // Watermark halus di tengah kertas portrait
                 if (skin.Seal != null)
                 {
-                    GameObject seal = AddImage(paper, "Doc_SealWatermark", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -20f), new Vector2(220f, 220f), new Color(0.059f, 0.153f, 0.267f, 0.030f), skin.Seal, Image.Type.Simple);
+                    GameObject seal = AddImage(paper, "Doc_SealWatermark", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(210f, 210f), new Color(0.059f, 0.153f, 0.267f, 0.022f), skin.Seal, Image.Type.Simple);
                     seal.transform.SetSiblingIndex(2);
                 }
 
                 // Blok Kepada Yth. resmi di kiri atas isi surat
-                AddDocLabel(paper, "Doc_Recipient", "Kepada Yth.\nPejabat Pembuat Komitmen (PPK)\nBPBD Provinsi Kalimantan Tengah\ndi Palangka Raya", new Vector2(64f, -220f), new Vector2(480f, 84f), skin.Sans, 14, Ink, TextAnchor.UpperLeft, 1.10f);
+                AddDocLabel(paper, "Doc_Recipient", "Kepada Yth.\nBapak/Ibu Pejabat Pembuat Komitmen (PPK)\nSatgas Penanganan Karhutla Kalimantan Tengah\ndi Palangka Raya", new Vector2(68f, -242f), new Vector2(460f, 72f), skin.Sans, 13, Ink, TextAnchor.UpperLeft, 1.12f);
 
-                // Blok Tembusan di kiri bawah surat (gaya surat resmi pemerintah RI)
-                AddDocLabel(paper, "Doc_Tembusan", "Tembusan:\n1. Yth. Gubernur Kalimantan Tengah (sebagai laporan)\n2. Yth. Kepala BPKAD Prov. Kalimantan Tengah\n3. Yth. Inspektorat Daerah Prov. Kalimantan Tengah\n4. Arsip", new Vector2(64f, -504f), new Vector2(360f, 96f), skin.Sans, 11, InkSoft, TextAnchor.UpperLeft, 1.24f);
+                // Blok Tembusan di kiri bawah surat (di bawah level blok tanda tangan, sesuai Pict 3)
+                AddDocLabel(paper, "Doc_Tembusan", "Tembusan:\n1. Yth. Gubernur Kalimantan Tengah (sebagai laporan)\n2. Yth. Kepala BPKAD Prov. Kalimantan Tengah\n3. Yth. Inspektorat Daerah Prov. Kalimantan Tengah\n4. Yth. Arsip Pertinggal BPBD", new Vector2(68f, -736f), new Vector2(360f, 92f), skin.Sans, 12, Ink, TextAnchor.UpperLeft, 1.15f);
+                AddImage(paper, "Doc_TembusanLine", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(68f, -752f), new Vector2(62f, 1.2f), Ink);
 
                 // Tanda tangan basah PPK di kanan bawah
                 if (skin.Signature != null)
                 {
-                    GameObject sig = AddImage(paper, "Doc_Signature", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(548f, -520f), new Vector2(168f, 44f), new Color(0.055f, 0.120f, 0.250f, 0.92f), skin.Signature, Image.Type.Simple);
+                    GameObject sig = AddImage(paper, "Doc_Signature", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(362f, -626f), new Vector2(158f, 42f), new Color(0.055f, 0.120f, 0.250f, 0.92f), skin.Signature, Image.Type.Simple);
                     sig.transform.SetSiblingIndex(paper.childCount - 1);
                 }
             }
 
-            // Kop Surat Resmi Terpusat
-            SetRect(canvas, "Letterhead_Band", new Vector2(0f, 0f), new Vector2(920f, 134f));
-            SetImage(canvas, "Letterhead_Band", new Color(0.992f, 0.990f, 0.980f, 1f));
-            AddLetterheadRule(canvas);
+            // Kop Surat Terpusat Tanpa Garis Melintang (persis template Pict 3)
+            SetRect(canvas, "Letterhead_Band", new Vector2(0f, 0f), new Vector2(680f, 148f));
+            SetImage(canvas, "Letterhead_Band", new Color(0.992f, 0.990f, 0.982f, 1f));
+            SetImage(canvas, "Letterhead_Rule", Color.clear);
+            Transform band = FindDeep(canvas.transform, "Letterhead_Band");
+            if (band != null)
+            {
+                RemoveChild(band, "Letterhead_GoldRule");
+                RemoveChild(band, "Letterhead_InnerRule");
+                RemoveChild(band, "Letterhead_Accent");
+            }
+            if (paper != null)
+            {
+                RemoveChild(paper, "Letterhead_Rule_Thin");
+            }
 
             SetText(canvas, "Letterhead_Title", "PEMERINTAH PROVINSI KALIMANTAN TENGAH\nBADAN PENANGGULANGAN BENCANA DAERAH", Ink);
-            SetTextRect(canvas, "Letterhead_Title", new Vector2(60f, -68f), new Vector2(800f, 42f));
-            StyleText(canvas, "Letterhead_Title", skin.SansBold, 17, Ink, TextAnchor.MiddleCenter, 1.10f, true, 13, 17);
+            SetTextRect(canvas, "Letterhead_Title", new Vector2(56f, -92f), new Vector2(568f, 38f));
+            StyleText(canvas, "Letterhead_Title", skin.SansBold, 14, Ink, TextAnchor.MiddleCenter, 1.12f, true, 12, 15);
 
-            SetText(canvas, "Letterhead_Meta", "Jln. RTA Milono Km. 4,5 Palangka Raya 73111  \u2022  Posko Tanggap Darurat BTT", Muted);
-            SetTextRect(canvas, "Letterhead_Meta", new Vector2(60f, -110f), new Vector2(800f, 18f));
-            StyleText(canvas, "Letterhead_Meta", skin.Sans, 11, Muted, TextAnchor.MiddleCenter, 1f, true, 9, 11);
+            SetText(canvas, "Letterhead_Meta", "PALANGKA RAYA", Ink);
+            SetTextRect(canvas, "Letterhead_Meta", new Vector2(56f, -132f), new Vector2(568f, 20f));
+            StyleText(canvas, "Letterhead_Meta", skin.SansBold, 13, Ink, TextAnchor.MiddleCenter, 1f, true, 11, 13);
 
-            // Nomor, Lampiran, dan Perihal (kiri sejajar ala Tata Naskah Dinas RI)
-            SetText(canvas, "Doc_Meta1", "Nomor      : 047/KUIT-BTT/BPBD/VII/2025", Ink);
-            SetText(canvas, "Doc_Meta2", "Lampiran : 1 (satu) Berkas Rencana Anggaran (RAB)", Ink);
-            SetTextRect(canvas, "Doc_Meta1", new Vector2(64f, -146f), new Vector2(620f, 22f));
-            SetTextRect(canvas, "Doc_Meta2", new Vector2(64f, -168f), new Vector2(620f, 22f));
-            StyleText(canvas, "Doc_Meta1", skin.Sans, 14, Ink, TextAnchor.MiddleLeft, 1f, true, 11, 14);
-            StyleText(canvas, "Doc_Meta2", skin.Sans, 14, Ink, TextAnchor.MiddleLeft, 1f, true, 11, 14);
+            // Nomor & Perihal (kiri sejajar, Perihal dua baris bergaris bawah sesuai Pict 3)
+            SetText(canvas, "Doc_Meta1", "Nomor       :   047 / KUIT-BTT / VII / 2025", Ink);
+            SetText(canvas, "Doc_Meta2", string.Empty, Color.clear);
+            SetTextRect(canvas, "Doc_Meta1", new Vector2(68f, -168f), new Vector2(544f, 20f));
+            SetTextRect(canvas, "Doc_Meta2", new Vector2(68f, -188f), new Vector2(10f, 10f));
+            StyleText(canvas, "Doc_Meta1", skin.Sans, 13, Ink, TextAnchor.MiddleLeft, 1f, true, 11, 13);
 
-            SetText(canvas, "Doc_Title", "Perihal     : Permohonan Pencairan Dana BTT", Ink);
-            SetTextRect(canvas, "Doc_Title", new Vector2(64f, -190f), new Vector2(760f, 24f));
-            StyleText(canvas, "Doc_Title", skin.SansBold, 14, Ink, TextAnchor.MiddleLeft, 1f, true, 11, 14);
+            SetText(canvas, "Doc_Title", "Perihal      :   Kuitansi CV Cahaya Logistik\n                      Penanganan Darurat Karhutla", Ink);
+            SetTextRect(canvas, "Doc_Title", new Vector2(68f, -188f), new Vector2(544f, 38f));
+            StyleText(canvas, "Doc_Title", skin.Sans, 13, Ink, TextAnchor.UpperLeft, 1.12f, true, 11, 13);
+            SetTextWrap(canvas, "Doc_Title", true);
 
-            // Garis bawah tipis Perihal
-            SetRect(canvas, "Doc_Divider", new Vector2(142f, -214f), new Vector2(280f, 1f));
-            SetImage(canvas, "Doc_Divider", new Color(0.075f, 0.095f, 0.130f, 0.45f));
+            // Garis bawah Perihal (persis di bawah baris kedua Perihal)
+            SetRect(canvas, "Doc_Divider", new Vector2(150f, -225f), new Vector2(210f, 1.2f));
+            SetImage(canvas, "Doc_Divider", Ink);
 
-            // Isi Surat Resmi (font bersih sans-serif pemerintah, bukan monospace)
-            SetTextRect(canvas, "Doc_Body", new Vector2(64f, -308f), new Vector2(792f, 152f));
-            StyleText(canvas, "Doc_Body", skin.Sans, 16, Ink, TextAnchor.UpperLeft, 1.32f, true, 12, 16);
+            // Isi Surat Resmi 3 Bagian (Pembuka, Rincian Menjorok, Penutup — sesuai Pict 3)
+            SetTextRect(canvas, "Doc_Body", new Vector2(68f, -326f), new Vector2(544f, 250f));
+            StyleText(canvas, "Doc_Body", skin.Sans, 13, Ink, TextAnchor.UpperLeft, 1.22f, true, 11, 13);
             SetTextWrap(canvas, "Doc_Body", true);
 
-            // Blok Tanda Tangan PPK di kanan bawah (gaya surat resmi pemerintah)
-            SetText(canvas, "Doc_Sign1", "Palangka Raya, 14 Juli 2025\nMengetahui / Mengajukan,", Ink);
-            SetText(canvas, "Doc_Sign2", "Pejabat Pembuat Komitmen (PPK)", Ink);
-            SetText(canvas, "Doc_SignName", "H. Sugianto, S.T., M.Si.\nNIP. 19780412 200312 1 002", Ink);
-            SetTextRect(canvas, "Doc_Sign1", new Vector2(536f, -464f), new Vector2(320f, 38f));
-            SetTextRect(canvas, "Doc_Sign2", new Vector2(536f, -500f), new Vector2(320f, 20f));
-            SetTextRect(canvas, "Doc_SignLine", new Vector2(536f, -568f), new Vector2(236f, 1.5f));
-            SetTextRect(canvas, "Doc_SignName", new Vector2(536f, -574f), new Vector2(320f, 38f));
+            // Blok Tanda Tangan PPK di kanan bawah (sesuai tata letak Pict 3)
+            SetText(canvas, "Doc_Sign1", "Palangka Raya, 14 Juli 2025\nA.n. Kepala Pelaksana BPBD", Ink);
+            SetText(canvas, "Doc_Sign2", string.Empty, Color.clear);
+            SetText(canvas, "Doc_SignName", "H. Sugianto, S.T., M.Si.\nPejabat Pembuat Komitmen (PPK)\nKoordinator Satgas Darurat BTT Karhutla", Ink);
+            SetTextRect(canvas, "Doc_Sign1", new Vector2(344f, -590f), new Vector2(280f, 38f));
+            SetTextRect(canvas, "Doc_Sign2", new Vector2(344f, -626f), new Vector2(10f, 10f));
+            SetTextRect(canvas, "Doc_SignLine", new Vector2(344f, -685f), new Vector2(176f, 1.4f));
+            SetTextRect(canvas, "Doc_SignName", new Vector2(344f, -668f), new Vector2(286f, 56f));
             StyleText(canvas, "Doc_Sign1", skin.Sans, 13, Ink, TextAnchor.UpperLeft, 1.15f, true, 10, 13);
-            StyleText(canvas, "Doc_Sign2", skin.SansBold, 13, Ink, TextAnchor.UpperLeft, 1.05f, true, 10, 13);
             StyleText(canvas, "Doc_SignName", skin.SansBold, 13, Ink, TextAnchor.UpperLeft, 1.15f, true, 10, 13);
-            SetImage(canvas, "Doc_SignLine", new Color(0.075f, 0.095f, 0.130f, 0.85f));
+            SetImage(canvas, "Doc_SignLine", Ink);
             SetTextWrap(canvas, "Doc_SignName", true);
 
-            // Stempel Basah Bulat Dinas menindih sisi kiri Tanda Tangan (seperti surat asli!)
+            // Stempel Basah Bulat Dinas menindih sisi kiri Tanda Tangan (persis Pict 3)
             Transform stamp = FindDeep(canvas.transform, "Stamp_Diterima");
             if (stamp is RectTransform stampRt)
             {
-                stampRt.anchoredPosition = new Vector2(476f, -492f);
-                stampRt.sizeDelta = new Vector2(136f, 136f);
+                stampRt.anchoredPosition = new Vector2(304f, -606f);
+                stampRt.sizeDelta = new Vector2(128f, 128f);
                 stampRt.localRotation = Quaternion.Euler(0f, 0f, -6f);
                 stampRt.SetAsLastSibling();
                 EditorUtility.SetDirty(stampRt);
@@ -245,31 +259,31 @@ namespace FiveDaysOfHaze.Editor
                 }
             }
 
-            SetRect(canvas, "Stamp_Bg", Vector2.zero, new Vector2(138f, 138f));
+            SetRect(canvas, "Stamp_Bg", Vector2.zero, new Vector2(128f, 128f));
             SetImage(canvas, "Stamp_Bg", Color.clear);
             SetImage(canvas, "Stamp_TopLine", Color.clear);
             SetImage(canvas, "Stamp_BottomLine", Color.clear);
             SetImage(canvas, "Stamp_LeftLine", Color.clear);
             SetImage(canvas, "Stamp_RightLine", Color.clear);
-            SetRect(canvas, "Stamp_Text", new Vector2(12f, -38f), new Vector2(114f, 62f));
+            SetRect(canvas, "Stamp_Text", new Vector2(10f, -34f), new Vector2(108f, 60f));
             SetText(canvas, "Stamp_Text", "BPBD KALTENG\nMENUNGGU\nDISPOSISI", new Color(0.32f, 0.38f, 0.48f, 0.48f));
-            StyleText(canvas, "Stamp_Text", skin.SansBold, 11, new Color(0.32f, 0.38f, 0.48f, 0.48f), TextAnchor.MiddleCenter, 1.05f, true, 8, 12);
+            StyleText(canvas, "Stamp_Text", skin.SansBold, 10, new Color(0.32f, 0.38f, 0.48f, 0.48f), TextAnchor.MiddleCenter, 1.05f, true, 8, 11);
             AddStampDetail(canvas, skin);
 
-            // Pastikan tombol aksi tetap di atas urutan render
-            SetRect(canvas, "Doc_ButtonSep", new Vector2(34f, -634f), new Vector2(852f, 1.5f));
-            SetImage(canvas, "Doc_ButtonSep", new Color(0.059f, 0.153f, 0.267f, 0.18f));
+            // Tombol aksi ringkas di bagian paling bawah kertas portrait A4 (680 x 960)
+            SetRect(canvas, "Doc_ButtonSep", new Vector2(48f, -844f), new Vector2(584f, 1.2f));
+            SetImage(canvas, "Doc_ButtonSep", new Color(0.059f, 0.153f, 0.267f, 0.16f));
 
-            SetRect(canvas, "Btn_Setuju", new Vector2(34f, -648f), new Vector2(244f, 54f));
-            SetRect(canvas, "Btn_Tolak", new Vector2(296f, -648f), new Vector2(244f, 54f));
-            SetRect(canvas, "Btn_Tutup", new Vector2(726f, -648f), new Vector2(160f, 54f));
+            SetRect(canvas, "Btn_Setuju", new Vector2(48f, -856f), new Vector2(194f, 44f));
+            SetRect(canvas, "Btn_Tolak", new Vector2(254f, -856f), new Vector2(194f, 44f));
+            SetRect(canvas, "Btn_Tutup", new Vector2(488f, -856f), new Vector2(144f, 44f));
 
             SetText(canvas, "Btn_Setuju_Label", "SETUJUI & CAP", Color.white);
             SetText(canvas, "Btn_Tolak_Label", "TOLAK BERKAS", Color.white);
             SetText(canvas, "Btn_Tutup_Label", "Tutup  (Esc)", new Color(0.96f, 0.97f, 0.98f, 1f));
-            StyleText(canvas, "Btn_Setuju_Label", skin.SansBold, 16, Color.white, TextAnchor.MiddleCenter, 1f, true, 12, 16);
-            StyleText(canvas, "Btn_Tolak_Label", skin.SansBold, 16, Color.white, TextAnchor.MiddleCenter, 1f, true, 12, 16);
-            StyleText(canvas, "Btn_Tutup_Label", skin.SansBold, 14, new Color(0.96f, 0.97f, 0.98f, 1f), TextAnchor.MiddleCenter, 1f, true, 11, 14);
+            StyleText(canvas, "Btn_Setuju_Label", skin.SansBold, 14, Color.white, TextAnchor.MiddleCenter, 1f, true, 11, 14);
+            StyleText(canvas, "Btn_Tolak_Label", skin.SansBold, 14, Color.white, TextAnchor.MiddleCenter, 1f, true, 11, 14);
+            StyleText(canvas, "Btn_Tutup_Label", skin.SansBold, 13, new Color(0.96f, 0.97f, 0.98f, 1f), TextAnchor.MiddleCenter, 1f, true, 10, 13);
             SetTextWrap(canvas, "Btn_Tutup_Label", false);
 
             SetPanel(canvas, "Btn_Setuju", NavyButton, skin.PanelSmall, Image.Type.Sliced);
@@ -279,15 +293,15 @@ namespace FiveDaysOfHaze.Editor
             AddButtonDepth(canvas, "Btn_Tolak", new Color(0.450f, 0.080f, 0.080f, 0.45f));
             AddButtonDepth(canvas, "Btn_Tutup", new Color(0.118f, 0.161f, 0.231f, 0.35f));
 
-            SetTextRect(canvas, "Btn_Setuju_Consequence", new Vector2(34f, -706f), new Vector2(244f, 22f));
-            SetTextRect(canvas, "Btn_Tolak_Consequence", new Vector2(296f, -706f), new Vector2(244f, 22f));
-            StyleText(canvas, "Btn_Setuju_Consequence", skin.SansBold, 12, Muted, TextAnchor.MiddleCenter, 1f, true, 10, 12);
-            StyleText(canvas, "Btn_Tolak_Consequence", skin.SansBold, 12, Muted, TextAnchor.MiddleCenter, 1f, true, 10, 12);
+            SetTextRect(canvas, "Btn_Setuju_Consequence", new Vector2(48f, -903f), new Vector2(194f, 18f));
+            SetTextRect(canvas, "Btn_Tolak_Consequence", new Vector2(254f, -903f), new Vector2(194f, 18f));
+            StyleText(canvas, "Btn_Setuju_Consequence", skin.SansBold, 11, Muted, TextAnchor.MiddleCenter, 1f, true, 9, 11);
+            StyleText(canvas, "Btn_Tolak_Consequence", skin.SansBold, 11, Muted, TextAnchor.MiddleCenter, 1f, true, 9, 11);
 
-            SetTextRect(canvas, "Doc_Foot", new Vector2(34f, -744f), new Vector2(852f, 22f));
+            SetTextRect(canvas, "Doc_Foot", new Vector2(48f, -930f), new Vector2(584f, 18f));
             SetText(canvas, "Doc_Foot", "Berkas 1 dari 2  \u2022  Tekan Esc untuk kembali ke meja", Muted);
-            StyleText(canvas, "Doc_Foot", skin.Sans, 12, Muted, TextAnchor.MiddleLeft, 1f, true, 10, 12);
-            AddDocumentRule(canvas, "Doc_FootRule", 34f, -736f, 852f, 1f, new Color(0.059f, 0.153f, 0.267f, 0.14f));
+            StyleText(canvas, "Doc_Foot", skin.Sans, 11, Muted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
+            AddDocumentRule(canvas, "Doc_FootRule", 48f, -925f, 584f, 1f, new Color(0.059f, 0.153f, 0.267f, 0.14f));
         }
 
         private static void AddDocLabel(Transform paper, string name, string content, Vector2 pos, Vector2 size, Font font, int fontSize, Color color, TextAnchor align, float lineSpacing)
