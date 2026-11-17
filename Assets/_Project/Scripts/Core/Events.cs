@@ -58,6 +58,54 @@ namespace FiveDaysOfHaze.Core
         }
     }
 
+    public readonly struct DocumentOpened
+    {
+        public readonly string DocumentId;
+
+        public DocumentOpened(string documentId)
+        {
+            DocumentId = documentId;
+        }
+    }
+
+    public readonly struct DailyReportSubmitted
+    {
+        public readonly int Day;
+        public readonly int Deviation;
+
+        public DailyReportSubmitted(int day, int deviation)
+        {
+            Day = day;
+            Deviation = deviation;
+        }
+    }
+
+    public readonly struct MeetingStarted
+    {
+        public readonly string MeetingId;
+
+        public MeetingStarted(string meetingId)
+        {
+            MeetingId = meetingId;
+        }
+    }
+
+    public readonly struct MeetingResolved
+    {
+        public readonly string MeetingId;
+        public readonly string ChoiceId;
+        public readonly string RuleId;
+        public readonly bool Applied;
+
+        public MeetingResolved(string meetingId, string choiceId, string ruleId, bool applied)
+        {
+            MeetingId = meetingId;
+            ChoiceId = choiceId;
+            RuleId = ruleId;
+            Applied = applied;
+        }
+    }
+
     public readonly struct CallResolved
     {
         public readonly string CallId;

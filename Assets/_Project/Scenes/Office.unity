@@ -2036,6 +2036,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: FiveDaysOfHaze.Gameplay::FiveDaysOfHaze.Gameplay.GameRoot
   meterRules: {fileID: 11400000, guid: 17a47bac67366694dbaef4abd1add1d9, type: 2}
   gameConfig: {fileID: 11400000, guid: 284dae64d3df12442925c28f44ee09ab, type: 2}
+  budgetConfig: {fileID: 11400000, guid: fc9e93db111d4c949a640e69ef9aba41, type: 2}
+  dayConfigs:
+  - {fileID: 11400000, guid: d6f6cb17576cbd84dae1daf7878efb41, type: 2}
   autoStart: 1
   startDay: 1
 --- !u!4 &107448621
@@ -12903,11 +12906,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: FiveDaysOfHaze.UI::FiveDaysOfHaze.UI.OfficeSession
   gameRoot: {fileID: 107448620}
   documents:
-  - {fileID: 11400000, guid: e9da6aaed0b9f2b4996de8632f80d74f, type: 2}
   - {fileID: 11400000, guid: 3bb4d16cbf783ee4981de7fe5bb6d122, type: 2}
+  - {fileID: 11400000, guid: 94767e6c671fe5c498e53bc57f3aee3a, type: 2}
+  - {fileID: 11400000, guid: d85fc08de77a51a4fb8f7d9bf141d466, type: 2}
+  - {fileID: 11400000, guid: e9da6aaed0b9f2b4996de8632f80d74f, type: 2}
   calls:
   - {fileID: 11400000, guid: c9dc77c1ee2ebdf4a9ac399b4e176d73, type: 2}
   - {fileID: 11400000, guid: fbc49d61377da554b8cbfc4c0563d5ac, type: 2}
+  - {fileID: 11400000, guid: 6f708192a3b4c5d6e7f8091a2b3c4d5e, type: 2}
   hud: {fileID: 387102094}
   documentView: {fileID: 1400896764}
   phoneView: {fileID: 529066257}

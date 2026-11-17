@@ -24,3 +24,4 @@ MonoBehaviour:
   consequenceOnApprove: Kuitansi mark-up lolos. Sebagian selisih mengalir ke rekening
     pribadi.
   consequenceOnReject: Kuitansi dikembalikan. Vendor mencatat penolakan.
+  availableMinute: 900

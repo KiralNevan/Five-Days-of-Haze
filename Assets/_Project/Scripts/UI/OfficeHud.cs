@@ -39,6 +39,7 @@ namespace FiveDaysOfHaze.UI
         private float fireWidth;
         private Image fireFillImage;
         private RectTransform objectivePanel;
+        private Text objectiveTitle;
         private bool agendaStyled;
         private int lastMinuteOfDay = int.MinValue;
         private int lastDay = int.MinValue;
@@ -54,6 +55,19 @@ namespace FiveDaysOfHaze.UI
             suspicionWidth = ResolveTrackWidth(suspicionFill);
             fireWidth = ResolveTrackWidth(fireFill);
             fireFillImage = fireFill != null ? fireFill.GetComponent<Image>() : null;
+
+            if (objectiveText != null)
+            {
+                var titleTransform = objectiveText.rectTransform.parent.Find("Objective_Title");
+                if (titleTransform != null)
+                {
+                    objectiveTitle = titleTransform.GetComponent<Text>();
+                    if (objectiveTitle != null)
+                    {
+                        objectiveTitle.text = "AGENDA KERJA HARI INI";
+                    }
+                }
+            }
         }
 
         private static float ResolveTrackWidth(RectTransform fill)

@@ -24,8 +24,17 @@ namespace FiveDaysOfHaze.Tests.PlayMode
             var office = Object.FindFirstObjectByType<OfficeSession>();
             Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
             Assert.IsNotNull(office.Session, "GameRoot did not create a GameSession.");
-            Assert.IsTrue(office.ShowNextDocument(), "No document was available to stamp.");
+            office.Session.Meetings.LoadDay(null);
+            SetClock(office.Session.Clock, 15, 0);
+            yield return null;
 
+            for (var i = 0; i < 3; i++)
+            {
+                Assert.IsTrue(office.ShowNextDocument(), "Scheduled document " + (i + 1) + " was not available.");
+                Assert.IsTrue(office.ApproveCurrentDocument(), "Approving document " + (i + 1) + " failed.");
+            }
+
+            Assert.IsTrue(office.ShowNextDocument(), "The CV receipt was not available.");
             var before = office.Session.Meters.Corruption;
             Assert.IsTrue(office.ApproveCurrentDocument(), "Approve did not run.");
             Assert.Greater(office.Session.Meters.Corruption, before, "Approving the CV receipt should raise corruption.");
@@ -40,11 +49,12 @@ namespace FiveDaysOfHaze.Tests.PlayMode
 
             var office = Object.FindFirstObjectByType<OfficeSession>();
             Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
+            office.Session.Meetings.LoadDay(null);
 
-            SetClock(office.Session.Clock, 15, 10);
+            SetClock(office.Session.Clock, 15, 13);
             yield return null;
 
-            Assert.AreEqual(PhoneState.Ringing, office.Phone.State, "Budi should ring at 15:10 on day 1.");
+            Assert.AreEqual(PhoneState.Ringing, office.Phone.State, "Budi should ring by 15:13 on day 1.");
 
             var before = office.Session.Meters.Corruption;
             Assert.IsTrue(office.AnswerRingingCall(), "Answering the ringing phone failed.");
@@ -62,6 +72,9 @@ namespace FiveDaysOfHaze.Tests.PlayMode
 
             var office = Object.FindFirstObjectByType<OfficeSession>();
             Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
+            office.Session.Meetings.LoadDay(null);
+            SetClock(office.Session.Clock, 15, 0);
+            yield return null;
 
             Assert.IsTrue(office.ShowNextDocument(), "The first document was not available.");
             Assert.IsTrue(office.ApproveCurrentDocument(), "Approving the first document failed.");
@@ -69,7 +82,7 @@ namespace FiveDaysOfHaze.Tests.PlayMode
 
             Assert.IsTrue(office.ShowNextDocument(), "The second document was not available.");
             Assert.IsTrue(office.RejectCurrentDocument(), "Rejecting the second document failed.");
-            Assert.Greater(office.Session.Meters.Suspicion, afterApprove, "Rejecting the fire-department memo should raise suspicion.");
+            Assert.Greater(office.Session.Meters.Suspicion, afterApprove, "Rejecting the emergency oxygen request should raise suspicion.");
         }
 
         private static void SetClock(GameClock clock, int hour, int minute)

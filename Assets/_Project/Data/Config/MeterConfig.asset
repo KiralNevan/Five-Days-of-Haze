@@ -70,3 +70,42 @@ MonoBehaviour:
   - id: objective.missed.rs_oxygen
     corruptionDelta: 0
     suspicionDelta: 5
+  - id: objective.missed.briefing
+    corruptionDelta: 0
+    suspicionDelta: 2
+  - id: objective.missed.proposal
+    corruptionDelta: 0
+    suspicionDelta: 3
+  - id: objective.missed.meeting
+    corruptionDelta: 0
+    suspicionDelta: 4
+  - id: objective.missed.hotspot
+    corruptionDelta: 0
+    suspicionDelta: 2
+  - id: objective.missed.new_proposals
+    corruptionDelta: 0
+    suspicionDelta: 3
+  - id: objective.missed.report
+    corruptionDelta: 0
+    suspicionDelta: 5
+  - id: objective.missed.atasan
+    corruptionDelta: 0
+    suspicionDelta: 3
+  - id: meeting.rapat_d1.focus_hotspot
+    corruptionDelta: 0
+    suspicionDelta: -3
+  - id: meeting.rapat_d1.spread
+    corruptionDelta: 0
+    suspicionDelta: 3
+  - id: meeting.rapat_d1.delay
+    corruptionDelta: 0
+    suspicionDelta: 1
+  - id: call.atasan_d1.send
+    corruptionDelta: 0
+    suspicionDelta: -1
+  - id: call.atasan_d1.delay
+    corruptionDelta: 0
+    suspicionDelta: 2
+  - id: call.atasan_d1.deflect
+    corruptionDelta: 0
+    suspicionDelta: 4

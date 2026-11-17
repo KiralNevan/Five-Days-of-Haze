@@ -23,3 +23,4 @@ MonoBehaviour:
   consequenceOnApprove: Masker N95 dibagikan ke warga. Keluhan pernapasan menurun.
   consequenceOnReject: Pengadaan masker ditolak. Warga terus terpapar asap tanpa
     pelindung.
+  availableMinute: 810

@@ -176,6 +176,56 @@ namespace FiveDaysOfHaze.UI
             SetDecisionButtons(false);
         }
 
+        public void ShowLocked(int minuteOfDay)
+        {
+            var hour = Mathf.Clamp(minuteOfDay / 60, 0, 23);
+            var minute = Mathf.Clamp(minuteOfDay % 60, 0, 59);
+            var time = hour.ToString("00") + ":" + minute.ToString("00");
+
+            if (title != null)
+            {
+                title.text = "Perihal     : Belum Ada Berkas Baru";
+            }
+
+            if (body != null)
+            {
+                body.text = "Berkas berikutnya baru masuk ke meja Anda pukul " + time + " WIB.\n\n" +
+                            "Gunakan waktu untuk memantau hotspot, membaca arsip, atau menyiapkan laporan harian.\n\n" +
+                            "Tekan Esc untuk kembali ke meja kerja.";
+            }
+
+            if (meta1 != null)
+            {
+                meta1.text = "Status      : Menunggu Berkas";
+            }
+
+            if (meta2 != null)
+            {
+                meta2.text = "Jadwal      : " + time + " WIB";
+            }
+
+            if (foot != null)
+            {
+                foot.text = "Belum ada berkas baru  \u2022  Tekan Esc untuk kembali ke meja";
+            }
+
+            if (approveConsequence != null)
+            {
+                approveConsequence.text = string.Empty;
+            }
+
+            if (rejectConsequence != null)
+            {
+                rejectConsequence.text = string.Empty;
+            }
+
+            LastDecisionReason = null;
+            reasonPanel?.Hide();
+            SetSignatureVisible(false);
+            SetStampVisible(false);
+            SetDecisionButtons(false);
+        }
+
         private void CachePaperVisuals()
         {
             Transform paper = transform.Find("Document_Paper");

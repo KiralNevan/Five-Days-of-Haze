@@ -9,17 +9,32 @@ namespace FiveDaysOfHaze.Documents
     {
         private readonly EventBus _bus;
         private readonly MeterSystem _meters;
+        private readonly GameClock _clock;
         private readonly DocumentQueue _queue = new DocumentQueue();
 
-        public DocumentSystem(EventBus bus, MeterSystem meters)
+        public DocumentSystem(EventBus bus, MeterSystem meters, GameClock clock = null)
         {
             _bus = bus ?? throw new ArgumentNullException(nameof(bus));
             _meters = meters ?? throw new ArgumentNullException(nameof(meters));
+            _clock = clock;
         }
 
         public DocumentQueue Queue => _queue;
 
         public DocumentDefinition Current { get; private set; }
+
+        public int NextAvailableMinute
+        {
+            get
+            {
+                if (!_queue.TryPeek(out var document) || IsAvailable(document))
+                {
+                    return 0;
+                }
+
+                return document.AvailableMinute;
+            }
+        }
 
         public void LoadDay(IEnumerable<DocumentDefinition> documents)
         {
@@ -29,14 +44,29 @@ namespace FiveDaysOfHaze.Documents
 
         public bool OpenNext()
         {
-            if (!_queue.TryPeek(out var document))
+            if (!_queue.TryPeek(out var document) || !IsAvailable(document))
             {
                 Current = null;
                 return false;
             }
 
-            Current = document;
+            if (!ReferenceEquals(Current, document))
+            {
+                Current = document;
+                _bus.Publish(new DocumentOpened(document.Id));
+            }
+
             return true;
+        }
+
+        private bool IsAvailable(DocumentDefinition document)
+        {
+            if (_clock == null || document.AvailableMinute <= 0)
+            {
+                return true;
+            }
+
+            return _clock.Hour * 60 + _clock.Minute >= document.AvailableMinute;
         }
 
         public StampResult Stamp(bool approve, string reason = null)

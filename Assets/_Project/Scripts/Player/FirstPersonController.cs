@@ -27,6 +27,7 @@ namespace FiveDaysOfHaze.Player
         private InputAction interactAction;
         private float pitch;
         private bool overlayOpen;
+        private bool modalOverlay;
 
         private void Awake()
         {
@@ -101,6 +102,11 @@ namespace FiveDaysOfHaze.Player
 
         private void Update()
         {
+            if (modalOverlay)
+            {
+                return;
+            }
+
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 if (overlayOpen)
@@ -319,6 +325,25 @@ namespace FiveDaysOfHaze.Player
                 interactPrompt.SetActive(false);
             }
             LockCursor();
+        }
+
+        public void SetModalOverlay(bool open)
+        {
+            modalOverlay = open;
+            overlayOpen = open;
+            if (interactPrompt != null)
+            {
+                interactPrompt.SetActive(false);
+            }
+
+            if (open)
+            {
+                UnlockCursor();
+            }
+            else
+            {
+                LockCursor();
+            }
         }
 
         private void LockCursor()

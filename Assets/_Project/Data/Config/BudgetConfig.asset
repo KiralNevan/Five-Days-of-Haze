@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: FiveDaysOfHaze.Budgeting::FiveDaysOfHaze.Budgeting.BudgetConfig
   settings:
     totalBudget: 310000000
-    damkar: 60000000
+    damkar: 62000000
     waterBombing: 120000000
     logistik: 85000000
-    lainLain: 45000000
+    lainLain: 43000000
     maxSkimPercent: 15
     corruptionPerSkimPercent: 1
     damkarWarningShare: 0.2

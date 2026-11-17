@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using FiveDaysOfHaze.Budgeting;
+using FiveDaysOfHaze.Core;
 using FiveDaysOfHaze.Documents;
 using FiveDaysOfHaze.Gameplay;
 using UnityEngine;
@@ -34,6 +36,57 @@ namespace FiveDaysOfHaze.UI
             new Color(0.890f, 0.430f, 0.130f, 1f),
             new Color(0.790f, 0.220f, 0.140f, 1f)
         };
+
+        private static readonly Color[] AllocationColors =
+        {
+            new Color(0.850f, 0.330f, 0.200f, 1f),
+            new Color(0.100f, 0.450f, 0.750f, 1f),
+            new Color(0.200f, 0.620f, 0.380f, 1f),
+            new Color(0.450f, 0.500f, 0.580f, 1f)
+        };
+
+        private static readonly Color[] AllocationPieColors =
+        {
+            new Color(0.850f, 0.330f, 0.200f, 1f),
+            new Color(0.100f, 0.450f, 0.750f, 1f),
+            new Color(0.200f, 0.620f, 0.380f, 1f),
+            new Color(0.450f, 0.500f, 0.580f, 1f),
+            new Color(0.760f, 0.630f, 0.380f, 1f)
+        };
+
+        private static readonly string[] AllocationNames =
+        {
+            "Damkar Lapangan",
+            "Water Bombing",
+            "Logistik & Masker",
+            "Lain-lain"
+        };
+
+        private static readonly string[] AllocationDescriptions =
+        {
+            "Posko, peralatan, dan personel darat",
+            "Armada udara dan bahan bakar",
+            "Bantuan warga dan APD",
+            "Operasional sekretariat"
+        };
+
+        private readonly Slider[] _allocationSliders = new Slider[4];
+        private readonly Text[] _allocationValues = new Text[4];
+        private readonly Text[] _allocationShares = new Text[4];
+        private readonly Text[] _allocationStatuses = new Text[4];
+        private Slider _allocationSkimSlider;
+        private Text _allocationTotalValue;
+        private Text _allocationAllocatedValue;
+        private Text _allocationSkimValue;
+        private Text _allocationEffectiveValue;
+        private Text _allocationRemaining;
+        private Text _allocationWarning;
+        private Text _allocationStatus;
+        private Button _allocationCommit;
+        private Text _allocationCommitLabel;
+        private PieChartGraphic _allocationPie;
+        private bool _allocationUpdating;
+        private bool _allocationHooked;
 
         private MonitorShell _shell;
         private GameSession _session;
@@ -144,6 +197,12 @@ namespace FiveDaysOfHaze.UI
         private void Start()
         {
             Build();
+            HookAllocationEvents();
+        }
+
+        private void OnDestroy()
+        {
+            UnhookAllocationEvents();
         }
 
         private void Build()
@@ -174,6 +233,7 @@ namespace FiveDaysOfHaze.UI
                 return;
             }
 
+            BuildAllocation(FindPanel(terminal, "Table_Panel"), FindPanel(terminal, "Summary_Panel"));
             BuildHotspot(FindPanel(terminal, "TabPanel_Hotspot"));
             BuildArchive(FindPanel(terminal, "TabPanel_Realisasi"));
             BuildReport(FindPanel(terminal, "TabPanel_Pengajuan"));
@@ -212,11 +272,503 @@ namespace FiveDaysOfHaze.UI
                 }
             }
 
-            SetCard("Kpi_Card_0", "Total Anggaran", "Rp 310 Jt", "APBD Kalteng");
-            SetCard("Kpi_Card_1", "Alokasi Damkar", "Rp 62 Jt", "Fokus Pulang Pisau");
-            SetCard("Kpi_Card_2", "Saldo Kas", "Rp 190 Jt", "Sisa untuk besok");
-            SetCard("Kpi_Card_3", "Titik Panas", "12 Titik", "1 kritis");
-            SetCard("Kpi_Card_4", "Laporan Masuk", "4 Laporan", "2 belum dibaca");
+            RefreshKpi();
+        }
+
+        private void HookAllocationEvents()
+        {
+            if (_allocationHooked || _session == null)
+            {
+                return;
+            }
+
+            _allocationHooked = true;
+            _session.Bus.Subscribe<BudgetChanged>(OnBudgetChanged);
+            _session.Bus.Subscribe<BudgetCommitted>(OnBudgetCommitted);
+            _session.Bus.Subscribe<DocumentOpened>(OnDocumentActivity);
+            _session.Bus.Subscribe<DocumentStamped>(OnDocumentActivity);
+            _session.Bus.Subscribe<DayStarted>(OnDayStarted);
+        }
+
+        private void UnhookAllocationEvents()
+        {
+            if (!_allocationHooked || _session == null)
+            {
+                return;
+            }
+
+            _allocationHooked = false;
+            _session.Bus.Unsubscribe<BudgetChanged>(OnBudgetChanged);
+            _session.Bus.Unsubscribe<BudgetCommitted>(OnBudgetCommitted);
+            _session.Bus.Unsubscribe<DocumentOpened>(OnDocumentActivity);
+            _session.Bus.Unsubscribe<DocumentStamped>(OnDocumentActivity);
+            _session.Bus.Unsubscribe<DayStarted>(OnDayStarted);
+        }
+
+        private void OnBudgetChanged(BudgetChanged evt)
+        {
+            RefreshAllocation();
+            RefreshKpi();
+        }
+
+        private void OnBudgetCommitted(BudgetCommitted evt)
+        {
+            RefreshAllocation();
+            RefreshKpi();
+        }
+
+        private void OnDocumentActivity(DocumentOpened evt)
+        {
+            RefreshKpi();
+        }
+
+        private void OnDocumentActivity(DocumentStamped evt)
+        {
+            RefreshKpi();
+        }
+
+        private void OnDayStarted(DayStarted evt)
+        {
+            RefreshAllocation();
+            RefreshKpi();
+        }
+
+        public void RefreshAll()
+        {
+            RefreshAllocation();
+            RefreshKpi();
+        }
+
+        private void RefreshKpi()
+        {
+            if (_session == null)
+            {
+                return;
+            }
+
+            var budget = _session.Budget;
+            SetCard("Kpi_Card_0", "Total Anggaran", CompactMoney(budget.TotalBudget), "APBD Kalteng");
+            SetCard("Kpi_Card_1", "Alokasi Damkar", CompactMoney(budget.Allocated(BudgetCategory.Damkar)), "Fokus Pulang Pisau");
+            SetCard("Kpi_Card_2", "Anggaran Efektif", CompactMoney(budget.EffectiveTotal), budget.IsCommitted ? "Tersimpan" : "Setelah potongan");
+
+            var hotspots = _session.Objectives != null ? _session.Objectives.HotspotCount : 0;
+            var critical = 0;
+            for (var i = 0; i < _regions.Count; i++)
+            {
+                if (_regions[i].Intensity >= 5)
+                {
+                    critical++;
+                }
+            }
+
+            SetCard("Kpi_Card_3", "Titik Panas", hotspots + " Titik", critical + " kritis");
+
+            var total = _documents != null ? _documents.Queue.TotalCount : 0;
+            var processed = _documents != null ? _documents.Queue.ProcessedCount : 0;
+            SetCard("Kpi_Card_4", "Berkas Hari Ini", total + " Berkas", processed + " diproses");
+        }
+
+        private static string CompactMoney(long value)
+        {
+            var millions = (value + 500_000L) / 1_000_000L;
+            return "Rp " + millions + " Jt";
+        }
+
+        private void BuildAllocation(RectTransform table, RectTransform summary)
+        {
+            if (table == null || summary == null)
+            {
+                return;
+            }
+
+            Clear(table);
+            Clear(summary);
+
+            var header = NewPanel(table, "Budget_Header", Navy);
+            TopLeft(header.rectTransform, 12f, -8f, 1032f, 34f);
+            var headerPos = NewText(header.transform, "Header_Pos", "POS ANGGARAN", 10, Color.white, TextAnchor.MiddleLeft, true);
+            TopLeft(headerPos.rectTransform, 16f, -6f, 360f, 22f);
+            var headerAmount = NewText(header.transform, "Header_Amount", "ALOKASI", 10, Color.white, TextAnchor.MiddleRight, true);
+            TopLeft(headerAmount.rectTransform, 640f, -6f, 150f, 22f);
+            var headerShare = NewText(header.transform, "Header_Share", "PANGSA", 10, Color.white, TextAnchor.MiddleRight, true);
+            TopLeft(headerShare.rectTransform, 800f, -6f, 70f, 22f);
+            var headerStatus = NewText(header.transform, "Header_Status", "STATUS", 10, Color.white, TextAnchor.MiddleRight, true);
+            TopLeft(headerStatus.rectTransform, 880f, -6f, 136f, 22f);
+
+            for (var i = 0; i < 4; i++)
+            {
+                CreateAllocationRow(table, i);
+            }
+
+            _allocationRemaining = NewText(table, "Budget_Remaining", string.Empty, 11, InkSoft, TextAnchor.MiddleLeft, true);
+            TopLeft(_allocationRemaining.rectTransform, 16f, -386f, 620f, 18f);
+
+            var hint = NewText(table, "Budget_Hint", "Geser slider untuk menyusun komposisi. Total tidak boleh melebihi total anggaran.", 10, Muted, TextAnchor.MiddleRight, false);
+            TopLeft(hint.rectTransform, 640f, -386f, 380f, 18f);
+
+            var title = NewText(summary, "Allocation_Title", "RINGKASAN ALOKASI", 14, Navy, TextAnchor.UpperLeft, true);
+            TopLeft(title.rectTransform, 18f, -12f, 322f, 22f);
+
+            var pieFrame = NewRect(summary, "Allocation_Pie");
+            TopLeft(pieFrame, 18f, -44f, 120f, 120f);
+            var pieGo = new GameObject("Allocation_PieGraphic", typeof(RectTransform), typeof(CanvasRenderer), typeof(PieChartGraphic));
+            pieGo.transform.SetParent(pieFrame, false);
+            _allocationPie = pieGo.GetComponent<PieChartGraphic>();
+            _allocationPie.raycastTarget = false;
+            Stretch((RectTransform)pieGo.transform, 6f, 6f, 6f, 6f);
+
+            var legend = NewText(
+                summary,
+                "Allocation_Legend",
+                "<color=#D95433>■</color> Damkar\n<color=#1A73BF>■</color> Water Bombing\n<color=#339E61>■</color> Logistik\n<color=#737F94>■</color> Lain-lain\n<color=#C2A261>■</color> Potongan",
+                10,
+                InkSoft,
+                TextAnchor.UpperLeft,
+                false);
+            TopLeft(legend.rectTransform, 150f, -44f, 190f, 120f);
+            legend.lineSpacing = 1.25f;
+
+            var line = NewImage(summary, "Allocation_Line", Line, null);
+            TopLeft(line.rectTransform, 18f, -174f, 322f, 1f);
+            line.raycastTarget = false;
+
+            var totalLabel = NewText(summary, "Alloc_TotalLabel", "TOTAL ANGGARAN", 10, Muted, TextAnchor.MiddleLeft, true);
+            TopLeft(totalLabel.rectTransform, 18f, -186f, 170f, 18f);
+            _allocationTotalValue = NewText(summary, "Alloc_TotalValue", string.Empty, 13, Ink, TextAnchor.MiddleRight, true);
+            TopLeft(_allocationTotalValue.rectTransform, 190f, -186f, 150f, 18f);
+
+            var allocatedLabel = NewText(summary, "Alloc_AllocatedLabel", "TOTAL DIALOKASIKAN", 10, Muted, TextAnchor.MiddleLeft, true);
+            TopLeft(allocatedLabel.rectTransform, 18f, -210f, 170f, 18f);
+            _allocationAllocatedValue = NewText(summary, "Alloc_AllocatedValue", string.Empty, 13, Ink, TextAnchor.MiddleRight, true);
+            TopLeft(_allocationAllocatedValue.rectTransform, 190f, -210f, 150f, 18f);
+
+            var skimLabel = NewText(summary, "Alloc_SkimLabel", "POTONGAN (SKIM)", 10, Muted, TextAnchor.MiddleLeft, true);
+            TopLeft(skimLabel.rectTransform, 18f, -234f, 170f, 18f);
+            _allocationSkimValue = NewText(summary, "Alloc_SkimValue", string.Empty, 13, Danger, TextAnchor.MiddleRight, true);
+            TopLeft(_allocationSkimValue.rectTransform, 190f, -234f, 150f, 18f);
+
+            _allocationSkimSlider = NewAllocationSlider(summary, "Summary_SkimSlider", Gold, OnSkimChanged);
+            TopLeft((RectTransform)_allocationSkimSlider.transform, 18f, -256f, 322f, 16f);
+
+            var effectiveLabel = NewText(summary, "Alloc_EffectiveLabel", "ANGGARAN EFEKTIF", 10, Muted, TextAnchor.MiddleLeft, true);
+            TopLeft(effectiveLabel.rectTransform, 18f, -282f, 170f, 18f);
+            _allocationEffectiveValue = NewText(summary, "Alloc_EffectiveValue", string.Empty, 13, Good, TextAnchor.MiddleRight, true);
+            TopLeft(_allocationEffectiveValue.rectTransform, 190f, -282f, 150f, 18f);
+
+            var warnPanel = NewPanel(summary, "Allocation_WarningPanel", new Color(0.985f, 0.945f, 0.870f, 1f));
+            TopLeft(warnPanel.rectTransform, 18f, -306f, 322f, 56f);
+            _allocationWarning = NewText(warnPanel.transform, "Allocation_Warning", string.Empty, 10, InkSoft, TextAnchor.UpperLeft, false);
+            Stretch(_allocationWarning.rectTransform, 10f, 7f, 10f, 7f);
+            _allocationWarning.lineSpacing = 1.1f;
+
+            _allocationCommit = NewButton(summary.transform, "Alloc_Commit", "SAHKAN ALOKASI", NavyButton, Color.white, CommitAllocation);
+            TopLeft((RectTransform)_allocationCommit.transform, 18f, -374f, 322f, 36f);
+            _allocationCommitLabel = _allocationCommit.GetComponentInChildren<Text>();
+
+            _allocationStatus = NewText(summary, "Alloc_Status", string.Empty, 10, Warning, TextAnchor.MiddleCenter, true);
+            TopLeft(_allocationStatus.rectTransform, 18f, -412f, 322f, 14f);
+
+            RefreshAllocation();
+        }
+
+        private void CreateAllocationRow(RectTransform table, int index)
+        {
+            var row = NewPanel(table, "Budget_Row_" + index, index % 2 == 0 ? Card : Paper);
+            TopLeft(row.rectTransform, 12f, -50f - index * 82f, 1032f, 74f);
+
+            var accent = NewImage(row.transform, "Budget_Accent", AllocationColors[index], null);
+            TopLeft(accent.rectTransform, 0f, -8f, 4f, 58f);
+            accent.raycastTarget = false;
+
+            var label = NewText(row.transform, "Budget_Label", AllocationNames[index], 14, Ink, TextAnchor.UpperLeft, true);
+            TopLeft(label.rectTransform, 16f, -8f, 380f, 22f);
+
+            var description = NewText(row.transform, "Budget_Description", AllocationDescriptions[index], 10, Muted, TextAnchor.UpperLeft, false);
+            TopLeft(description.rectTransform, 16f, -31f, 380f, 18f);
+
+            _allocationValues[index] = NewText(row.transform, "Budget_Value", string.Empty, 14, Ink, TextAnchor.MiddleRight, true);
+            TopLeft(_allocationValues[index].rectTransform, 640f, -8f, 150f, 24f);
+
+            _allocationShares[index] = NewText(row.transform, "Budget_Share", string.Empty, 12, InkSoft, TextAnchor.MiddleRight, true);
+            TopLeft(_allocationShares[index].rectTransform, 800f, -8f, 70f, 24f);
+
+            _allocationStatuses[index] = NewText(row.transform, "Budget_Status", string.Empty, 10, Good, TextAnchor.MiddleRight, true);
+            TopLeft(_allocationStatuses[index].rectTransform, 880f, -8f, 136f, 24f);
+
+            var category = index;
+            _allocationSliders[index] = NewAllocationSlider(
+                row.transform,
+                "Budget_Slider_" + index,
+                AllocationColors[index],
+                value => OnAllocationChanged(category, value));
+            TopLeft((RectTransform)_allocationSliders[index].transform, 16f, -48f, 1000f, 18f);
+        }
+
+        private Slider NewAllocationSlider(Transform parent, string name, Color fillColor, UnityEngine.Events.UnityAction<float> onChanged)
+        {
+            var root = NewRect(parent, name);
+
+            var track = NewImage(root, "Track", new Color(0.875f, 0.895f, 0.925f, 1f), _buttonSprite);
+            Stretch(track.rectTransform, 0f, 0f, 0f, 0f);
+            var trackOutline = track.gameObject.AddComponent<Outline>();
+            trackOutline.effectColor = Line;
+            trackOutline.effectDistance = new Vector2(1f, -1f);
+
+            var fillArea = NewRect(root, "Fill Area");
+            Stretch(fillArea, 0f, 5f, 0f, 5f);
+            var fill = NewImage(fillArea, "Fill", fillColor, _buttonSprite);
+            fill.rectTransform.anchorMin = new Vector2(0f, 0f);
+            fill.rectTransform.anchorMax = new Vector2(0f, 1f);
+            fill.rectTransform.pivot = new Vector2(0f, 0.5f);
+            fill.rectTransform.anchoredPosition = Vector2.zero;
+            fill.rectTransform.sizeDelta = Vector2.zero;
+
+            var handleArea = NewRect(root, "Handle Slide Area");
+            Stretch(handleArea, 10f, 0f, 10f, 0f);
+            var handle = NewImage(handleArea, "Handle", Color.white, _circle);
+            handle.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+            handle.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            handle.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            handle.rectTransform.sizeDelta = new Vector2(20f, 20f);
+            handle.rectTransform.anchoredPosition = Vector2.zero;
+            var handleOutline = handle.gameObject.AddComponent<Outline>();
+            handleOutline.effectColor = NavyButton;
+            handleOutline.effectDistance = new Vector2(1f, -1f);
+
+            var slider = root.gameObject.AddComponent<Slider>();
+            slider.fillRect = fill.rectTransform;
+            slider.handleRect = handle.rectTransform;
+            slider.targetGraphic = handle;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.wholeNumbers = false;
+            var navigation = slider.navigation;
+            navigation.mode = Navigation.Mode.None;
+            slider.navigation = navigation;
+            if (onChanged != null)
+            {
+                slider.onValueChanged.AddListener(onChanged);
+            }
+
+            return slider;
+        }
+
+        private void OnAllocationChanged(int index, float value)
+        {
+            if (_allocationUpdating || _session == null)
+            {
+                return;
+            }
+
+            var budget = _session.Budget;
+            if (budget == null || budget.IsCommitted || index < 0 || index >= _allocationSliders.Length)
+            {
+                return;
+            }
+
+            var total = Math.Max(1L, budget.TotalBudget);
+            var others = 0L;
+            for (var i = 0; i < _allocationSliders.Length; i++)
+            {
+                if (i != index)
+                {
+                    others += budget.Allocated((BudgetCategory)i);
+                }
+            }
+
+            var max = Math.Max(0L, total - others);
+            var desired = (long)Math.Round(value * total / 1000.0, MidpointRounding.AwayFromZero) * 1000L;
+            desired = Math.Clamp(desired, 0L, max);
+
+            var slider = _allocationSliders[index];
+            if (slider != null)
+            {
+                _allocationUpdating = true;
+                slider.SetValueWithoutNotify((float)desired / total);
+                _allocationUpdating = false;
+            }
+
+            budget.SetAllocation((BudgetCategory)index, desired);
+            RefreshAllocation();
+        }
+
+        private void OnSkimChanged(float value)
+        {
+            if (_allocationUpdating || _session == null)
+            {
+                return;
+            }
+
+            var budget = _session.Budget;
+            if (budget == null || budget.IsCommitted)
+            {
+                return;
+            }
+
+            var percent = Mathf.Lerp(0f, budget.MaxSkimPercent, Mathf.Clamp01(value));
+            budget.SetSkimPercent(percent);
+            RefreshAllocation();
+        }
+
+        private void CommitAllocation()
+        {
+            if (_session == null)
+            {
+                return;
+            }
+
+            var budget = _session.Budget;
+            if (budget == null || budget.IsCommitted)
+            {
+                return;
+            }
+
+            budget.Commit();
+            RefreshAllocation();
+            RefreshKpi();
+        }
+
+        private void RefreshAllocation()
+        {
+            if (_session == null || _allocationSliders[0] == null)
+            {
+                return;
+            }
+
+            var budget = _session.Budget;
+            if (budget == null)
+            {
+                return;
+            }
+
+            var total = Math.Max(1L, budget.TotalBudget);
+            var totalFloat = (float)total;
+            _allocationUpdating = true;
+
+            for (var i = 0; i < _allocationSliders.Length; i++)
+            {
+                var category = (BudgetCategory)i;
+                var amount = budget.Allocated(category);
+                var slider = _allocationSliders[i];
+                if (slider != null)
+                {
+                    slider.SetValueWithoutNotify((float)amount / totalFloat);
+                    slider.interactable = !budget.IsCommitted;
+                }
+
+                if (_allocationValues[i] != null)
+                {
+                    _allocationValues[i].text = Money(amount);
+                }
+
+                if (_allocationShares[i] != null)
+                {
+                    _allocationShares[i].text = Mathf.RoundToInt(amount / totalFloat * 100f) + "%";
+                }
+
+                if (_allocationStatuses[i] != null)
+                {
+                    _allocationStatuses[i].text = budget.IsCommitted ? "TERKUNCI" : "AKTIF";
+                    _allocationStatuses[i].color = budget.IsCommitted ? Warning : Good;
+                }
+            }
+
+            var maxSkim = Mathf.Max(0.0001f, budget.MaxSkimPercent);
+            if (_allocationSkimSlider != null)
+            {
+                _allocationSkimSlider.SetValueWithoutNotify(Mathf.Clamp01(budget.SkimPercent / maxSkim));
+                _allocationSkimSlider.interactable = !budget.IsCommitted;
+            }
+
+            _allocationUpdating = false;
+
+            if (_allocationTotalValue != null)
+            {
+                _allocationTotalValue.text = Money(budget.TotalBudget);
+            }
+
+            if (_allocationAllocatedValue != null)
+            {
+                _allocationAllocatedValue.text = Money(budget.TotalAllocated);
+            }
+
+            if (_allocationSkimValue != null)
+            {
+                _allocationSkimValue.text = Money(budget.SkimAmount) + " (" + Mathf.RoundToInt(budget.SkimPercent) + "%)";
+            }
+
+            if (_allocationEffectiveValue != null)
+            {
+                _allocationEffectiveValue.text = Money(budget.EffectiveTotal);
+            }
+
+            if (_allocationRemaining != null)
+            {
+                _allocationRemaining.text = "Sisa belum dialokasikan: " + Money(Math.Max(0L, budget.TotalBudget - budget.TotalAllocated));
+            }
+
+            if (_allocationPie != null)
+            {
+                var fractions = new float[5];
+                for (var i = 0; i < 4; i++)
+                {
+                    fractions[i] = (float)budget.Effective((BudgetCategory)i) / totalFloat;
+                }
+
+                fractions[4] = (float)budget.SkimAmount / totalFloat;
+                _allocationPie.SetSlices(fractions, AllocationPieColors);
+            }
+
+            if (_allocationWarning != null)
+            {
+                _allocationWarning.text = BuildAllocationWarning(budget);
+                _allocationWarning.color = budget.IsCommitted ? Good : budget.SkimPercent > 0f ? Danger : InkSoft;
+            }
+
+            if (_allocationCommit != null)
+            {
+                _allocationCommit.interactable = !budget.IsCommitted;
+            }
+
+            if (_allocationCommitLabel != null)
+            {
+                _allocationCommitLabel.text = budget.IsCommitted ? "ALOKASI TERKUNCI" : "SAHKAN ALOKASI";
+            }
+
+            if (_allocationStatus != null)
+            {
+                _allocationStatus.text = budget.IsCommitted ? "TERSIMPAN & TERKUNCI" : "DRAF • BELUM DISAHKAN";
+                _allocationStatus.color = budget.IsCommitted ? Good : Warning;
+            }
+        }
+
+        private string BuildAllocationWarning(BudgetManager budget)
+        {
+            if (budget.IsCommitted)
+            {
+                return "Alokasi telah disahkan. Slider dikunci sampai hari berikutnya.";
+            }
+
+            if (budget.SkimPercent > 0f)
+            {
+                return "POTONGAN AKTIF: " + Mathf.RoundToInt(budget.SkimPercent) + "% anggaran dialihkan. Korupsi +" +
+                       Mathf.RoundToInt(budget.SkimPercent * budget.Settings.corruptionPerSkimPercent) + " saat disahkan.";
+            }
+
+            var damkar = budget.Allocated(BudgetCategory.Damkar);
+            var total = Math.Max(1L, budget.TotalBudget);
+            if (damkar < budget.Settings.damkar && (float)damkar / total < budget.Settings.damkarWarningShare)
+            {
+                return "PERINGATAN: alokasi Damkar di bawah batas aman " + Money(budget.Settings.damkar) + ".";
+            }
+
+            if (budget.TotalAllocated < budget.TotalBudget)
+            {
+                return "Masih ada " + Money(budget.TotalBudget - budget.TotalAllocated) + " yang belum dialokasikan.";
+            }
+
+            return "Seluruh anggaran sudah dialokasikan. Sahkan untuk mengunci keputusan hari ini.";
         }
 
         private void SetCard(string cardName, string title, string value, string sub)
@@ -1006,6 +1558,30 @@ namespace FiveDaysOfHaze.UI
                 return;
             }
 
+            if (_session != null)
+            {
+                var openMinute = _session.Objectives.Config != null
+                    ? _session.Objectives.Config.ReportOpenMinute
+                    : 930;
+                var currentMinute = _session.Clock.Hour * 60 + _session.Clock.Minute;
+                if (currentMinute < openMinute)
+                {
+                    if (_reportStatus != null)
+                    {
+                        _reportStatus.text = "Laporan harian baru dapat dikirim pukul " + FormatTime(openMinute) + " WIB.";
+                        _reportStatus.color = Warning;
+                    }
+
+                    if (_reportSummary != null)
+                    {
+                        _reportSummary.text = "Status: laporan belum memasuki jam pengiriman.\nLengkapi isian, lalu kirim setelah agenda hari ini selesai.";
+                        _reportSummary.color = Warning;
+                    }
+
+                    return;
+                }
+            }
+
             var deviation = 0;
             string firstError = null;
             for (var i = 0; i < _claimInputs.Count; i++)
@@ -1063,7 +1639,7 @@ namespace FiveDaysOfHaze.UI
             {
                 _reportStatus.text = deviation == 0
                     ? "Terkirim  •  Tidak ada deviasi. Pimpinan menerima laporan apa adanya."
-                    : "Terkirim  •  Deviasi " + deviation + " poin. Risiko audit dan kecurigaan meningkat.";
+                    : "Terkirim  •  Deviasi " + deviation + " poin. Risiko audit meningkat.";
                 _reportStatus.color = deviation == 0 ? Good : Danger;
             }
 
@@ -1076,6 +1652,17 @@ namespace FiveDaysOfHaze.UI
             }
 
             RefreshReportInputs();
+            if (_session != null)
+            {
+                _session.Bus.Publish(new DailyReportSubmitted(_session.Clock.Day, deviation));
+            }
+        }
+
+        private static string FormatTime(int minuteOfDay)
+        {
+            var hour = Mathf.Clamp(minuteOfDay / 60, 0, 23);
+            var minute = Mathf.Clamp(minuteOfDay % 60, 0, 59);
+            return hour.ToString("00") + ":" + minute.ToString("00");
         }
 
         private static Texture2D BuildMapTexture(int size, IReadOnlyList<HotspotRegionState> regions)

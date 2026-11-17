@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ecfe840ad2bdf4a8b9dc6d2aa8b45b, type: 3}
+  m_Name: SO_Call_Atasan_D1
+  m_EditorClassIdentifier: FiveDaysOfHaze.Phone::FiveDaysOfHaze.Phone.PhoneCallDefinition
+  id: call.atasan_d1
+  day: 1
+  ringHour: 14
+  ringMinute: 10
+  callerName: Pak Surya
+  callerRole: Kepala Dinas
+  openingLine: Arya, laporan harian belum saya terima. Apa yang sudah dikerjakan
+    hari ini?
+  dialogLines:
+  - Saya butuh angka yang bisa saya bawa ke rapat pimpinan sore ini.
+  - Jangan sampai laporan baru masuk setelah jam pulang.
+  choices:
+  - id: send_now
+    label: Kirim laporan sekarang
+    ruleId: call.atasan_d1.send
+    responseText: Baik, Pak. Saya kirim laporan setelah agenda ini selesai.
+    flagId: ReportPromised_D1
+  - id: delay
+    label: Minta waktu sampai 15:30
+    ruleId: call.atasan_d1.delay
+    responseText: Saya butuh waktu sampai 15:30 untuk merapikan angka serapan.
+    flagId: 
+  - id: deflect
+    label: Alihkan ke staf
+    ruleId: call.atasan_d1.deflect
+    responseText: Saya minta staf menyiapkan drafnya lebih dulu, Pak.
+    flagId: 
+  missedRuleId: objective.missed.atasan
+  ringJitterMinutes: 4

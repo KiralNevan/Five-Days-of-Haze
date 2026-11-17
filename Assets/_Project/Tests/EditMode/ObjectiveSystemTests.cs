@@ -176,6 +176,54 @@ namespace FiveDaysOfHaze.Tests
             Assert.AreEqual(20f, _meters.Suspicion);
         }
 
+        [Test]
+        public void BriefingReviewed_RequiresArchiveAndBudgetCommit()
+        {
+            _objectives.LoadDay(BuildSingle(Definition(
+                "O1", ObjectiveKind.BriefingReviewed, "", 0L, 1, false, false, "")));
+
+            _bus.Publish(new TabOpened("arsip"));
+            Assert.AreEqual(ObjectiveState.Active, Find("O1").State);
+
+            _bus.Publish(new BudgetCommitted(10L, 0f));
+            Assert.AreEqual(ObjectiveState.Completed, Find("O1").State);
+        }
+
+        [Test]
+        public void DocumentOpened_CompletesMatchingObjective()
+        {
+            _objectives.LoadDay(BuildSingle(Definition(
+                "O1", ObjectiveKind.DocumentOpened, "doc.test", 0L, 1, false, false, "")));
+
+            _bus.Publish(new DocumentOpened("doc.other"));
+            Assert.AreEqual(ObjectiveState.Active, Find("O1").State);
+
+            _bus.Publish(new DocumentOpened("doc.test"));
+            Assert.AreEqual(ObjectiveState.Completed, Find("O1").State);
+        }
+
+        [Test]
+        public void MeetingResolved_CompletesMatchingObjective()
+        {
+            _objectives.LoadDay(BuildSingle(Definition(
+                "O1", ObjectiveKind.MeetingResolved, "meeting.test", 0L, 1, false, false, "")));
+
+            _bus.Publish(new MeetingResolved("meeting.test", "focus", "meeting.test.focus", true));
+
+            Assert.AreEqual(ObjectiveState.Completed, Find("O1").State);
+        }
+
+        [Test]
+        public void DailyReportSubmitted_CompletesReportObjective()
+        {
+            _objectives.LoadDay(BuildSingle(Definition(
+                "O1", ObjectiveKind.ReportSubmitted, "", 0L, 1, false, false, "")));
+
+            _bus.Publish(new DailyReportSubmitted(1, 0));
+
+            Assert.AreEqual(ObjectiveState.Completed, Find("O1").State);
+        }
+
         private ObjectiveStatus Find(string id)
         {
             for (var i = 0; i < _objectives.All.Count; i++)
@@ -217,6 +265,13 @@ namespace FiveDaysOfHaze.Tests
                 Definition("O1-05", ObjectiveKind.DocumentApproved, "doc.rs_oxygen.01", 0L, 1, true, false, "objective.missed.rs_oxygen"),
                 Definition("O1-06", ObjectiveKind.HotspotBeforeDocument, "doc.cv_receipt.01", 0L, 1, true, true, "")
             });
+            return day;
+        }
+
+        private static DayConfig BuildSingle(ObjectiveDefinition definition)
+        {
+            var day = ScriptableObject.CreateInstance<DayConfig>();
+            day.Configure(1, "Test", 12, "Sedang", new[] { definition });
             return day;
         }
     }

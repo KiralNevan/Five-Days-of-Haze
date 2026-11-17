@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using FiveDaysOfHaze.Core;
 using FiveDaysOfHaze.Meters;
+using UnityEngine;
 
 namespace FiveDaysOfHaze.Phone
 {
@@ -19,6 +20,7 @@ namespace FiveDaysOfHaze.Phone
         private readonly GameClock _clock;
         private readonly List<PhoneCallDefinition> _calls = new List<PhoneCallDefinition>();
         private readonly HashSet<string> _handled = new HashSet<string>();
+        private readonly Dictionary<string, int> _jitter = new Dictionary<string, int>();
 
         public PhoneSystem(EventBus bus, MeterSystem meters, GameClock clock)
         {
@@ -37,6 +39,7 @@ namespace FiveDaysOfHaze.Phone
         {
             _calls.Clear();
             _handled.Clear();
+            _jitter.Clear();
             State = PhoneState.Idle;
             Ringing = null;
             Active = null;
@@ -51,6 +54,10 @@ namespace FiveDaysOfHaze.Phone
                 if (call != null)
                 {
                     _calls.Add(call);
+                    if (call.RingJitterMinutes > 0)
+                    {
+                        _jitter[call.Id] = UnityEngine.Random.Range(-call.RingJitterMinutes, call.RingJitterMinutes + 1);
+                    }
                 }
             }
         }
@@ -75,12 +82,14 @@ namespace FiveDaysOfHaze.Phone
                     continue;
                 }
 
-                if (call.RingHour > _clock.Hour)
+                var ringMinute = call.RingHour * 60 + call.RingMinute;
+                if (_jitter.TryGetValue(call.Id, out var jitter))
                 {
-                    continue;
+                    ringMinute += jitter;
                 }
 
-                if (call.RingHour == _clock.Hour && call.RingMinute > _clock.Minute)
+                var currentMinute = _clock.Hour * 60 + _clock.Minute;
+                if (ringMinute > currentMinute)
                 {
                     continue;
                 }

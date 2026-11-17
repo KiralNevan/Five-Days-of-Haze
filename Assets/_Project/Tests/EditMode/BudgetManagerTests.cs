@@ -21,10 +21,10 @@ namespace FiveDaysOfHaze.Tests
         public void Defaults_SplitExistingAnggaranAndRemainUncommitted()
         {
             Assert.AreEqual(310_000_000L, _budget.TotalBudget);
-            Assert.AreEqual(60_000_000L, _budget.Allocated(BudgetCategory.Damkar));
+            Assert.AreEqual(62_000_000L, _budget.Allocated(BudgetCategory.Damkar));
             Assert.AreEqual(120_000_000L, _budget.Allocated(BudgetCategory.WaterBombing));
             Assert.AreEqual(85_000_000L, _budget.Allocated(BudgetCategory.Logistik));
-            Assert.AreEqual(45_000_000L, _budget.Allocated(BudgetCategory.LainLain));
+            Assert.AreEqual(43_000_000L, _budget.Allocated(BudgetCategory.LainLain));
             Assert.AreEqual(310_000_000L, _budget.TotalAllocated);
             Assert.IsFalse(_budget.IsCommitted);
         }
@@ -35,7 +35,7 @@ namespace FiveDaysOfHaze.Tests
             var changed = _budget.SetAllocations(200_000_000L, 120_000_000L, 85_000_000L, 45_000_000L);
 
             Assert.IsFalse(changed);
-            Assert.AreEqual(60_000_000L, _budget.Allocated(BudgetCategory.Damkar));
+            Assert.AreEqual(62_000_000L, _budget.Allocated(BudgetCategory.Damkar));
         }
 
         [Test]
@@ -45,7 +45,7 @@ namespace FiveDaysOfHaze.Tests
 
             Assert.AreEqual(31_000_000L, _budget.SkimAmount);
             Assert.AreEqual(279_000_000L, _budget.EffectiveTotal);
-            Assert.AreEqual(54_000_000L, _budget.Effective(BudgetCategory.Damkar));
+            Assert.AreEqual(55_800_000L, _budget.Effective(BudgetCategory.Damkar));
         }
 
         [Test]
@@ -74,7 +74,7 @@ namespace FiveDaysOfHaze.Tests
 
             _budget.Reset();
 
-            Assert.AreEqual(60_000_000L, _budget.Allocated(BudgetCategory.Damkar));
+            Assert.AreEqual(62_000_000L, _budget.Allocated(BudgetCategory.Damkar));
             Assert.AreEqual(120_000_000L, _budget.Allocated(BudgetCategory.WaterBombing));
             Assert.AreEqual(0f, _budget.SkimPercent);
             Assert.IsFalse(_budget.IsCommitted);
