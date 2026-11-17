@@ -34,12 +34,49 @@ Silhouette, Scanlines, Vignette, PhosphorGlow) dan sprite 9-slice di
 `Assets/_Project/Scripts/Editor/OfficeTrialBuilder.cs`. Aset ini milik proyek
 dan tidak memerlukan atribusi pihak ketiga.
 
-## Catatan Aset Scene
+## Tekstur PBR Lingkungan Kantor (3D)
 
-Scene Office juga memuat paket model perabot dan kota dari
-`Assets/_Project/Art/ThirdParty` (PolyPizza, KenneyCity, KenneyFurniture,
-KenneyVFX, PolyHaven). Paket tersebut bukan bagian dari perubahan UI ini.
-Lisensi model PolyPizza bervariasi per model (CC0 atau CC-BY 3.0) dan harus
-diverifikasi pada halaman model masing-masing di https://poly.pizza sebelum
-build rilis; sertakan atribusi pembuatnya. Paket Kenney dan PolyHaven yang
-dipakai di scene mengikuti lisensi CC0 dari sumbernya.
+| Aset | Pembuat | Lisensi | Pemakaian | Sumber |
+| --- | --- | --- | --- | --- |
+| Floor Tiles 06 (`floor_tiles_06`) | Poly Haven | CC0 1.0 Universal | Lantai ruangan & selasar (`Office_Floor`) | https://polyhaven.com/a/floor_tiles_06 |
+| Painted Plaster Wall (`painted_plaster_wall`) | Poly Haven | CC0 1.0 Universal | Dinding kantor (`Office_Wall`, `Office_WallDark`) | https://polyhaven.com/a/painted_plaster_wall |
+| White Stucco (`white_stucco`) | Poly Haven | CC0 1.0 Universal | Plafon ruangan (`Office_Ceiling`) | https://polyhaven.com/a/white_stucco |
+| Wood Table 001 (`wood_table_001`) | Poly Haven | CC0 1.0 Universal | Meja kerja, pintu, kusen jendela (`Office_Wood`) | https://polyhaven.com/a/wood_table_001 |
+| Dark Wood (`dark_wood`) | Poly Haven | CC0 1.0 Universal | Kaki meja & bingkai kayu gelap (`Office_WoodDark`) | https://polyhaven.com/a/dark_wood |
+| Poly Wool Herringbone (`poly_wool_herringbone`) | Poly Haven | CC0 1.0 Universal | Karpet lantai & keset (`Office_Rug`) | https://polyhaven.com/a/poly_wool_herringbone |
+| Fabric Pattern 07 (`fabric_pattern_07`) | Poly Haven | CC0 1.0 Universal | Material kain (`Office_Fabric`) | https://polyhaven.com/a/fabric_pattern_07 |
+| Metal Plate (`metal_plate`) | Poly Haven | CC0 1.0 Universal | Bingkai logam & engsel (`Office_Metal`) | https://polyhaven.com/a/metal_plate |
+| Scuba Suede (`scuba_suede`) | Poly Haven | CC0 1.0 Universal | Tekstur mikro plastik & kap lampu meja (`Office_Plastic`, `Office_LampShade`) | https://polyhaven.com/a/scuba_suede |
+| Paper001 (`Paper001`) | AmbientCG (Lennart Demes) | CC0 1.0 Universal | Tumpukan berkas & kertas (`Office_Paper`, `Office_PaperOld`) | https://ambientcg.com/view?id=Paper001 |
+
+## Model 3D Open-Source Lingkungan Kantor
+
+| Aset | Pembuat | Lisensi | Pemakaian | Sumber |
+| --- | --- | --- | --- | --- |
+| Sofa 02 (`sofa_02`) | Poly Haven | CC0 1.0 Universal | Sofa ruang tamu (`Env_Sofa`) | https://polyhaven.com/a/sofa_02 |
+| Modern Coffee Table 01 (`modern_coffee_table_01`) | Poly Haven | CC0 1.0 Universal | Meja tamu (`Env_CoffeeTable`) | https://polyhaven.com/a/modern_coffee_table_01 |
+| Modern Arm Chair 01 (`modern_arm_chair_01`) | Poly Haven | CC0 1.0 Universal | Kursi tamu (`Env_LoungeArmchair`) | https://polyhaven.com/a/modern_arm_chair_01 |
+| Wooden Bookshelf Worn (`wooden_bookshelf_worn`) | Poly Haven | CC0 1.0 Universal | Rak buku arsip (`Env_Bookshelf`) | https://polyhaven.com/a/wooden_bookshelf_worn |
+| Book Encyclopedia Set 01 (`book_encyclopedia_set_01`) | Poly Haven | CC0 1.0 Universal | Buku di rak & lemari (`Env_Books_Set_*`, `Env_Cabinet_Books`) | https://polyhaven.com/a/book_encyclopedia_set_01 |
+| Binder Notebook (`binder_notebook`) | Poly Haven | CC0 1.0 Universal | Map binder di rak (`Env_Bookshelf_Binders`) | https://polyhaven.com/a/binder_notebook |
+| Drawer Cabinet (`drawer_cabinet`) | Poly Haven | CC0 1.0 Universal | Lemari arsip kanan (`Env_DrawerCabinet`) | https://polyhaven.com/a/drawer_cabinet |
+| Modern Wooden Cabinet (`modern_wooden_cabinet`) | Poly Haven | CC0 1.0 Universal | Meja credenza depan (`Env_Credenza`) | https://polyhaven.com/a/modern_wooden_cabinet |
+| Side Table 01 (`side_table_01`) | Poly Haven | CC0 1.0 Universal | Meja dudukan printer (`Env_PrinterStand`) | https://polyhaven.com/a/side_table_01 |
+| Cardboard Box 01 (`cardboard_box_01`) | Poly Haven | CC0 1.0 Universal | Kardus arsip (`Env_ArchiveBox_*`) | https://polyhaven.com/a/cardboard_box_01 |
+| Potted Plant 02 (`potted_plant_02`) | Poly Haven | CC0 1.0 Universal | Tanaman hias sudut (`Env_PottedPlant`) | https://polyhaven.com/a/potted_plant_02 |
+| Ceiling Fan (`ceiling_fan`) | Poly Haven | CC0 1.0 Universal | Kipas plafon tengah (`Env_CeilingFan`) | https://polyhaven.com/a/ceiling_fan |
+| Mounted Fluorescent Lights (`mounted_fluorescent_lights`) | Poly Haven | CC0 1.0 Universal | Lampu neon plafon (`Env_CeilingLight_*`) | https://polyhaven.com/a/mounted_fluorescent_lights |
+| Industrial Wall Sconce (`industrial_wall_sconce`) | Poly Haven | CC0 1.0 Universal | Lampu tempel dinding kiri (`Env_WallSconce`) | https://polyhaven.com/a/industrial_wall_sconce |
+| Wall Clock (`wall_clock`) | Poly Haven | CC0 1.0 Universal | Jam dinding (`Env_WallClock`) | https://polyhaven.com/a/wall_clock |
+| Hanging Picture Frame 02 (`hanging_picture_frame_02`) | Poly Haven | CC0 1.0 Universal | Bingkai lukisan dinding & lorong (`Env_WallFrame_*`) | https://polyhaven.com/a/hanging_picture_frame_02 |
+| Standing Picture Frame 01 (`standing_picture_frame_01`) | Poly Haven | CC0 1.0 Universal | Bingkai foto meja credenza (`Env_Credenza_PhotoFrame`) | https://polyhaven.com/a/standing_picture_frame_01 |
+| Office Notepads (`office_notepads`) | Poly Haven | CC0 1.0 Universal | Catatan/kertas di meja tamu & credenza | https://polyhaven.com/a/office_notepads |
+| Fan (Standing Fan) | Neko | CC-BY 3.0 | Kipas angin berdiri (`Env_StandingFan`) | https://poly.pizza/m/QrJbW8duc6 |
+| Light Floor | Quaternius | CC0 1.0 Universal | Lampu lantai sudut (`Env_FloorLamp`) | https://poly.pizza/m/eBQtooeh43 |
+| Office Printer / Copier | Bruno Oliveira | CC-BY 3.0 | Mesin printer/fotokopi (`Env_Printer`) | https://poly.pizza/m/bgNnmejxBa- |
+| Air conditioner (Wall Split) | Poly by Google | CC-BY 3.0 | Unit AC dinding (`Env_AirConditioner`) | https://poly.pizza/m/5KohLH0xc8d |
+| Message board | Poly by Google | CC-BY 3.0 | Papan tulis/pengumuman (`Env_NoticeBoard`) | https://poly.pizza/m/fDpegPgEB0j |
+| Cup | Poly by Google | CC-BY 3.0 | Cangkir kopi meja tamu (`Env_CoffeeMug`) | https://poly.pizza/m/dqGq-Rlzv2V |
+| Kenney Furniture Kit (`coatRackStanding`, `trashcan`) | Kenney | CC0 1.0 Universal | Gantungan baju & tempat sampah (`Env_CoatRack`, `Env_TrashBin`) | https://kenney.nl/assets/furniture-kit |
+
+Catatan CC-BY 3.0: aset Poly.pizza bertanda CC-BY 3.0 wajib menyertakan kredit pembuat & tautan lisensi pada rilis build. Seluruh aset Poly Haven, AmbientCG, Kenney, dan Quaternius di atas berlisensi CC0 1.0 Universal (bebas atribusi & komersial).
