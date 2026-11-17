@@ -61,8 +61,10 @@ namespace FiveDaysOfHaze.Editor
             public Font SansBold;
             public Font Mono;
             public Font MonoBold;
+            public Font MonoHeavy;
             public Font Typewriter;
             public Font Courier;
+            public Font CourierBold;
             public Sprite PanelRounded;
             public Sprite PanelSmall;
             public Sprite PanelOutline;
@@ -426,53 +428,53 @@ namespace FiveDaysOfHaze.Editor
             SetTextRect(canvas, "Date_Divider", new Vector2(254f, 0f), new Vector2(1f, 26f));
             SetTextRect(canvas, "Time_Label", new Vector2(272f, 0f), new Vector2(94f, 30f));
             SetFlat(canvas, "Date_Divider", FormRule);
-            StyleText(canvas, "Date_Label", skin.Typewriter, 17, FormInk, TextAnchor.MiddleLeft, 1f, true, 11, 17);
-            StyleText(canvas, "Time_Label", skin.MonoBold, 18, FormInk, TextAnchor.MiddleLeft, 1f, true, 12, 18);
+            StyleText(canvas, "Date_Label", skin.CourierBold, 18, FormInk, TextAnchor.MiddleLeft, 1f, true, 12, 18);
+            StyleText(canvas, "Time_Label", skin.MonoHeavy, 19, FormInk, TextAnchor.MiddleLeft, 1f, true, 12, 19);
 
             SetText(canvas, "Objective_Title", "AGENDA KERJA HARI INI", FormMuted);
-            StyleText(canvas, "Objective_Title", skin.Mono, 9, FormMuted, TextAnchor.MiddleLeft, 1f, true, 7, 9);
+            StyleText(canvas, "Objective_Title", skin.MonoBold, 10, FormMuted, TextAnchor.MiddleLeft, 1f, true, 7, 10);
 
             SetTextRect(canvas, "Objective_Text", new Vector2(34f, -30f), new Vector2(368f, 46f));
             SetTextWrap(canvas, "Objective_Text", true);
-            StyleText(canvas, "Objective_Text", skin.Typewriter, 16, FormInk, TextAnchor.UpperLeft, 1.15f, true, 10, 16);
+            StyleText(canvas, "Objective_Text", skin.CourierBold, 17, FormInk, TextAnchor.UpperLeft, 1.1f, true, 11, 17);
 
             SetTextRect(canvas, "Objective_Day", new Vector2(34f, 13f), new Vector2(330f, 14f));
-            StyleText(canvas, "Objective_Day", skin.Mono, 8, FormMuted, TextAnchor.MiddleLeft, 1f, true, 7, 8);
+            StyleText(canvas, "Objective_Day", skin.MonoBold, 9, FormMuted, TextAnchor.MiddleLeft, 1f, true, 7, 9);
 
             SetTextColor(canvas, "Corruption_Title", FormMuted);
             SetFlat(canvas, "Corruption_Track", FormTrack);
             SetFlat(canvas, "Corruption_Fill", FormWarn);
             AddMeterTicks(canvas, "Corruption_Panel", "Corruption_Track", 3);
-            StyleText(canvas, "Corruption_Title", skin.Mono, 9, FormMuted, TextAnchor.MiddleLeft, 1f, true, 7, 9);
-            StyleText(canvas, "Corruption_Value", skin.MonoBold, 18, FormInk, TextAnchor.MiddleRight, 1f, true, 11, 18);
+            StyleText(canvas, "Corruption_Title", skin.MonoBold, 10, FormMuted, TextAnchor.MiddleLeft, 1f, true, 7, 10);
+            StyleText(canvas, "Corruption_Value", skin.MonoHeavy, 19, FormInk, TextAnchor.MiddleRight, 1f, true, 11, 19);
 
             SetTextColor(canvas, "Suspicion_Title", FormMuted);
             SetFlat(canvas, "Suspicion_Track", FormTrack);
             SetFlat(canvas, "Suspicion_Fill", FormAlert);
             SetFlat(canvas, "Suspicion_Threshold", FormAlert);
             AddMeterTicks(canvas, "Suspicion_Panel", "Suspicion_Track", 3);
-            StyleText(canvas, "Suspicion_Title", skin.Mono, 9, FormMuted, TextAnchor.MiddleLeft, 1f, true, 7, 9);
-            StyleText(canvas, "Suspicion_Value", skin.MonoBold, 18, FormInk, TextAnchor.MiddleRight, 1f, true, 11, 18);
-            StyleText(canvas, "Suspicion_Threshold_Label", skin.Mono, 7, FormAlert, TextAnchor.MiddleCenter, 1f, false);
-            StyleText(canvas, "Suspicion_Foot", skin.Mono, 8, FormMuted, TextAnchor.MiddleLeft, 1f, true, 6, 8);
+            StyleText(canvas, "Suspicion_Title", skin.MonoBold, 10, FormMuted, TextAnchor.MiddleLeft, 1f, true, 7, 10);
+            StyleText(canvas, "Suspicion_Value", skin.MonoHeavy, 19, FormInk, TextAnchor.MiddleRight, 1f, true, 11, 19);
+            StyleText(canvas, "Suspicion_Threshold_Label", skin.MonoBold, 8, FormAlert, TextAnchor.MiddleCenter, 1f, false);
+            StyleText(canvas, "Suspicion_Foot", skin.MonoBold, 9, FormMuted, TextAnchor.MiddleLeft, 1f, true, 6, 9);
 
             SetTextRect(canvas, "Budget_Value", new Vector2(18f, 34f), new Vector2(288f, 26f));
             SetTextRect(canvas, "Budget_Label", new Vector2(18f, 15f), new Vector2(288f, 15f));
             SetTextColor(canvas, "Budget_Value", FormInk);
             SetTextColor(canvas, "Budget_Label", FormMuted);
-            StyleText(canvas, "Budget_Label", skin.Mono, 8, FormMuted, TextAnchor.MiddleLeft, 1f, true, 6, 8);
-            StyleText(canvas, "Budget_Value", skin.MonoBold, 19, FormInk, TextAnchor.MiddleLeft, 1f, true, 11, 19);
+            StyleText(canvas, "Budget_Label", skin.MonoBold, 9, FormMuted, TextAnchor.MiddleLeft, 1f, true, 6, 9);
+            StyleText(canvas, "Budget_Value", skin.MonoHeavy, 20, FormInk, TextAnchor.MiddleLeft, 1f, true, 11, 20);
 
             SetTextRect(canvas, "Interact_Text", new Vector2(18f, 44f), new Vector2(112f, 22f));
             SetTextRect(canvas, "Tab_Key", new Vector2(140f, 38f), new Vector2(52f, 28f));
             SetTextRect(canvas, "Menu_Text", new Vector2(202f, 44f), new Vector2(84f, 22f));
             SetTextRect(canvas, "Move_Hint", new Vector2(18f, 14f), new Vector2(284f, 14f));
-            StyleText(canvas, "Interact_Text", skin.MonoBold, 10, FormInk, TextAnchor.MiddleLeft, 1f, true, 8, 10);
-            StyleText(canvas, "Menu_Text", skin.MonoBold, 10, FormInk, TextAnchor.MiddleLeft, 1f, true, 8, 10);
-            StyleText(canvas, "Move_Hint", skin.Mono, 8, FormMuted, TextAnchor.MiddleLeft, 1f, true, 6, 8);
+            StyleText(canvas, "Interact_Text", skin.MonoHeavy, 11, FormInk, TextAnchor.MiddleLeft, 1f, true, 8, 11);
+            StyleText(canvas, "Menu_Text", skin.MonoHeavy, 11, FormInk, TextAnchor.MiddleLeft, 1f, true, 8, 11);
+            StyleText(canvas, "Move_Hint", skin.MonoBold, 9, FormMuted, TextAnchor.MiddleLeft, 1f, true, 6, 9);
             StyleKeycap(canvas, skin);
 
-            StyleText(canvas, "Prompt_Text", skin.MonoBold, 13, FormInk, TextAnchor.MiddleCenter, 1f, true, 9, 13);
+            StyleText(canvas, "Prompt_Text", skin.MonoHeavy, 14, FormInk, TextAnchor.MiddleCenter, 1f, true, 9, 14);
 
             RebuildCrosshair(canvas);
         }
@@ -1045,8 +1047,8 @@ namespace FiveDaysOfHaze.Editor
 
             foreach (Text text in key.GetComponentsInChildren<Text>(true))
             {
-                text.font = skin.MonoBold;
-                text.fontSize = 9;
+                text.font = skin.MonoHeavy;
+                text.fontSize = 10;
                 text.color = FormInk;
                 EditorUtility.SetDirty(text);
             }
@@ -1104,7 +1106,7 @@ namespace FiveDaysOfHaze.Editor
             }
         }
 
-        private static void StyleText(GameObject root, string name, Font font, int size, Color color, TextAnchor? alignment = null, float lineSpacing = 1f, bool bestFit = false, int minSize = 8, int maxSize = 40)
+        private static void StyleText(GameObject root, string name, Font font, int size, Color color, TextAnchor? alignment = null, float lineSpacing = 1f, bool bestFit = false, int minSize = 8, int maxSize = 40, bool bold = false)
         {
             Transform t = FindDeep(root.transform, name);
             if (t == null)
@@ -1125,6 +1127,7 @@ namespace FiveDaysOfHaze.Editor
 
             text.fontSize = size;
             text.color = color;
+            text.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
             text.lineSpacing = lineSpacing;
             if (alignment.HasValue)
             {
@@ -1398,13 +1401,15 @@ namespace FiveDaysOfHaze.Editor
 
             AssetDatabase.ImportAsset(FontFolder + "/IBMPlexMono-Regular.ttf", ImportAssetOptions.ForceSynchronousImport);
             AssetDatabase.ImportAsset(FontFolder + "/IBMPlexMono-SemiBold.ttf", ImportAssetOptions.ForceSynchronousImport);
+            AssetDatabase.ImportAsset(FontFolder + "/IBMPlexMono-Bold.ttf", ImportAssetOptions.ForceSynchronousImport);
             AssetDatabase.ImportAsset(FontFolder + "/SpecialElite-Regular.ttf", ImportAssetOptions.ForceSynchronousImport);
+            AssetDatabase.ImportAsset("Assets/_Project/UI/Fonts/CourierPrime-Bold.ttf", ImportAssetOptions.ForceSynchronousImport);
         }
 
         private static void EnsureFormSprites()
         {
             string sourceFolder = "Assets/_Project/UI/ThirdParty/KenneyUI/PNG/Extra/Default";
-            string[] sources = { "input_rectangle", "input_outline_square" };
+            string[] sources = { "input_outline_square", "input_outline_square" };
             string[] targets = { "Form_Panel", "Form_Key" };
 
             for (var i = 0; i < sources.Length; i++)
@@ -1452,8 +1457,10 @@ namespace FiveDaysOfHaze.Editor
             skin.Sans = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/UI/Fonts/Barlow-Regular.ttf");
             skin.SansBold = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/UI/Fonts/Barlow-SemiBold.ttf");
             skin.Courier = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/UI/Fonts/CourierPrime-Regular.ttf");
+            skin.CourierBold = AssetDatabase.LoadAssetAtPath<Font>("Assets/_Project/UI/Fonts/CourierPrime-Bold.ttf");
             skin.Mono = AssetDatabase.LoadAssetAtPath<Font>(FontFolder + "/IBMPlexMono-Regular.ttf");
             skin.MonoBold = AssetDatabase.LoadAssetAtPath<Font>(FontFolder + "/IBMPlexMono-SemiBold.ttf");
+            skin.MonoHeavy = AssetDatabase.LoadAssetAtPath<Font>(FontFolder + "/IBMPlexMono-Bold.ttf");
             skin.Typewriter = AssetDatabase.LoadAssetAtPath<Font>(FontFolder + "/SpecialElite-Regular.ttf");
             skin.PanelRounded = AssetDatabase.LoadAssetAtPath<Sprite>(OfficeUiFolder + "/Panel_Rounded.asset");
             skin.PanelSmall = AssetDatabase.LoadAssetAtPath<Sprite>(OfficeUiFolder + "/Panel_Small.asset");
