@@ -18,10 +18,20 @@ namespace FiveDaysOfHaze.UI
         [SerializeField] private Text[] choiceSubLabels;
         [SerializeField] private Text[] choiceNumberLabels;
 
+        private static readonly Color ActiveDotColor = new Color(0.140f, 0.660f, 0.360f, 1f);
+        private static readonly Color ActiveSubColor = new Color(0.110f, 0.450f, 0.250f, 1f);
+        private static readonly Color IdleDotColor = new Color(0.620f, 0.540f, 0.340f, 1f);
+        private static readonly Color IdleSubColor = new Color(0.420f, 0.450f, 0.490f, 1f);
+
+        private Image callDot;
+        private Text footHint;
+
         public event Action<int> ChoiceRequested;
 
         private void Awake()
         {
+            CacheExtraVisuals();
+
             if (choiceButtons != null)
             {
                 for (var i = 0; i < choiceButtons.Length; i++)
@@ -47,7 +57,7 @@ namespace FiveDaysOfHaze.UI
 
             if (callLabel != null)
             {
-                callLabel.text = "LEMBAR DISPOSISI TELEPON DINAS";
+                callLabel.text = "BERITA ACARA TELEPON DINAS";
             }
 
             if (nameLabel != null)
@@ -57,7 +67,13 @@ namespace FiveDaysOfHaze.UI
 
             if (subLabel != null)
             {
-                subLabel.text = "PESAWAT 02  \u2022  SALURAN TERHUBUNG";
+                subLabel.text = "Pesawat 02  \u2022  Saluran Terhubung";
+                subLabel.color = ActiveSubColor;
+            }
+
+            if (callDot != null)
+            {
+                callDot.color = ActiveDotColor;
             }
 
             if (timeLabel != null)
@@ -68,6 +84,11 @@ namespace FiveDaysOfHaze.UI
             if (quoteLabel != null)
             {
                 quoteLabel.text = BuildQuote(call);
+            }
+
+            if (footHint != null)
+            {
+                footHint.text = "Tekan angka 1, 2, atau 3 untuk merespons";
             }
 
             ShowChoices(call);
@@ -82,12 +103,18 @@ namespace FiveDaysOfHaze.UI
 
             if (nameLabel != null)
             {
-                nameLabel.text = "TIDAK ADA PANGGILAN AKTIF";
+                nameLabel.text = "Tidak Ada Panggilan Masuk";
             }
 
             if (subLabel != null)
             {
-                subLabel.text = "PESAWAT 02  \u2022  STATUS STANDBY";
+                subLabel.text = "Pesawat 02  \u2022  Saluran Siaga (Standby)";
+                subLabel.color = IdleSubColor;
+            }
+
+            if (callDot != null)
+            {
+                callDot.color = IdleDotColor;
             }
 
             if (timeLabel != null)
@@ -97,10 +124,36 @@ namespace FiveDaysOfHaze.UI
 
             if (quoteLabel != null)
             {
-                quoteLabel.text = "Gagang telepon diletakkan di tempatnya. Tekan ESC untuk kembali ke meja kerja.";
+                quoteLabel.text = "Gagang telepon terpasang di tempatnya. Saluran internal Posko Tanggap Darurat BTT siap menerima sambungan.\n\nTekan Esc untuk kembali ke meja kerja.";
+            }
+
+            if (footHint != null)
+            {
+                footHint.text = "Menunggu panggilan masuk";
             }
 
             HideChoices();
+        }
+
+        private void CacheExtraVisuals()
+        {
+            Transform panel = transform.Find("Phone_Panel");
+            if (panel == null)
+            {
+                return;
+            }
+
+            Transform dotTransform = panel.Find("Call_Dot");
+            if (dotTransform != null)
+            {
+                callDot = dotTransform.GetComponent<Image>();
+            }
+
+            Transform footTransform = panel.Find("Phone_Foot1");
+            if (footTransform != null)
+            {
+                footHint = footTransform.GetComponent<Text>();
+            }
         }
 
         private static string BuildQuote(PhoneCallDefinition call)
@@ -108,17 +161,30 @@ namespace FiveDaysOfHaze.UI
             var builder = new StringBuilder();
             if (!string.IsNullOrEmpty(call.OpeningLine))
             {
-                builder.Append(call.OpeningLine);
+                builder.Append('"').Append(call.OpeningLine);
             }
 
-            if (call.DialogLines != null && call.DialogLines.Length > 0 && !string.IsNullOrEmpty(call.DialogLines[0]))
+            if (call.DialogLines != null)
             {
-                if (builder.Length > 0)
+                for (var i = 0; i < call.DialogLines.Length; i++)
                 {
-                    builder.Append('\n');
-                }
+                    if (string.IsNullOrEmpty(call.DialogLines[i]))
+                    {
+                        continue;
+                    }
 
-                builder.Append(call.DialogLines[0]);
+                    if (builder.Length > 0)
+                    {
+                        builder.Append("\n\n");
+                    }
+
+                    builder.Append(call.DialogLines[i]);
+                }
+            }
+
+            if (builder.Length > 0 && builder[0] == '"')
+            {
+                builder.Append('"');
             }
 
             return builder.ToString();

@@ -1,6 +1,7 @@
 using System;
 using FiveDaysOfHaze.Documents;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace FiveDaysOfHaze.UI
@@ -18,20 +19,35 @@ namespace FiveDaysOfHaze.UI
         [SerializeField] private Button rejectButton;
         [SerializeField] private Button closeButton;
 
+        private static readonly Color IdleStampInk = new Color(0.32f, 0.38f, 0.48f, 0.42f);
+        private static readonly Color ApproveStampInk = new Color(0.24f, 0.14f, 0.54f, 0.90f);
+        private static readonly Color RejectStampInk = new Color(0.68f, 0.12f, 0.12f, 0.92f);
+
+        private Transform stampRoot;
+        private Text stampText;
+        private Image stampCircle;
+        private Image stampBg;
+        private Image[] stampBorders;
+        private GameObject[] signatureElements;
+
         public event Action ApproveRequested;
         public event Action RejectRequested;
         public event Action CloseRequested;
 
         private void Awake()
         {
+            CachePaperVisuals();
+
             if (approveButton != null)
             {
                 approveButton.onClick.AddListener(OnApproveClicked);
+                BindHover(approveButton.gameObject, () => SetStampPreview(true, true), ResetStampIdle);
             }
 
             if (rejectButton != null)
             {
                 rejectButton.onClick.AddListener(OnRejectClicked);
+                BindHover(rejectButton.gameObject, () => SetStampPreview(true, false), ResetStampIdle);
             }
 
             if (closeButton != null)
@@ -68,7 +84,7 @@ namespace FiveDaysOfHaze.UI
 
             if (title != null)
             {
-                title.text = document.Title;
+                title.text = "Perihal     : " + document.Title;
             }
 
             if (body != null)
@@ -78,17 +94,17 @@ namespace FiveDaysOfHaze.UI
 
             if (meta1 != null)
             {
-                meta1.text = "Nomor : " + document.Id + "/BPBD-BTT/VII/2025";
+                meta1.text = "Nomor      : " + FormatOfficialNumber(document, index);
             }
 
             if (meta2 != null)
             {
-                meta2.text = "Lamp. : 1 (satu) Berkas Rencana Anggaran (RAB)";
+                meta2.text = "Lampiran : 1 (satu) Berkas Rencana Anggaran (RAB)";
             }
 
             if (foot != null)
             {
-                foot.text = "BERKAS " + index + " DARI " + total + "  \u2022  TEKAN ESC UNTUK KEMBALI KE MEJA";
+                foot.text = "Berkas " + index + " dari " + total + "  \u2022  Tekan Esc untuk kembali ke meja";
             }
 
             if (approveConsequence != null)
@@ -101,6 +117,9 @@ namespace FiveDaysOfHaze.UI
                 rejectConsequence.text = rejectPreview;
             }
 
+            SetSignatureVisible(true);
+            SetStampVisible(true);
+            ResetStampIdle();
             SetDecisionButtons(true);
         }
 
@@ -108,17 +127,17 @@ namespace FiveDaysOfHaze.UI
         {
             if (title != null)
             {
-                title.text = "BERKAS SELESAI DIPROSES";
+                title.text = "Perihal     : Seluruh Berkas Selesai Diproses";
             }
 
             if (body != null)
             {
-                body.text = "Seluruh dokumen dan surat permohonan hari ini sudah selesai diverifikasi dan disimpan ke map arsip dinas.\n\nTekan ESC untuk kembali ke meja kerja.";
+                body.text = "Semua surat permohonan dan kuitansi pada shift ini telah selesai diverifikasi dan disimpan ke map arsip dinas.\n\nTekan Esc untuk kembali ke meja kerja.";
             }
 
             if (meta1 != null)
             {
-                meta1.text = string.Empty;
+                meta1.text = "Status      : Arsip Hari Ini Lengkap";
             }
 
             if (meta2 != null)
@@ -128,7 +147,7 @@ namespace FiveDaysOfHaze.UI
 
             if (foot != null)
             {
-                foot.text = "MAP ARSIP LENGKAP  \u2022  TEKAN ESC UNTUK KEMBALI KE MEJA";
+                foot.text = "Map arsip lengkap  \u2022  Tekan Esc untuk kembali ke meja";
             }
 
             if (approveConsequence != null)
@@ -141,7 +160,177 @@ namespace FiveDaysOfHaze.UI
                 rejectConsequence.text = string.Empty;
             }
 
+            SetSignatureVisible(false);
+            SetStampVisible(false);
             SetDecisionButtons(false);
+        }
+
+        private void CachePaperVisuals()
+        {
+            Transform paper = transform.Find("Document_Paper");
+            if (paper == null)
+            {
+                return;
+            }
+
+            stampRoot = paper.Find("Stamp_Diterima");
+            if (stampRoot != null)
+            {
+                Transform txtTransform = stampRoot.Find("Stamp_Text");
+                if (txtTransform != null)
+                {
+                    stampText = txtTransform.GetComponent<Text>();
+                }
+
+                Transform circleTransform = stampRoot.Find("Stamp_CircleImg");
+                if (circleTransform != null)
+                {
+                    stampCircle = circleTransform.GetComponent<Image>();
+                }
+
+                Transform bgTransform = stampRoot.Find("Stamp_Bg");
+                if (bgTransform != null)
+                {
+                    stampBg = bgTransform.GetComponent<Image>();
+                }
+
+                string[] borderNames =
+                {
+                    "Stamp_TopLine", "Stamp_BottomLine", "Stamp_LeftLine", "Stamp_RightLine",
+                    "Stamp_InnerTop", "Stamp_InnerBottom", "Stamp_InnerLeft", "Stamp_InnerRight"
+                };
+
+                stampBorders = new Image[borderNames.Length];
+                for (var i = 0; i < borderNames.Length; i++)
+                {
+                    Transform b = stampRoot.Find(borderNames[i]);
+                    if (b != null)
+                    {
+                        stampBorders[i] = b.GetComponent<Image>();
+                    }
+                }
+            }
+
+            string[] signNames = { "Doc_Sign1", "Doc_Sign2", "Doc_SignLine", "Doc_SignName", "Doc_Signature", "Doc_Recipient", "Doc_Tembusan" };
+            signatureElements = new GameObject[signNames.Length];
+            for (var i = 0; i < signNames.Length; i++)
+            {
+                Transform s = paper.Find(signNames[i]);
+                if (s != null)
+                {
+                    signatureElements[i] = s.gameObject;
+                }
+            }
+        }
+
+        private void ResetStampIdle()
+        {
+            SetStampPreview(false, true);
+        }
+
+        private void SetStampPreview(bool activePreview, bool approve)
+        {
+            if (stampRoot == null)
+            {
+                return;
+            }
+
+            Color ink = !activePreview ? IdleStampInk : (approve ? ApproveStampInk : RejectStampInk);
+            string label = !activePreview ? "BPBD KALTENG\nMENUNGGU\nDISPOSISI" : (approve ? "BPBD KALTENG\nDISETUJUI\nPPK" : "BPBD KALTENG\nDITOLAK\nPPK");
+
+            if (stampText != null)
+            {
+                stampText.text = label;
+                stampText.color = ink;
+            }
+
+            if (stampCircle != null)
+            {
+                stampCircle.color = ink;
+            }
+
+            if (stampBg != null)
+            {
+                stampBg.color = Color.clear;
+            }
+
+            if (stampBorders != null)
+            {
+                for (var i = 0; i < stampBorders.Length; i++)
+                {
+                    if (stampBorders[i] != null)
+                    {
+                        stampBorders[i].color = Color.clear;
+                    }
+                }
+            }
+        }
+
+        private void SetStampVisible(bool visible)
+        {
+            if (stampRoot != null)
+            {
+                stampRoot.gameObject.SetActive(visible);
+            }
+        }
+
+        private void SetSignatureVisible(bool visible)
+        {
+            if (signatureElements == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < signatureElements.Length; i++)
+            {
+                if (signatureElements[i] != null)
+                {
+                    signatureElements[i].SetActive(visible);
+                }
+            }
+        }
+
+        private static void BindHover(GameObject target, Action onEnter, Action onExit)
+        {
+            EventTrigger trigger = target.GetComponent<EventTrigger>();
+            if (trigger == null)
+            {
+                trigger = target.AddComponent<EventTrigger>();
+            }
+
+            var enterEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+            enterEntry.callback.AddListener(_ => onEnter?.Invoke());
+            trigger.triggers.Add(enterEntry);
+
+            var exitEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+            exitEntry.callback.AddListener(_ => onExit?.Invoke());
+            trigger.triggers.Add(exitEntry);
+        }
+
+        private static string FormatOfficialNumber(DocumentDefinition document, int index)
+        {
+            int seq = 46 + Mathf.Max(1, index);
+            string kodeJenis;
+            switch (document.Type)
+            {
+                case DocumentType.Receipt:
+                    kodeJenis = "KUIT-BTT";
+                    break;
+                case DocumentType.Memo:
+                    kodeJenis = "ND-BTT";
+                    break;
+                case DocumentType.SealRevocation:
+                    kodeJenis = "CABUT-BTT";
+                    break;
+                case DocumentType.EmergencyRequest:
+                    kodeJenis = "DARURAT-BTT";
+                    break;
+                default:
+                    kodeJenis = "BPBD-BTT";
+                    break;
+            }
+
+            return seq.ToString("000") + "/" + kodeJenis + "/BPBD/VII/2025";
         }
 
         private void SetDecisionButtons(bool visible)

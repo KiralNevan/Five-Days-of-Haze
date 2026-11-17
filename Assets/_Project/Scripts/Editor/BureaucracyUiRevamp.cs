@@ -1,9 +1,11 @@
 using System;
 using System.IO;
-using FiveDaysOfHaze.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -17,43 +19,48 @@ namespace FiveDaysOfHaze.Editor
         private const string FontFolder = "Assets/_Project/UI/ThirdParty/Fonts";
         private const string PaperTexturePath = "Assets/_Project/Art/ThirdParty/AmbientCG/Paper001/Paper001_2K-JPG_Color.jpg";
 
-        private static readonly Color Paper = new Color(0.974f, 0.962f, 0.928f, 1f);
-        private static readonly Color PaperDeep = new Color(0.898f, 0.867f, 0.792f, 1f);
-        private static readonly Color Ink = new Color(0.085f, 0.090f, 0.105f, 1f);
-        private static readonly Color InkSoft = new Color(0.255f, 0.255f, 0.255f, 1f);
-        private static readonly Color Muted = new Color(0.430f, 0.430f, 0.430f, 1f);
-        private static readonly Color Navy = new Color(0.045f, 0.125f, 0.225f, 1f);
-        private static readonly Color NavyLight = new Color(0.115f, 0.250f, 0.410f, 1f);
-        private static readonly Color Gold = new Color(0.780f, 0.620f, 0.300f, 1f);
-        private static readonly Color GoldDim = new Color(0.780f, 0.620f, 0.300f, 0.35f);
-        private static readonly Color StampBlue = new Color(0.095f, 0.290f, 0.545f, 0.95f);
-        private static readonly Color StampRed = new Color(0.620f, 0.120f, 0.120f, 1f);
-        private static readonly Color Card = new Color(0.055f, 0.082f, 0.110f, 0.95f);
-        private static readonly Color CardLine = new Color(0.780f, 0.620f, 0.300f, 0.22f);
-        private static readonly Color AppBg = new Color(0.895f, 0.898f, 0.884f, 1f);
-        private static readonly Color AppPanel = new Color(0.982f, 0.982f, 0.972f, 1f);
-        private static readonly Color AppHead = new Color(0.105f, 0.205f, 0.330f, 1f);
-        private static readonly Color AppRowA = new Color(0.992f, 0.992f, 0.985f, 1f);
-        private static readonly Color AppRowB = new Color(0.950f, 0.953f, 0.942f, 1f);
-        private static readonly Color AppGrid = new Color(0.700f, 0.712f, 0.700f, 0.55f);
-        private static readonly Color AppText = new Color(0.105f, 0.135f, 0.165f, 1f);
-        private static readonly Color AppTextDim = new Color(0.400f, 0.420f, 0.430f, 1f);
-        private static readonly Color AppAccent = new Color(0.145f, 0.360f, 0.570f, 1f);
-        private static readonly Color AppAccentSoft = new Color(0.855f, 0.895f, 0.925f, 1f);
-        private static readonly Color AppGreen = new Color(0.115f, 0.420f, 0.225f, 1f);
-        private static readonly Color AppRed = new Color(0.620f, 0.170f, 0.155f, 1f);
-        private static readonly Color AppWarn = new Color(0.520f, 0.350f, 0.045f, 1f);
-        private static readonly Color AppWarnBg = new Color(0.985f, 0.945f, 0.850f, 1f);
-        private static readonly Color Amber = new Color(1.000f, 0.680f, 0.300f, 1f);
+        // Palet Naskah Dinas & Kertas HVS
+        private static readonly Color Paper = new Color(0.968f, 0.958f, 0.925f, 1f);
+        private static readonly Color Ink = new Color(0.075f, 0.095f, 0.130f, 1f);
+        private static readonly Color InkSoft = new Color(0.210f, 0.240f, 0.285f, 1f);
+        private static readonly Color Muted = new Color(0.360f, 0.400f, 0.460f, 1f);
+        private static readonly Color Navy = new Color(0.059f, 0.153f, 0.267f, 1f);
+        private static readonly Color NavyButton = new Color(0.086f, 0.227f, 0.388f, 1f);
+        private static readonly Color Gold = new Color(0.760f, 0.630f, 0.380f, 1f);
+        private static readonly Color StampIdleInk = new Color(0.390f, 0.440f, 0.500f, 0.65f);
+        private static readonly Color StampIdleBg = new Color(0.930f, 0.920f, 0.890f, 0.25f);
 
-        private static readonly Color FormPaper = new Color(0.968f, 0.956f, 0.922f, 0.95f);
-        private static readonly Color FormInk = new Color(0.118f, 0.118f, 0.110f, 1f);
-        private static readonly Color FormMuted = new Color(0.455f, 0.450f, 0.420f, 1f);
-        private static readonly Color FormRule = new Color(0.240f, 0.255f, 0.290f, 0.55f);
-        private static readonly Color FormTrack = new Color(0.800f, 0.780f, 0.720f, 1f);
-        private static readonly Color FormWarn = new Color(0.720f, 0.500f, 0.090f, 1f);
-        private static readonly Color FormAlert = new Color(0.640f, 0.160f, 0.140f, 1f);
-        private static readonly Color FormMargin = new Color(0.620f, 0.150f, 0.140f, 0.55f);
+        // Palet Portal SIPD (High Contrast & Clean)
+        private static readonly Color AppBg = new Color(0.945f, 0.957f, 0.970f, 1f);
+        private static readonly Color AppPanel = new Color(0.996f, 0.996f, 0.992f, 1f);
+        private static readonly Color AppHead = new Color(0.059f, 0.153f, 0.267f, 1f);
+        private static readonly Color AppTableHead = new Color(0.886f, 0.910f, 0.941f, 1f);
+        private static readonly Color AppRowA = new Color(0.996f, 0.996f, 0.996f, 1f);
+        private static readonly Color AppRowB = new Color(0.968f, 0.976f, 0.988f, 1f);
+        private static readonly Color AppGrid = new Color(0.796f, 0.835f, 0.882f, 1f);
+        private static readonly Color AppText = new Color(0.067f, 0.094f, 0.149f, 1f);
+        private static readonly Color AppTextSub = new Color(0.278f, 0.333f, 0.412f, 1f);
+        private static readonly Color AppTextMuted = new Color(0.392f, 0.455f, 0.545f, 1f);
+        private static readonly Color AppAccent = new Color(0.067f, 0.220f, 0.420f, 1f);
+        private static readonly Color AppGreenText = new Color(0.086f, 0.396f, 0.204f, 1f);
+        private static readonly Color AppGreenBg = new Color(0.863f, 0.988f, 0.906f, 1f);
+        private static readonly Color AppWarnText = new Color(0.573f, 0.251f, 0.055f, 1f);
+        private static readonly Color AppWarnBg = new Color(0.996f, 0.953f, 0.780f, 1f);
+        private static readonly Color AppWarnBoxBg = new Color(1.000f, 0.984f, 0.922f, 1f);
+        private static readonly Color AppWarnBorder = new Color(0.910f, 0.620f, 0.120f, 0.85f);
+        private static readonly Color AppSlateBadgeBg = new Color(0.886f, 0.910f, 0.941f, 1f);
+        private static readonly Color AppRed = new Color(0.620f, 0.145f, 0.145f, 1f);
+
+        // Palet HUD (Dark Archival Slate Translucent)
+        private static readonly Color HudBg = new Color(0.067f, 0.086f, 0.114f, 0.88f);
+        private static readonly Color HudBorder = new Color(0.760f, 0.630f, 0.380f, 0.34f);
+        private static readonly Color HudText = new Color(0.945f, 0.930f, 0.895f, 1f);
+        private static readonly Color HudBrass = new Color(0.840f, 0.700f, 0.420f, 1f);
+        private static readonly Color HudMuted = new Color(0.620f, 0.660f, 0.710f, 1f);
+        private static readonly Color HudTrack = new Color(0.145f, 0.176f, 0.224f, 1f);
+        private static readonly Color HudWarn = new Color(0.850f, 0.600f, 0.140f, 1f);
+        private static readonly Color HudAlert = new Color(0.840f, 0.270f, 0.255f, 1f);
+        private static readonly Color HudKeyBg = new Color(0.130f, 0.165f, 0.215f, 1f);
 
         private sealed class UiSkin
         {
@@ -65,24 +72,25 @@ namespace FiveDaysOfHaze.Editor
             public Font Typewriter;
             public Font Courier;
             public Font CourierBold;
-            public Sprite PanelRounded;
             public Sprite PanelSmall;
             public Sprite PanelOutline;
-            public Sprite FormPanel;
-            public Sprite FormKey;
             public Sprite Circle;
-            public Sprite Diamond;
             public Sprite Seal;
             public Sprite Signature;
-            public Sprite Silhouette;
             public Texture2D PaperTexture;
-            public Texture2D Scanlines;
-            public Texture2D Vignette;
-            public Texture2D Glow;
-            public Texture2D Ruled;
+            public Texture2D XpWallpaper;
+            public Sprite XpIconSipd;
+            public Sprite XpIconFolder;
+            public Sprite XpIconTrash;
+            public Sprite XpStartLogo;
+            public Sprite GovSeal;
+            public Sprite GovStampCircle;
+            public Sprite GovLogoSipd;
+            public Sprite IdFlag;
+            public Sprite GovIconKpi;
         }
 
-        [MenuItem("Tools/Five Days of Haze/Apply Bureaucracy UI 2.0")]
+        [MenuItem("Tools/Five Days of Haze/Apply Bureaucracy UI 3.0")]
         public static void ApplyRevamp()
         {
             Scene scene = EditorSceneManager.GetActiveScene();
@@ -100,12 +108,15 @@ namespace FiveDaysOfHaze.Editor
             RevampWorldMonitor(skin);
             RevampHudCanvas(skin);
             RecolorMonitorScreenMaterial();
+            EnsureSceneEventSystem();
+            EnsureAllButtonsRaycastable();
+            HideOverlayCanvases();
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
 
-            Debug.Log("[BureaucracyUI] UI 2.0 applied: paper dossier, memo pad, light office app, and paper-form HUD.");
+            Debug.Log("[BureaucracyUI] UI 3.0 applied: authentic Naskah Dinas, clean PABX memo, crisp SIPD portal with 4 tabs, and dark archival HUD.");
         }
 
         private static void RevampDocumentCanvas(UiSkin skin)
@@ -116,94 +127,188 @@ namespace FiveDaysOfHaze.Editor
                 return;
             }
 
-            SetAllFonts(canvas, skin.Courier);
+            SetAllFonts(canvas, skin.Sans);
 
-            SetImage(canvas, "Document_Dim", new Color(0.050f, 0.048f, 0.042f, 0.74f));
-            SetImage(canvas, "Paper_Shadow", new Color(0.015f, 0.012f, 0.008f, 0.42f));
-            SetImage(canvas, "Document_Paper", Paper);
+            SetImage(canvas, "Document_Dim", new Color(0.035f, 0.042f, 0.052f, 0.78f));
+            SetImage(canvas, "Paper_Shadow", new Color(0.010f, 0.012f, 0.016f, 0.45f));
+            SetImage(canvas, "Document_Paper", new Color(0.992f, 0.990f, 0.980f, 1f));
 
             Transform paper = FindDeep(canvas.transform, "Document_Paper");
             if (paper != null)
             {
+                RemoveChild(paper, "Sign_Box_Fill");
+                RemoveChild(paper, "Sign_Box");
                 RemoveChild(paper, "Doc_SealWatermark");
+                RemoveChild(paper, "Doc_GarudaCrest");
                 RemoveChild(paper, "Doc_Signature");
-                AddPaperGrain(paper, skin, 0.16f, new Rect(0f, 0f, 1f, 1f));
+                RemoveChild(paper, "Doc_Recipient");
+                RemoveChild(paper, "Doc_Tembusan");
+                RemoveChild(paper, "Doc_Divider_Thin");
+
+                AddPaperGrain(paper, skin, 0.035f, new Rect(0f, 0f, 1f, 1f));
                 AddPaperEdges(paper);
-                AddSignBox(paper, skin);
+
+                // Lambang Garuda / Daerah terpusat di puncak Kop Surat (di atas Letterhead_Band)
+                if (skin.GovSeal != null)
+                {
+                    GameObject crest = AddImage(paper, "Doc_GarudaCrest", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(54f, 54f), Color.white, skin.GovSeal, Image.Type.Simple);
+                    crest.transform.SetAsLastSibling();
+                }
+
+                // Watermark halus di tengah kertas
+                if (skin.Seal != null)
+                {
+                    GameObject seal = AddImage(paper, "Doc_SealWatermark", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -20f), new Vector2(220f, 220f), new Color(0.059f, 0.153f, 0.267f, 0.030f), skin.Seal, Image.Type.Simple);
+                    seal.transform.SetSiblingIndex(2);
+                }
+
+                // Blok Kepada Yth. resmi di kiri atas isi surat
+                AddDocLabel(paper, "Doc_Recipient", "Kepada Yth.\nPejabat Pembuat Komitmen (PPK)\nBPBD Provinsi Kalimantan Tengah\ndi Palangka Raya", new Vector2(64f, -220f), new Vector2(480f, 84f), skin.Sans, 14, Ink, TextAnchor.UpperLeft, 1.10f);
+
+                // Blok Tembusan di kiri bawah surat (gaya surat resmi pemerintah RI)
+                AddDocLabel(paper, "Doc_Tembusan", "Tembusan:\n1. Yth. Gubernur Kalimantan Tengah (sebagai laporan)\n2. Yth. Kepala BPKAD Prov. Kalimantan Tengah\n3. Yth. Inspektorat Daerah Prov. Kalimantan Tengah\n4. Arsip", new Vector2(64f, -504f), new Vector2(360f, 96f), skin.Sans, 11, InkSoft, TextAnchor.UpperLeft, 1.24f);
+
+                // Tanda tangan basah PPK di kanan bawah
+                if (skin.Signature != null)
+                {
+                    GameObject sig = AddImage(paper, "Doc_Signature", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(548f, -520f), new Vector2(168f, 44f), new Color(0.055f, 0.120f, 0.250f, 0.92f), skin.Signature, Image.Type.Simple);
+                    sig.transform.SetSiblingIndex(paper.childCount - 1);
+                }
             }
 
-            SetText(canvas, "Letterhead_Title", "PEMERINTAH PROVINSI KALIMANTAN TENGAH\nBADAN PENANGGULANGAN BENCANA DAERAH", Navy);
-            SetText(canvas, "Letterhead_Meta", "Jln. RTA Milono Km. 4,5 Palangka Raya 73111 | Posko Tanggap Darurat BTT", Muted);
-            SetImage(canvas, "Letterhead_Band", Paper);
+            // Kop Surat Resmi Terpusat
+            SetRect(canvas, "Letterhead_Band", new Vector2(0f, 0f), new Vector2(920f, 134f));
+            SetImage(canvas, "Letterhead_Band", new Color(0.992f, 0.990f, 0.980f, 1f));
             AddLetterheadRule(canvas);
 
-            StyleText(canvas, "Letterhead_Title", skin.SansBold, 20, Navy, TextAnchor.MiddleLeft, 1.05f, true, 14, 20);
-            StyleText(canvas, "Letterhead_Meta", skin.Mono, 10, Muted, TextAnchor.MiddleRight, 1f, true, 8, 10);
+            SetText(canvas, "Letterhead_Title", "PEMERINTAH PROVINSI KALIMANTAN TENGAH\nBADAN PENANGGULANGAN BENCANA DAERAH", Ink);
+            SetTextRect(canvas, "Letterhead_Title", new Vector2(60f, -68f), new Vector2(800f, 42f));
+            StyleText(canvas, "Letterhead_Title", skin.SansBold, 17, Ink, TextAnchor.MiddleCenter, 1.10f, true, 13, 17);
 
-            SetText(canvas, "Doc_Meta1", "Nomor : 047/BPBD-BTT/VII/2025", InkSoft);
-            SetText(canvas, "Doc_Meta2", "Lamp. : 1 (satu) Berkas Rencana Anggaran Biaya (RAB)", InkSoft);
-            SetTextRect(canvas, "Doc_Meta2", new Vector2(470f, -72f), new Vector2(420f, 24f));
-            StyleText(canvas, "Doc_Meta1", skin.Mono, 13, InkSoft, TextAnchor.MiddleLeft, 1f, true, 10, 13);
-            StyleText(canvas, "Doc_Meta2", skin.Mono, 11, InkSoft, TextAnchor.MiddleRight, 1f, true, 8, 11);
+            SetText(canvas, "Letterhead_Meta", "Jln. RTA Milono Km. 4,5 Palangka Raya 73111  \u2022  Posko Tanggap Darurat BTT", Muted);
+            SetTextRect(canvas, "Letterhead_Meta", new Vector2(60f, -110f), new Vector2(800f, 18f));
+            StyleText(canvas, "Letterhead_Meta", skin.Sans, 11, Muted, TextAnchor.MiddleCenter, 1f, true, 9, 11);
 
-            SetText(canvas, "Doc_Title", "SURAT PERMOHONAN PENCAIRAN DANA BTT", Ink);
-            StyleText(canvas, "Doc_Title", skin.SansBold, 28, Ink, TextAnchor.MiddleCenter, 1f, true, 18, 28);
+            // Nomor, Lampiran, dan Perihal (kiri sejajar ala Tata Naskah Dinas RI)
+            SetText(canvas, "Doc_Meta1", "Nomor      : 047/KUIT-BTT/BPBD/VII/2025", Ink);
+            SetText(canvas, "Doc_Meta2", "Lampiran : 1 (satu) Berkas Rencana Anggaran (RAB)", Ink);
+            SetTextRect(canvas, "Doc_Meta1", new Vector2(64f, -146f), new Vector2(620f, 22f));
+            SetTextRect(canvas, "Doc_Meta2", new Vector2(64f, -168f), new Vector2(620f, 22f));
+            StyleText(canvas, "Doc_Meta1", skin.Sans, 14, Ink, TextAnchor.MiddleLeft, 1f, true, 11, 14);
+            StyleText(canvas, "Doc_Meta2", skin.Sans, 14, Ink, TextAnchor.MiddleLeft, 1f, true, 11, 14);
 
-            SetImage(canvas, "Doc_Divider", new Color(0.045f, 0.125f, 0.225f, 0.55f));
-            AddDocumentRule(canvas, "Doc_Divider_Thin", 30f, -157f, 860f, 1f, new Color(0.780f, 0.620f, 0.300f, 0.45f));
+            SetText(canvas, "Doc_Title", "Perihal     : Permohonan Pencairan Dana BTT", Ink);
+            SetTextRect(canvas, "Doc_Title", new Vector2(64f, -190f), new Vector2(760f, 24f));
+            StyleText(canvas, "Doc_Title", skin.SansBold, 14, Ink, TextAnchor.MiddleLeft, 1f, true, 11, 14);
 
-            SetTextColor(canvas, "Doc_Body", Ink);
-            StyleText(canvas, "Doc_Body", skin.Courier, 18, Ink, TextAnchor.UpperLeft, 1.18f, true, 12, 18);
+            // Garis bawah tipis Perihal
+            SetRect(canvas, "Doc_Divider", new Vector2(142f, -214f), new Vector2(280f, 1f));
+            SetImage(canvas, "Doc_Divider", new Color(0.075f, 0.095f, 0.130f, 0.45f));
+
+            // Isi Surat Resmi (font bersih sans-serif pemerintah, bukan monospace)
+            SetTextRect(canvas, "Doc_Body", new Vector2(64f, -308f), new Vector2(792f, 152f));
+            StyleText(canvas, "Doc_Body", skin.Sans, 16, Ink, TextAnchor.UpperLeft, 1.32f, true, 12, 16);
             SetTextWrap(canvas, "Doc_Body", true);
 
-            SetText(canvas, "Doc_Sign1", "Palangka Raya, 14 Juli 2025\nMengetahui / Mengajukan,", InkSoft);
+            // Blok Tanda Tangan PPK di kanan bawah (gaya surat resmi pemerintah)
+            SetText(canvas, "Doc_Sign1", "Palangka Raya, 14 Juli 2025\nMengetahui / Mengajukan,", Ink);
             SetText(canvas, "Doc_Sign2", "Pejabat Pembuat Komitmen (PPK)", Ink);
-            SetText(canvas, "Doc_SignName", "( H. SUGIANTO, S.T., M.Si. )\nNIP. 19780412 200312 1 002", InkSoft);
-            SetTextRect(canvas, "Doc_Sign1", new Vector2(30f, -492f), new Vector2(380f, 40f));
-            SetTextRect(canvas, "Doc_Sign2", new Vector2(30f, -536f), new Vector2(380f, 22f));
-            SetTextRect(canvas, "Doc_SignLine", new Vector2(30f, -604f), new Vector2(300f, 2f));
-            SetTextRect(canvas, "Doc_SignName", new Vector2(30f, -610f), new Vector2(330f, 32f));
-            StyleText(canvas, "Doc_Sign1", skin.Courier, 14, InkSoft, TextAnchor.UpperLeft, 1.05f, true, 10, 14);
-            StyleText(canvas, "Doc_Sign2", skin.Courier, 14, Ink, TextAnchor.UpperLeft, 1.05f, true, 10, 14);
-            StyleText(canvas, "Doc_SignName", skin.Mono, 11, InkSoft, TextAnchor.UpperLeft, 1.05f, true, 8, 11);
-            SetImage(canvas, "Doc_SignLine", new Color(0.180f, 0.200f, 0.220f, 0.75f));
+            SetText(canvas, "Doc_SignName", "H. Sugianto, S.T., M.Si.\nNIP. 19780412 200312 1 002", Ink);
+            SetTextRect(canvas, "Doc_Sign1", new Vector2(536f, -464f), new Vector2(320f, 38f));
+            SetTextRect(canvas, "Doc_Sign2", new Vector2(536f, -500f), new Vector2(320f, 20f));
+            SetTextRect(canvas, "Doc_SignLine", new Vector2(536f, -568f), new Vector2(236f, 1.5f));
+            SetTextRect(canvas, "Doc_SignName", new Vector2(536f, -574f), new Vector2(320f, 38f));
+            StyleText(canvas, "Doc_Sign1", skin.Sans, 13, Ink, TextAnchor.UpperLeft, 1.15f, true, 10, 13);
+            StyleText(canvas, "Doc_Sign2", skin.SansBold, 13, Ink, TextAnchor.UpperLeft, 1.05f, true, 10, 13);
+            StyleText(canvas, "Doc_SignName", skin.SansBold, 13, Ink, TextAnchor.UpperLeft, 1.15f, true, 10, 13);
+            SetImage(canvas, "Doc_SignLine", new Color(0.075f, 0.095f, 0.130f, 0.85f));
             SetTextWrap(canvas, "Doc_SignName", true);
 
-            StyleText(canvas, "Stamp_Text", skin.Typewriter, 25, StampBlue, TextAnchor.MiddleCenter, 1f, true, 14, 25);
-            SetImage(canvas, "Stamp_Bg", new Color(0.095f, 0.290f, 0.545f, 0.055f));
-            SetImage(canvas, "Stamp_TopLine", StampBlue);
-            SetImage(canvas, "Stamp_BottomLine", StampBlue);
-            SetImage(canvas, "Stamp_LeftLine", StampBlue);
-            SetImage(canvas, "Stamp_RightLine", StampBlue);
+            // Stempel Basah Bulat Dinas menindih sisi kiri Tanda Tangan (seperti surat asli!)
+            Transform stamp = FindDeep(canvas.transform, "Stamp_Diterima");
+            if (stamp is RectTransform stampRt)
+            {
+                stampRt.anchoredPosition = new Vector2(476f, -492f);
+                stampRt.sizeDelta = new Vector2(136f, 136f);
+                stampRt.localRotation = Quaternion.Euler(0f, 0f, -6f);
+                stampRt.SetAsLastSibling();
+                EditorUtility.SetDirty(stampRt);
+            }
+
+            if (stamp != null)
+            {
+                RemoveChild(stamp, "Stamp_CircleImg");
+                if (skin.GovStampCircle != null)
+                {
+                    GameObject circ = AddImage(stamp, "Stamp_CircleImg", Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(0.32f, 0.38f, 0.48f, 0.42f), skin.GovStampCircle, Image.Type.Simple);
+                    circ.transform.SetSiblingIndex(0);
+                }
+            }
+
+            SetRect(canvas, "Stamp_Bg", Vector2.zero, new Vector2(138f, 138f));
+            SetImage(canvas, "Stamp_Bg", Color.clear);
+            SetImage(canvas, "Stamp_TopLine", Color.clear);
+            SetImage(canvas, "Stamp_BottomLine", Color.clear);
+            SetImage(canvas, "Stamp_LeftLine", Color.clear);
+            SetImage(canvas, "Stamp_RightLine", Color.clear);
+            SetRect(canvas, "Stamp_Text", new Vector2(12f, -38f), new Vector2(114f, 62f));
+            SetText(canvas, "Stamp_Text", "BPBD KALTENG\nMENUNGGU\nDISPOSISI", new Color(0.32f, 0.38f, 0.48f, 0.48f));
+            StyleText(canvas, "Stamp_Text", skin.SansBold, 11, new Color(0.32f, 0.38f, 0.48f, 0.48f), TextAnchor.MiddleCenter, 1.05f, true, 8, 12);
             AddStampDetail(canvas, skin);
 
-            SetImage(canvas, "Doc_ButtonSep", new Color(0.780f, 0.620f, 0.300f, 0.30f));
-            SetText(canvas, "Btn_Setuju_Label", "[+] STEMPEL: SETUJU", Color.white);
-            SetText(canvas, "Btn_Tolak_Label", "[x] STEMPEL: TOLAK", Color.white);
-            SetText(canvas, "Btn_Tutup_Label", "KEMBALI KE MEJA (ESC)", new Color(0.96f, 0.97f, 0.98f, 1f));
-            StyleText(canvas, "Btn_Setuju_Label", skin.SansBold, 18, Color.white, TextAnchor.MiddleCenter, 1f, true, 12, 18);
-            StyleText(canvas, "Btn_Tolak_Label", skin.SansBold, 18, Color.white, TextAnchor.MiddleCenter, 1f, true, 12, 18);
-            StyleText(canvas, "Btn_Tutup_Label", skin.SansBold, 12, new Color(0.96f, 0.97f, 0.98f, 1f), TextAnchor.MiddleCenter, 1f, true, 9, 12);
+            // Pastikan tombol aksi tetap di atas urutan render
+            SetRect(canvas, "Doc_ButtonSep", new Vector2(34f, -634f), new Vector2(852f, 1.5f));
+            SetImage(canvas, "Doc_ButtonSep", new Color(0.059f, 0.153f, 0.267f, 0.18f));
+
+            SetRect(canvas, "Btn_Setuju", new Vector2(34f, -648f), new Vector2(244f, 54f));
+            SetRect(canvas, "Btn_Tolak", new Vector2(296f, -648f), new Vector2(244f, 54f));
+            SetRect(canvas, "Btn_Tutup", new Vector2(726f, -648f), new Vector2(160f, 54f));
+
+            SetText(canvas, "Btn_Setuju_Label", "SETUJUI & CAP", Color.white);
+            SetText(canvas, "Btn_Tolak_Label", "TOLAK BERKAS", Color.white);
+            SetText(canvas, "Btn_Tutup_Label", "Tutup  (Esc)", new Color(0.96f, 0.97f, 0.98f, 1f));
+            StyleText(canvas, "Btn_Setuju_Label", skin.SansBold, 16, Color.white, TextAnchor.MiddleCenter, 1f, true, 12, 16);
+            StyleText(canvas, "Btn_Tolak_Label", skin.SansBold, 16, Color.white, TextAnchor.MiddleCenter, 1f, true, 12, 16);
+            StyleText(canvas, "Btn_Tutup_Label", skin.SansBold, 14, new Color(0.96f, 0.97f, 0.98f, 1f), TextAnchor.MiddleCenter, 1f, true, 11, 14);
             SetTextWrap(canvas, "Btn_Tutup_Label", false);
 
-            SetImage(canvas, "Btn_Setuju", NavyLight);
-            SetPanel(canvas, "Btn_Setuju", NavyLight, skin.PanelSmall, Image.Type.Sliced);
-            SetImage(canvas, "Btn_Tolak", new Color(0.470f, 0.075f, 0.075f, 1f));
-            SetPanel(canvas, "Btn_Tolak", new Color(0.470f, 0.075f, 0.075f, 1f), skin.PanelSmall, Image.Type.Sliced);
-            SetImage(canvas, "Btn_Tutup", new Color(0.185f, 0.205f, 0.225f, 1f));
-            SetPanel(canvas, "Btn_Tutup", new Color(0.185f, 0.205f, 0.225f, 1f), skin.PanelSmall, Image.Type.Sliced);
-            AddButtonDepth(canvas, "Btn_Setuju", new Color(0.780f, 0.620f, 0.300f, 0.35f));
-            AddButtonDepth(canvas, "Btn_Tolak", new Color(0.980f, 0.760f, 0.680f, 0.28f));
-            AddButtonDepth(canvas, "Btn_Tutup", new Color(0.900f, 0.930f, 0.960f, 0.14f));
+            SetPanel(canvas, "Btn_Setuju", NavyButton, skin.PanelSmall, Image.Type.Sliced);
+            SetPanel(canvas, "Btn_Tolak", new Color(0.545f, 0.118f, 0.118f, 1f), skin.PanelSmall, Image.Type.Sliced);
+            SetPanel(canvas, "Btn_Tutup", new Color(0.200f, 0.255f, 0.333f, 1f), skin.PanelSmall, Image.Type.Sliced);
+            AddButtonDepth(canvas, "Btn_Setuju", new Color(0.059f, 0.153f, 0.267f, 0.45f));
+            AddButtonDepth(canvas, "Btn_Tolak", new Color(0.450f, 0.080f, 0.080f, 0.45f));
+            AddButtonDepth(canvas, "Btn_Tutup", new Color(0.118f, 0.161f, 0.231f, 0.35f));
 
-            SetTextColor(canvas, "Btn_Setuju_Consequence", Muted);
-            SetTextColor(canvas, "Btn_Tolak_Consequence", Muted);
-            StyleText(canvas, "Btn_Setuju_Consequence", skin.Mono, 10, Muted, TextAnchor.MiddleCenter, 1f, true, 8, 10);
-            StyleText(canvas, "Btn_Tolak_Consequence", skin.Mono, 10, Muted, TextAnchor.MiddleCenter, 1f, true, 8, 10);
+            SetTextRect(canvas, "Btn_Setuju_Consequence", new Vector2(34f, -706f), new Vector2(244f, 22f));
+            SetTextRect(canvas, "Btn_Tolak_Consequence", new Vector2(296f, -706f), new Vector2(244f, 22f));
+            StyleText(canvas, "Btn_Setuju_Consequence", skin.SansBold, 12, Muted, TextAnchor.MiddleCenter, 1f, true, 10, 12);
+            StyleText(canvas, "Btn_Tolak_Consequence", skin.SansBold, 12, Muted, TextAnchor.MiddleCenter, 1f, true, 10, 12);
 
-            SetText(canvas, "Doc_Foot", "BERKAS DINAS RESMI  \u2022  GUNAKAN STEMPEL UNTUK MEMBERIKAN DISPOSISI", new Color(0.380f, 0.390f, 0.400f, 1f));
-            StyleText(canvas, "Doc_Foot", skin.Mono, 10, new Color(0.380f, 0.390f, 0.400f, 1f), TextAnchor.MiddleLeft, 1f, true, 8, 10);
-            AddDocumentRule(canvas, "Doc_FootRule", 30f, -736f, 860f, 1f, new Color(0.780f, 0.620f, 0.300f, 0.20f));
+            SetTextRect(canvas, "Doc_Foot", new Vector2(34f, -744f), new Vector2(852f, 22f));
+            SetText(canvas, "Doc_Foot", "Berkas 1 dari 2  \u2022  Tekan Esc untuk kembali ke meja", Muted);
+            StyleText(canvas, "Doc_Foot", skin.Sans, 12, Muted, TextAnchor.MiddleLeft, 1f, true, 10, 12);
+            AddDocumentRule(canvas, "Doc_FootRule", 34f, -736f, 852f, 1f, new Color(0.059f, 0.153f, 0.267f, 0.14f));
+        }
+
+        private static void AddDocLabel(Transform paper, string name, string content, Vector2 pos, Vector2 size, Font font, int fontSize, Color color, TextAnchor align, float lineSpacing)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            go.transform.SetParent(paper, false);
+            RectTransform rt = (RectTransform)go.transform;
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+            Text t = go.GetComponent<Text>();
+            t.text = content;
+            t.font = font;
+            t.fontSize = fontSize;
+            t.color = color;
+            t.alignment = align;
+            t.lineSpacing = lineSpacing;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.raycastTarget = false;
         }
 
         private static void RevampPhoneCanvas(UiSkin skin)
@@ -216,53 +321,134 @@ namespace FiveDaysOfHaze.Editor
 
             SetAllFonts(canvas, skin.Sans);
 
-            SetImage(canvas, "Phone_Dim", new Color(0.025f, 0.030f, 0.032f, 0.80f));
-            SetImage(canvas, "Phone_Shadow", new Color(0.010f, 0.010f, 0.010f, 0.55f));
+            SetImage(canvas, "Phone_Dim", new Color(0.030f, 0.036f, 0.044f, 0.80f));
+            SetRect(canvas, "Phone_Shadow", new Vector2(8f, -8f), new Vector2(820f, 650f));
+            SetImage(canvas, "Phone_Shadow", new Color(0.010f, 0.012f, 0.016f, 0.50f));
+            SetRect(canvas, "Phone_Panel", Vector2.zero, new Vector2(820f, 650f));
             SetImage(canvas, "Phone_Panel", Paper);
 
             Transform panel = FindDeep(canvas.transform, "Phone_Panel");
             if (panel != null)
             {
-                AddMemoPad(panel, skin);
+                // Hapus artifak notch & siluet bulat
+                RemoveChild(panel, "Phone_Clip");
+                RemoveChild(panel, "Phone_MarginLine");
+                RemoveChild(panel, "Phone_Speaker");
+                RemoveChild(panel, "Phone_Ruled");
+                RemoveChild(panel, "Caller_Photo_Frame");
+                RemoveChild(panel, "Caller_Photo_Bg");
+                RemoveChild(panel, "Caller_Silhouette");
+                RemoveChild(panel, "Quote_Line");
+                RemoveChild(panel, "Phone_PaperGrain");
+                RemoveChild(panel, "Phone_HeaderBar");
+                RemoveChild(panel, "Phone_TranscriptBg");
+
+                AddPaperGrain(panel, skin, 0.05f, new Rect(0f, 0f, 1f, 1f));
+
+                GameObject headerBar = AddImage(panel, "Phone_HeaderBar", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 52f), Navy);
+                headerBar.transform.SetSiblingIndex(1);
+
+                GameObject transcriptBg = AddImage(panel, "Phone_TranscriptBg", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -154f), new Vector2(764f, 152f), new Color(0.941f, 0.925f, 0.882f, 1f), skin.PanelSmall, Image.Type.Sliced);
+                Outline tOutline = transcriptBg.AddComponent<Outline>();
+                tOutline.effectColor = new Color(0.800f, 0.770f, 0.700f, 1f);
+                tOutline.effectDistance = new Vector2(1f, -1f);
+                transcriptBg.transform.SetSiblingIndex(2);
             }
 
+            SetRect(canvas, "Phone_Top", Vector2.zero, new Vector2(820f, 2f));
+            SetRect(canvas, "Phone_Bottom", new Vector2(0f, -648f), new Vector2(820f, 2f));
+            SetRect(canvas, "Phone_Left", Vector2.zero, new Vector2(2f, 650f));
+            SetRect(canvas, "Phone_Right", new Vector2(818f, 0f), new Vector2(2f, 650f));
             SetImage(canvas, "Phone_Top", Navy);
             SetImage(canvas, "Phone_Bottom", Navy);
             SetImage(canvas, "Phone_Left", Navy);
             SetImage(canvas, "Phone_Right", Navy);
-            SetImage(canvas, "Phone_Speaker", new Color(0.780f, 0.620f, 0.300f, 0.85f));
 
-            SetText(canvas, "Call_Label", "LEMBAR CATATAN TELEPON DINAS", Navy);
-            StyleText(canvas, "Call_Label", skin.MonoBold, 12, Navy, TextAnchor.MiddleLeft, 1f, true, 10, 12);
-            SetTextColor(canvas, "Call_Time", Amber);
-            StyleText(canvas, "Call_Time", skin.MonoBold, 14, Amber, TextAnchor.MiddleRight, 1f, true, 10, 14);
+            SetText(canvas, "Call_Label", "PESAWAT TELEPON DINAS", new Color(0.90f, 0.93f, 0.96f, 1f));
+            SetTextRect(canvas, "Call_Label", new Vector2(28f, -12f), new Vector2(460f, 28f));
+            StyleText(canvas, "Call_Label", skin.SansBold, 14, new Color(0.90f, 0.93f, 0.96f, 1f), TextAnchor.MiddleLeft, 1f, true, 11, 14);
 
-            SetTextColor(canvas, "Call_Name", Ink);
-            SetTextRect(canvas, "Call_Name", new Vector2(88f, -70f), new Vector2(646f, 42f));
+            SetTextRect(canvas, "Call_Time", new Vector2(630f, -12f), new Vector2(162f, 28f));
+            StyleText(canvas, "Call_Time", skin.MonoBold, 15, new Color(0.950f, 0.790f, 0.490f, 1f), TextAnchor.MiddleRight, 1f, true, 12, 15);
+
+            SetTextRect(canvas, "Call_Name", new Vector2(28f, -68f), new Vector2(764f, 38f));
             StyleText(canvas, "Call_Name", skin.SansBold, 25, Ink, TextAnchor.MiddleLeft, 1f, true, 16, 25);
 
-            SetImage(canvas, "Call_Dot", new Color(0.160f, 0.760f, 0.380f, 1f));
-            SetText(canvas, "Call_Sub", "PESAWAT 02  \u2022  SALURAN TERHUBUNG", new Color(0.160f, 0.520f, 0.290f, 1f));
-            StyleText(canvas, "Call_Sub", skin.Mono, 12, new Color(0.160f, 0.520f, 0.290f, 1f), TextAnchor.MiddleLeft, 1f, true, 9, 12);
+            SetRect(canvas, "Call_Dot", new Vector2(30f, -118f), new Vector2(10f, 10f));
+            SetImage(canvas, "Call_Dot", new Color(0.140f, 0.660f, 0.360f, 1f), skin.Circle, Image.Type.Simple);
+            SetTextRect(canvas, "Call_Sub", new Vector2(48f, -111f), new Vector2(560f, 24f));
+            SetText(canvas, "Call_Sub", "Pesawat 02  \u2022  Saluran Terhubung", new Color(0.110f, 0.450f, 0.250f, 1f));
+            StyleText(canvas, "Call_Sub", skin.SansBold, 13, new Color(0.110f, 0.450f, 0.250f, 1f), TextAnchor.MiddleLeft, 1f, true, 10, 13);
 
-            SetImage(canvas, "Phone_Divider", new Color(0.780f, 0.620f, 0.300f, 0.55f));
-            SetImage(canvas, "Quote_Line", new Color(0.115f, 0.300f, 0.520f, 1f));
-            SetTextColor(canvas, "Call_Quote", Ink);
-            StyleText(canvas, "Call_Quote", skin.Courier, 18, Ink, TextAnchor.UpperLeft, 1.16f, true, 12, 18);
+            SetRect(canvas, "Phone_Divider", new Vector2(28f, -142f), new Vector2(764f, 1.5f));
+            SetImage(canvas, "Phone_Divider", new Color(0.059f, 0.153f, 0.267f, 0.18f));
+
+            SetTextRect(canvas, "Call_Quote", new Vector2(46f, -168f), new Vector2(728f, 124f));
+            StyleText(canvas, "Call_Quote", skin.Courier, 18, Ink, TextAnchor.UpperLeft, 1.24f, true, 13, 18);
             SetTextWrap(canvas, "Call_Quote", true);
-            AddCallerPortrait(canvas, skin);
 
-            StyleChoice(canvas, skin, "Choice_Terima", "1", "1. TERIMA PERMINTAAN", "Terima uang koordinasi  \u2022  Korupsi +8, Kecurigaan +4", new Color(0.160f, 0.620f, 0.350f, 1f));
-            StyleChoice(canvas, skin, "Choice_Tolak", "2", "2. TOLAK SESUAI PROSEDUR", "Minta ikuti prosedur lelang  \u2022  Kecurigaan +1", new Color(0.780f, 0.470f, 0.100f, 1f));
-            StyleChoice(canvas, skin, "Choice_Laporkan", "3", "3. LAPORKAN KE INSPEKTORAT", "Laporkan indikasi gratifikasi  \u2022  Kecurigaan -2", new Color(0.680f, 0.130f, 0.130f, 1f));
+            StyleChoice(canvas, skin, "Choice_Terima", "1", "Terima tawaran", "Terima uang koordinasi  \u2022  Korupsi +8, Kecurigaan +4", new Vector2(28f, -324f), new Color(0.086f, 0.396f, 0.204f, 1f));
+            StyleChoice(canvas, skin, "Choice_Tolak", "2", "Tolak sesuai prosedur", "Minta ikuti prosedur lelang  \u2022  Kecurigaan +1", new Vector2(28f, -398f), new Color(0.600f, 0.350f, 0.060f, 1f));
+            StyleChoice(canvas, skin, "Choice_Laporkan", "3", "Laporkan ke Inspektorat", "Laporkan indikasi gratifikasi  \u2022  Kecurigaan -2", new Vector2(28f, -472f), new Color(0.545f, 0.118f, 0.118f, 1f));
 
-            SetImage(canvas, "Phone_FootDiv", new Color(0.780f, 0.620f, 0.300f, 0.45f));
-            SetText(canvas, "Phone_Foot1", "TEKAN TOMBOL 1, 2, ATAU 3", new Color(0.115f, 0.250f, 0.410f, 1f));
-            SetText(canvas, "Phone_Foot2", "Setiap keputusan dicatat dalam berita acara harian", Muted);
-            SetText(canvas, "Phone_Foot3", "ESC: TUTUP TELEPON", Muted);
-            StyleText(canvas, "Phone_Foot1", skin.MonoBold, 11, new Color(0.115f, 0.250f, 0.410f, 1f), TextAnchor.MiddleLeft, 1f, true, 8, 11);
-            StyleText(canvas, "Phone_Foot2", skin.Mono, 9, Muted, TextAnchor.MiddleRight, 1f, true, 7, 9);
-            StyleText(canvas, "Phone_Foot3", skin.Mono, 9, Muted, TextAnchor.MiddleLeft, 1f, true, 7, 9);
+            SetRect(canvas, "Phone_FootDiv", new Vector2(28f, -562f), new Vector2(764f, 1f));
+            SetImage(canvas, "Phone_FootDiv", new Color(0.059f, 0.153f, 0.267f, 0.18f));
+            SetText(canvas, "Phone_Foot1", "Tekan angka 1, 2, atau 3 untuk merespons", Navy);
+            SetText(canvas, "Phone_Foot2", "Setiap keputusan tercatat dalam berita acara posko", Muted);
+            SetText(canvas, "Phone_Foot3", "Esc: Tutup pesawat telepon", Muted);
+            SetTextRect(canvas, "Phone_Foot1", new Vector2(28f, -574f), new Vector2(380f, 22f));
+            SetTextRect(canvas, "Phone_Foot2", new Vector2(410f, -574f), new Vector2(382f, 22f));
+            SetTextRect(canvas, "Phone_Foot3", new Vector2(28f, -602f), new Vector2(380f, 22f));
+            StyleText(canvas, "Phone_Foot1", skin.SansBold, 12, Navy, TextAnchor.MiddleLeft, 1f, true, 10, 12);
+            StyleText(canvas, "Phone_Foot2", skin.Sans, 11, Muted, TextAnchor.MiddleRight, 1f, true, 9, 11);
+            StyleText(canvas, "Phone_Foot3", skin.Sans, 11, Muted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
+        }
+
+        private static void StyleChoice(GameObject canvas, UiSkin skin, string row, string number, string main, string sub, Vector2 pos, Color accent)
+        {
+            SetRect(canvas, row, pos, new Vector2(764f, 64f));
+            SetPanel(canvas, row, Color.white, skin.PanelSmall, Image.Type.Sliced);
+
+            Transform rowTransform = FindDeep(canvas.transform, row);
+            if (rowTransform != null)
+            {
+                // Hapus strip kiri ala Tailwind & panah chevron
+                RemoveChild(rowTransform, row + "_Tab");
+                Transform chevron = rowTransform.Find(row + "_Chevron");
+                if (chevron != null)
+                {
+                    chevron.gameObject.SetActive(false);
+                }
+
+                Image img = rowTransform.GetComponent<Image>();
+                if (img != null)
+                {
+                    ClearEffects(img.gameObject);
+                    Outline outline = img.gameObject.AddComponent<Outline>();
+                    outline.effectColor = new Color(0.796f, 0.835f, 0.882f, 1f);
+                    outline.effectDistance = new Vector2(1f, -1f);
+                    outline.useGraphicAlpha = true;
+
+                    Shadow shadow = img.gameObject.AddComponent<Shadow>();
+                    shadow.effectColor = new Color(0f, 0f, 0f, 0.08f);
+                    shadow.effectDistance = new Vector2(0f, -2f);
+                    shadow.useGraphicAlpha = true;
+                }
+            }
+
+            SetRect(canvas, row + "_NumBg", new Vector2(14f, -14f), new Vector2(36f, 36f));
+            SetImage(canvas, row + "_NumBg", accent, skin.PanelSmall, Image.Type.Sliced);
+            SetTextRect(canvas, row + "_Num", new Vector2(14f, -14f), new Vector2(36f, 36f));
+            SetText(canvas, row + "_Num", number, Color.white);
+            StyleText(canvas, row + "_Num", skin.MonoBold, 16, Color.white, TextAnchor.MiddleCenter, 1f, true, 12, 16);
+
+            SetTextRect(canvas, row + "_Main", new Vector2(66f, -8f), new Vector2(676f, 26f));
+            SetText(canvas, row + "_Main", main, Ink);
+            StyleText(canvas, row + "_Main", skin.SansBold, 17, Ink, TextAnchor.MiddleLeft, 1f, true, 13, 17);
+
+            SetTextRect(canvas, row + "_Sub", new Vector2(66f, -35f), new Vector2(676f, 22f));
+            SetText(canvas, row + "_Sub", sub, Muted);
+            StyleText(canvas, row + "_Sub", skin.Sans, 13, Muted, TextAnchor.MiddleLeft, 1f, true, 10, 13);
         }
 
         private static void RevampMonitorCanvas(UiSkin skin)
@@ -275,126 +461,470 @@ namespace FiveDaysOfHaze.Editor
 
             SetAllFonts(canvas, skin.Sans);
 
-            SetImage(canvas, "Monitor_Dim", new Color(0.035f, 0.038f, 0.042f, 0.88f));
-            SetImage(canvas, "Monitor_Terminal", AppBg);
+            SetImage(canvas, "Monitor_Dim", new Color(0.030f, 0.036f, 0.044f, 0.88f));
+
+            // Pastikan Monitor_Terminal tidak ikut terhapus saat membangun ulang XP_Sipd_Window
+            Transform terminalTf = FindDeep(canvas.transform, "Monitor_Terminal");
+            if (terminalTf != null && terminalTf.parent != canvas.transform)
+            {
+                terminalTf.SetParent(canvas.transform, false);
+            }
+
+            BuildXpDesktop(canvas, skin);
+
+            Color govNavy = new Color(0.024f, 0.157f, 0.388f, 1f);
+            Color govHero = new Color(0.055f, 0.247f, 0.545f, 1f);
+            Color govHeroBand = new Color(0.082f, 0.329f, 0.686f, 0.45f);
+            Color govPageBg = new Color(0.953f, 0.965f, 0.984f, 1f);
+
+            SetImage(canvas, "Monitor_Terminal", govPageBg);
             AddWindowFrame(canvas, skin);
 
-            SetImage(canvas, "Terminal_Top", new Color(0.220f, 0.245f, 0.270f, 0.55f));
-            SetImage(canvas, "Terminal_Bottom", new Color(0.220f, 0.245f, 0.270f, 0.55f));
-            SetImage(canvas, "Terminal_Left", new Color(0.220f, 0.245f, 0.270f, 0.55f));
-            SetImage(canvas, "Terminal_Right", new Color(0.220f, 0.245f, 0.270f, 0.55f));
-            SetImage(canvas, "Terminal_Header", AppHead);
-            SetText(canvas, "Terminal_Title", "SISTEM INFORMASI PEMERINTAH DAERAH (SIPD) \u2014 MODUL BTT KARHUTLA", Color.white);
-            StyleText(canvas, "Terminal_Title", skin.SansBold, 16, Color.white, TextAnchor.MiddleLeft, 1f, true, 11, 16);
-            SetImage(canvas, "Online_Dot", new Color(0.480f, 0.850f, 0.520f, 1f));
-            SetText(canvas, "Online_Label", "SINKRON OTOMATIS", new Color(0.800f, 0.900f, 0.830f, 1f));
-            StyleText(canvas, "Online_Label", skin.Sans, 11, new Color(0.800f, 0.900f, 0.830f, 1f), TextAnchor.MiddleLeft, 1f, true, 8, 11);
+            if (terminalTf != null)
+            {
+                RemoveChild(terminalTf, "Portal_Hero");
+                RemoveChild(terminalTf, "Portal_HeroWave");
+                RemoveChild(terminalTf, "Hero_SearchPill");
+                RemoveChild(terminalTf, "Gov_Logo");
+                RemoveChild(terminalTf, "Gov_Flag");
+                for (var k = 0; k < 5; k++)
+                {
+                    RemoveChild(terminalTf, "Kpi_Card_" + k);
+                }
+            }
+
+            // 1. Top Navbar Kerajaan/Pemerintah (#062863) ala Website Resmi RI / BPS
+            SetImage(canvas, "Terminal_Top", AppGrid);
+            SetImage(canvas, "Terminal_Bottom", AppGrid);
+            SetImage(canvas, "Terminal_Left", AppGrid);
+            SetImage(canvas, "Terminal_Right", AppGrid);
+            SetRect(canvas, "Terminal_Header", Vector2.zero, new Vector2(1500f, 58f));
+            SetImage(canvas, "Terminal_Header", govNavy);
+
+            // Hero Biru Gradien di bawah Navbar (indeks sebelum Content_Title / Content_Sub)
+            if (terminalTf != null)
+            {
+                GameObject hero = AddImage(terminalTf, "Portal_Hero", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -58f), new Vector2(1500f, 178f), govHero);
+                Transform headerTf = FindDeep(terminalTf, "Terminal_Header");
+                if (headerTf != null)
+                {
+                    hero.transform.SetSiblingIndex(headerTf.GetSiblingIndex() + 1);
+                }
+
+                AddImage(hero.transform, "Hero_Wave", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 76f), govHeroBand);
+
+                if (skin.GovLogoSipd != null)
+                {
+                    AddImage(terminalTf, "Gov_Logo", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -11f), new Vector2(36f, 36f), Color.white, skin.GovLogoSipd, Image.Type.Simple);
+                }
+
+                if (skin.IdFlag != null)
+                {
+                    GameObject flag = AddImage(terminalTf, "Gov_Flag", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(1432f, -18f), new Vector2(34f, 22f), Color.white, skin.IdFlag, Image.Type.Simple);
+                    Outline flagOut = flag.AddComponent<Outline>();
+                    flagOut.effectColor = new Color(1f, 1f, 1f, 0.35f);
+                    flagOut.effectDistance = new Vector2(1f, -1f);
+                }
+            }
+
+            SetTextRect(canvas, "Terminal_Title", new Vector2(76f, -3f), new Vector2(360f, 52f));
+            SetText(canvas, "Terminal_Title", "BPBD KALIMANTAN TENGAH", Color.white);
+            StyleText(canvas, "Terminal_Title", skin.SansBold, 17, Color.white, TextAnchor.MiddleLeft, 1f, true, 13, 17);
+
+            SetRect(canvas, "Online_Dot", new Vector2(1240f, -25f), new Vector2(8f, 8f));
+            SetImage(canvas, "Online_Dot", new Color(0.290f, 0.870f, 0.500f, 1f), skin.Circle, Image.Type.Simple);
+            SetRect(canvas, "Online_Label", new Vector2(1256f, -3f), new Vector2(168f, 52f));
+            SetText(canvas, "Online_Label", "PPK-BTT  \u2022  ONLINE", new Color(0.86f, 0.92f, 1f, 1f));
+            StyleText(canvas, "Online_Label", skin.SansBold, 12, new Color(0.86f, 0.92f, 1f, 1f), TextAnchor.MiddleLeft, 1f, true, 10, 12);
             AddHeaderRule(canvas);
 
-            SetPanel(canvas, "Tab_ALOKASI", AppPanel, skin.PanelSmall, Image.Type.Sliced);
-            SetPanel(canvas, "Tab_HOTSPOT", new Color(0.835f, 0.845f, 0.830f, 1f), skin.PanelSmall, Image.Type.Sliced);
-            SetPanel(canvas, "Tab_REALISASI", new Color(0.835f, 0.845f, 0.830f, 1f), skin.PanelSmall, Image.Type.Sliced);
-            SetPanel(canvas, "Tab_PENGAJUAN", new Color(0.835f, 0.845f, 0.830f, 1f), skin.PanelSmall, Image.Type.Sliced);
+            // 2. Link Navigasi Horizontal di atas Navbar (gaya BPS: Beranda / Alokasi BTT / Titik Panas / Realisasi / Pengajuan)
+            string[] tabNames = { "Tab_ALOKASI", "Tab_HOTSPOT", "Tab_REALISASI", "Tab_PENGAJUAN" };
+            string[] tabLblNames = { "Tab_Label_ALOKASI", "Tab_Label_HOTSPOT", "Tab_Label_REALISASI", "Tab_Label_PENGAJUAN" };
+            string[] tabTexts = { "Alokasi BTT", "Sebaran Hotspot", "Realisasi Dana", "Pengajuan" };
 
-            StyleText(canvas, "Tab_Label_ALOKASI", skin.SansBold, 13, AppAccent, TextAnchor.MiddleCenter, 1f, true, 10, 13);
-            StyleText(canvas, "Tab_Label_HOTSPOT", skin.SansBold, 13, AppTextDim, TextAnchor.MiddleCenter, 1f, true, 10, 13);
-            StyleText(canvas, "Tab_Label_REALISASI", skin.SansBold, 13, AppTextDim, TextAnchor.MiddleCenter, 1f, true, 10, 13);
-            StyleText(canvas, "Tab_Label_PENGAJUAN", skin.SansBold, 13, AppTextDim, TextAnchor.MiddleCenter, 1f, true, 10, 13);
+            for (var i = 0; i < tabNames.Length; i++)
+            {
+                float x = 448f + i * 182f;
+                SetRect(canvas, tabNames[i], new Vector2(x, -8f), new Vector2(172f, 42f));
+                SetPanel(canvas, tabNames[i], i == 0 ? new Color(1f, 1f, 1f, 0.10f) : new Color(1f, 1f, 1f, 0.01f), skin.PanelSmall, Image.Type.Sliced);
+                SetTextRect(canvas, tabLblNames[i], new Vector2(x, -8f), new Vector2(172f, 42f));
+                SetText(canvas, tabLblNames[i], tabTexts[i], i == 0 ? Color.white : new Color(0.76f, 0.85f, 0.96f, 1f));
+                StyleText(canvas, tabLblNames[i], skin.SansBold, 14, i == 0 ? Color.white : new Color(0.76f, 0.85f, 0.96f, 1f), TextAnchor.MiddleCenter, 1f, true, 11, 14);
+            }
+
             AddTabBars(canvas);
-            SetImage(canvas, "Tab_Line", AppGrid);
+            SetRect(canvas, "Tab_Line", new Vector2(0f, -58f), new Vector2(1500f, 1f));
+            SetImage(canvas, "Tab_Line", new Color(1f, 1f, 1f, 0.14f));
 
-            SetText(canvas, "Content_Title", "RENCANA ALOKASI BELANJA TIDAK TERDUGA (BTT)", AppText);
-            SetText(canvas, "Content_Sub", "Provinsi Kalimantan Tengah  \u2022  Pagu Induk: Rp 10.000.000.000  \u2022  Tahap 1: Rp 310.000.000", AppTextDim);
-            StyleText(canvas, "Content_Title", skin.SansBold, 19, AppText, TextAnchor.MiddleLeft, 1f, true, 12, 19);
-            StyleText(canvas, "Content_Sub", skin.Sans, 11, AppTextDim, TextAnchor.MiddleLeft, 1f, true, 8, 11);
+            // 3. Tagline Hero Terpusat + Pill Status/Pencarian Putih ala Website Pemerintah
+            SetTextRect(canvas, "Content_Title", new Vector2(120f, -72f), new Vector2(1260f, 40f));
+            SetText(canvas, "Content_Title", "RENCANA ALOKASI BELANJA TIDAK TERDUGA (BTT)", Color.white);
+            StyleText(canvas, "Content_Title", skin.SansBold, 25, Color.white, TextAnchor.MiddleCenter, 1f, true, 16, 26);
 
+            if (terminalTf != null)
+            {
+                GameObject pill = AddImage(terminalTf, "Hero_SearchPill", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(330f, -124f), new Vector2(840f, 38f), Color.white, skin.PanelSmall, Image.Type.Sliced);
+                Shadow pShadow = pill.AddComponent<Shadow>();
+                pShadow.effectColor = new Color(0f, 0.06f, 0.18f, 0.28f);
+                pShadow.effectDistance = new Vector2(0f, -2f);
+                Transform subTf = FindDeep(terminalTf, "Content_Sub");
+                if (subTf != null)
+                {
+                    pill.transform.SetSiblingIndex(subTf.GetSiblingIndex());
+                }
+
+                GameObject pillBadge = AddImage(pill.transform, "SearchBtn", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-4f, 0f), new Vector2(118f, 30f), new Color(0.039f, 0.557f, 0.851f, 1f), skin.PanelSmall, Image.Type.Sliced);
+                AddPortalText(pillBadge.transform, "Txt", "SIPD ONLINE", Vector2.zero, new Vector2(118f, 30f), skin.SansBold, 11, Color.white, TextAnchor.MiddleCenter);
+            }
+
+            SetTextRect(canvas, "Content_Sub", new Vector2(352f, -124f), new Vector2(680f, 38f));
+            SetText(canvas, "Content_Sub", "Hari 1  \u2022  09:00 WIB  \u2022  Pagu Tahap 1: Rp 310.000.000", AppTextSub);
+            StyleText(canvas, "Content_Sub", skin.Sans, 14, AppTextSub, TextAnchor.MiddleLeft, 1f, true, 11, 14);
+
+            // 4. Lima Kartu KPI Putih Mengapung di Bawah Hero (persis layout 5 kartu BPS)
+            if (terminalTf != null)
+            {
+                BuildHeroKpiCards(terminalTf, skin);
+            }
+
+            // 5. Area Kerja Bawah (Tabel Anggaran + Rekapitulasi Pagu)
+            SetRect(canvas, "Table_Panel", new Vector2(34f, -342f), new Vector2(1056f, 428f));
             SetImage(canvas, "Table_Panel", AppPanel);
-            SetImage(canvas, "Table_Head", AppAccentSoft);
+            AddBoxOutline(canvas, "Table_Panel", AppGrid);
+
+            SetImage(canvas, "Table_Head", AppTableHead);
             SetText(canvas, "H_KODE", "KODE REK.", AppText);
             SetText(canvas, "H_PROGRAM", "URAIAN PROGRAM / KEGIATAN", AppText);
             SetText(canvas, "H_PAGU", "PAGU ANGGARAN", AppText);
             SetText(canvas, "H_STATUS", "STATUS", AppText);
-            StyleText(canvas, "H_KODE", skin.SansBold, 11, AppText, TextAnchor.MiddleLeft, 1f, true, 8, 11);
-            StyleText(canvas, "H_PROGRAM", skin.SansBold, 11, AppText, TextAnchor.MiddleLeft, 1f, true, 8, 11);
-            StyleText(canvas, "H_PAGU", skin.SansBold, 11, AppText, TextAnchor.MiddleRight, 1f, true, 8, 11);
-            StyleText(canvas, "H_STATUS", skin.SansBold, 11, AppText, TextAnchor.MiddleCenter, 1f, true, 8, 11);
+            StyleText(canvas, "H_KODE", skin.SansBold, 12, AppText, TextAnchor.MiddleLeft, 1f, true, 10, 12);
+            StyleText(canvas, "H_PROGRAM", skin.SansBold, 12, AppText, TextAnchor.MiddleLeft, 1f, true, 10, 12);
+            StyleText(canvas, "H_PAGU", skin.SansBold, 12, AppText, TextAnchor.MiddleRight, 1f, true, 10, 12);
+            StyleText(canvas, "H_STATUS", skin.SansBold, 12, AppText, TextAnchor.MiddleCenter, 1f, true, 10, 12);
 
-            SetImage(canvas, "Table_Row_0", AppRowA);
-            SetImage(canvas, "Table_Row_1", AppRowB);
-            SetImage(canvas, "Table_Row_2", AppRowA);
-            SetImage(canvas, "Table_Row_3", AppRowB);
-            SetImage(canvas, "Table_Row_Line_0", AppGrid);
-            SetImage(canvas, "Table_Row_Line_1", AppGrid);
-            SetImage(canvas, "Table_Row_Line_2", AppGrid);
-            SetImage(canvas, "Table_Row_Line_3", AppGrid);
+            string[] kodes = { "5.1.02.01", "5.1.02.02", "5.1.02.03", "5.1.02.99" };
+            string[] progs =
+            {
+                "Bantuan Logistik Korban Kabut Asap",
+                "Pengadaan APD & Masker Medis N95",
+                "Perbaikan Sarpras Posko Damkar Distrik",
+                "Operasional Sekretariat Satgas Darurat"
+            };
+            string[] pagus = { "Rp 120.000.000", "Rp 85.000.000", "Rp 60.000.000", "Rp 45.000.000" };
+            string[] statuses = { "DISETUJUI", "DISETUJUI", "VERIFIKASI", "TERKUNCI" };
 
-            SetText(canvas, "R_0_KODE", "5.1.02.01", AppText);
-            SetText(canvas, "R_0_PROG", "Bantuan Logistik Korban Kabut Asap", AppText);
-            SetText(canvas, "R_0_PAGU", "Rp 120.000.000", AppText);
-            SetText(canvas, "R_0_STATUS", "DISETUJUI", AppGreen);
-            SetText(canvas, "R_1_KODE", "5.1.02.02", AppText);
-            SetText(canvas, "R_1_PROG", "Pengadaan APD & Masker Medis N95", AppText);
-            SetText(canvas, "R_1_PAGU", "Rp 85.000.000", AppText);
-            SetText(canvas, "R_1_STATUS", "DISETUJUI", AppGreen);
-            SetText(canvas, "R_2_KODE", "5.1.02.03", AppText);
-            SetText(canvas, "R_2_PROG", "Perbaikan Sarpras Posko Damkar Distrik", AppText);
-            SetText(canvas, "R_2_PAGU", "Rp 60.000.000", AppText);
-            SetText(canvas, "R_2_STATUS", "VERIFIKASI", AppWarn);
-            SetText(canvas, "R_3_KODE", "5.1.02.99", AppTextDim);
-            SetText(canvas, "R_3_PROG", "Operasional Sekretariat Satgas Darurat", AppTextDim);
-            SetText(canvas, "R_3_PAGU", "Rp 45.000.000", AppTextDim);
-            SetText(canvas, "R_3_STATUS", "TERKUNCI", AppTextDim);
-            StyleTableText(canvas, skin);
+            Transform tablePanel = FindDeep(canvas.transform, "Table_Panel");
+            for (var r = 0; r < 4; r++)
+            {
+                float y = -44f - r * 50f;
+                SetRect(canvas, "Table_Row_" + r, new Vector2(0f, y), new Vector2(1056f, 50f));
+                SetImage(canvas, "Table_Row_" + r, r % 2 == 0 ? AppRowA : AppRowB);
+                SetRect(canvas, "Table_Row_Line_" + r, new Vector2(0f, y - 49f), new Vector2(1056f, 1f));
+                SetImage(canvas, "Table_Row_Line_" + r, AppGrid);
 
+                SetTextRect(canvas, "R_" + r + "_KODE", new Vector2(20f, y), new Vector2(120f, 50f));
+                SetTextRect(canvas, "R_" + r + "_PROG", new Vector2(150f, y), new Vector2(450f, 50f));
+                SetTextRect(canvas, "R_" + r + "_PAGU", new Vector2(610f, y), new Vector2(216f, 50f));
+                SetTextRect(canvas, "R_" + r + "_STATUS", new Vector2(856f, y), new Vector2(170f, 50f));
+
+                Color rowText = r == 3 ? AppTextMuted : AppText;
+                SetText(canvas, "R_" + r + "_KODE", kodes[r], rowText);
+                SetText(canvas, "R_" + r + "_PROG", progs[r], rowText);
+                SetText(canvas, "R_" + r + "_PAGU", pagus[r], rowText);
+                SetText(canvas, "R_" + r + "_STATUS", statuses[r], r == 2 ? AppWarnText : r == 3 ? AppTextSub : AppGreenText);
+
+                StyleText(canvas, "R_" + r + "_KODE", skin.Mono, 14, rowText, TextAnchor.MiddleLeft, 1f, true, 11, 14);
+                StyleText(canvas, "R_" + r + "_PROG", skin.Sans, 15, rowText, TextAnchor.MiddleLeft, 1f, true, 11, 15);
+                StyleText(canvas, "R_" + r + "_PAGU", skin.MonoBold, 14, rowText, TextAnchor.MiddleRight, 1f, true, 11, 14);
+                StyleText(canvas, "R_" + r + "_STATUS", skin.SansBold, 11, r == 2 ? AppWarnText : r == 3 ? AppTextSub : AppGreenText, TextAnchor.MiddleCenter, 1f, true, 9, 11);
+
+                if (tablePanel != null)
+                {
+                    RemoveChild(tablePanel, "R_" + r + "_StatusPill");
+                    Color pillBg = r == 2 ? AppWarnBg : r == 3 ? AppSlateBadgeBg : AppGreenBg;
+                    GameObject pill = AddImage(tablePanel, "R_" + r + "_StatusPill", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(874f, y - 11f), new Vector2(134f, 28f), pillBg, skin.PanelSmall, Image.Type.Sliced);
+                    Transform statusTxt = FindDeep(tablePanel, "R_" + r + "_STATUS");
+                    if (statusTxt != null)
+                    {
+                        pill.transform.SetSiblingIndex(statusTxt.GetSiblingIndex());
+                    }
+                }
+            }
+
+            // Panel Catatan Audit Sistem (kompak & bersih di bawah 4 baris tabel)
+            if (tablePanel != null)
+            {
+                RemoveChild(tablePanel, "Log_Bg");
+                GameObject logBg = AddImage(tablePanel, "Log_Bg", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -258f), new Vector2(1020f, 154f), AppRowB, skin.PanelSmall, Image.Type.Sliced);
+                Outline logOutline = logBg.AddComponent<Outline>();
+                logOutline.effectColor = AppGrid;
+                logOutline.effectDistance = new Vector2(1f, -1f);
+                Transform logSep = FindDeep(tablePanel, "Log_Separator");
+                if (logSep != null)
+                {
+                    logBg.transform.SetSiblingIndex(logSep.GetSiblingIndex() + 1);
+                }
+            }
+
+            SetRect(canvas, "Log_Separator", new Vector2(18f, -250f), new Vector2(1020f, 1f));
             SetImage(canvas, "Log_Separator", AppGrid);
+            SetTextRect(canvas, "Log_Title", new Vector2(34f, -268f), new Vector2(400f, 22f));
+            SetTextRect(canvas, "Log_1", new Vector2(34f, -296f), new Vector2(960f, 22f));
+            SetTextRect(canvas, "Log_2", new Vector2(34f, -320f), new Vector2(960f, 22f));
+            SetTextRect(canvas, "Log_3", new Vector2(34f, -344f), new Vector2(960f, 22f));
+            SetTextRect(canvas, "Log_Foot", new Vector2(34f, -378f), new Vector2(960f, 20f));
+
             SetText(canvas, "Log_Title", "CATATAN AUDIT SISTEM", AppText);
-            SetText(canvas, "Log_1", "09:00 WIB \u2014 Sesi bendahara dibuka oleh BPKAD", AppTextDim);
-            SetText(canvas, "Log_2", "09:04 WIB \u2014 Sinkronisasi pagu BTT selesai diverifikasi", AppTextDim);
-            SetText(canvas, "Log_3", "09:12 WIB \u2014 Dokumen masuk No. 047/BPBD-BTT/VII/2025", AppTextDim);
-            SetText(canvas, "Log_Foot", "SELURUH TRANSAKSI DIAWASI OLEH INSPEKTORAT DAERAH", AppTextDim);
-            StyleText(canvas, "Log_Title", skin.SansBold, 11, AppText, TextAnchor.MiddleLeft, 1f, true, 8, 11);
-            StyleText(canvas, "Log_1", skin.Sans, 10, AppTextDim, TextAnchor.MiddleLeft, 1f, true, 8, 10);
-            StyleText(canvas, "Log_2", skin.Sans, 10, AppTextDim, TextAnchor.MiddleLeft, 1f, true, 8, 10);
-            StyleText(canvas, "Log_3", skin.Sans, 10, AppTextDim, TextAnchor.MiddleLeft, 1f, true, 8, 10);
-            StyleText(canvas, "Log_Foot", skin.Sans, 9, AppTextDim, TextAnchor.MiddleLeft, 1f, true, 7, 9);
+            SetText(canvas, "Log_1", "09:00 WIB  \u2022  Sesi bendahara BTT dibuka oleh BPKAD Kalimantan Tengah", AppTextSub);
+            SetText(canvas, "Log_2", "09:04 WIB  \u2022  Sinkronisasi pagu tahap 1 selesai diverifikasi", AppTextSub);
+            SetText(canvas, "Log_3", "09:12 WIB  \u2022  Berkas masuk No. 047/KUIT-BTT/BPBD/VII/2025 menunggu disposisi", AppTextSub);
+            SetText(canvas, "Log_Foot", "Seluruh transaksi tercatat otomatis untuk pemeriksaan Inspektorat Daerah & BPK.", AppTextMuted);
 
+            StyleText(canvas, "Log_Title", skin.SansBold, 12, AppText, TextAnchor.MiddleLeft, 1f, true, 10, 12);
+            StyleText(canvas, "Log_1", skin.Sans, 13, AppTextSub, TextAnchor.MiddleLeft, 1f, true, 10, 13);
+            StyleText(canvas, "Log_2", skin.Sans, 13, AppTextSub, TextAnchor.MiddleLeft, 1f, true, 10, 13);
+            StyleText(canvas, "Log_3", skin.Sans, 13, AppTextSub, TextAnchor.MiddleLeft, 1f, true, 10, 13);
+            StyleText(canvas, "Log_Foot", skin.SansBold, 11, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
+
+            // Panel Rekapitulasi Kanan
+            SetRect(canvas, "Summary_Panel", new Vector2(1108f, -342f), new Vector2(358f, 428f));
             SetImage(canvas, "Summary_Panel", AppPanel);
+            AddBoxOutline(canvas, "Summary_Panel", AppGrid);
             SetImage(canvas, "Summary_Line", AppGrid);
-            SetText(canvas, "Summary_Title", "REKAPITULASI PAGU BTT", AppText);
-            SetText(canvas, "Summary_TotalLabel", "TOTAL PAGU TAHAP 1", AppTextDim);
-            SetText(canvas, "Summary_Total", "Rp 310.000.000", AppText);
-            SetText(canvas, "Summary_AbsLabel", "SERAPAN", AppTextDim);
-            SetText(canvas, "Summary_Abs", "0%", AppWarn);
-            SetImage(canvas, "Summary_Track", new Color(0.855f, 0.860f, 0.845f, 1f));
-            SetImage(canvas, "Summary_Fill", AppAccent);
-            SetText(canvas, "Summary_SisaLabel", "SISA ANGGARAN", AppTextDim);
-            SetText(canvas, "Summary_Sisa", "Rp 310.000.000", AppText);
-            SetImage(canvas, "Summary_WarnBg", AppWarnBg);
-            SetImage(canvas, "Summary_WarnAccent", AppWarn);
-            SetText(canvas, "Summary_Warn1", "PERHATIAN PEJABAT", AppWarn);
-            SetText(canvas, "Summary_Warn2", "Alokasikan dana prioritas sebelum pukul 12:00 WIB.", new Color(0.400f, 0.320f, 0.180f, 1f));
-            SetText(canvas, "Summary_Foot", "VERIFIKASI: BPKAD PROVINSI KALTENG", AppTextDim);
-            StyleText(canvas, "Summary_Title", skin.SansBold, 13, AppText, TextAnchor.MiddleLeft, 1f, true, 9, 13);
-            StyleText(canvas, "Summary_TotalLabel", skin.Sans, 10, AppTextDim, TextAnchor.MiddleLeft, 1f, true, 8, 10);
-            StyleText(canvas, "Summary_Total", skin.SansBold, 20, AppText, TextAnchor.MiddleLeft, 1f, true, 13, 20);
-            StyleText(canvas, "Summary_AbsLabel", skin.Sans, 10, AppTextDim, TextAnchor.MiddleLeft, 1f, true, 8, 10);
-            StyleText(canvas, "Summary_Abs", skin.SansBold, 16, AppWarn, TextAnchor.MiddleRight, 1f, true, 10, 16);
-            StyleText(canvas, "Summary_SisaLabel", skin.Sans, 10, AppTextDim, TextAnchor.MiddleLeft, 1f, true, 8, 10);
-            StyleText(canvas, "Summary_Sisa", skin.SansBold, 15, AppText, TextAnchor.MiddleRight, 1f, true, 10, 15);
-            StyleText(canvas, "Summary_Warn1", skin.SansBold, 10, AppWarn, TextAnchor.MiddleLeft, 1f, true, 8, 10);
-            StyleText(canvas, "Summary_Warn2", skin.Sans, 9, new Color(0.400f, 0.320f, 0.180f, 1f), TextAnchor.UpperLeft, 1.1f, true, 8, 9);
-            StyleText(canvas, "Summary_Foot", skin.Sans, 9, AppTextDim, TextAnchor.MiddleLeft, 1f, true, 7, 9);
 
-            SetImage(canvas, "Terminal_BottomBar", new Color(0.845f, 0.850f, 0.835f, 1f));
-            SetText(canvas, "Terminal_BottomText", "SIPD ONLINE  \u2022  [F1-F4] GANTI MODUL  \u2022  [ESC] KEMBALI KE MEJA KERJA", AppTextDim);
-            StyleText(canvas, "Terminal_BottomText", skin.Sans, 10, AppTextDim, TextAnchor.MiddleLeft, 1f, true, 8, 10);
-            SetText(canvas, "Terminal_Cursor", "", Color.clear);
+            SetText(canvas, "Summary_Title", "REKAPITULASI PAGU BTT", AppText);
+            SetText(canvas, "Summary_TotalLabel", "TOTAL PAGU TAHAP 1", AppTextMuted);
+            SetText(canvas, "Summary_Total", "Rp 310.000.000", AppText);
+            SetText(canvas, "Summary_AbsLabel", "SERAPAN ANGGARAN", AppTextMuted);
+            SetText(canvas, "Summary_Abs", "0%", AppWarnText);
+            SetRect(canvas, "Summary_Track", new Vector2(22f, -172f), new Vector2(314f, 12f));
+            SetRect(canvas, "Summary_Fill", new Vector2(22f, -172f), new Vector2(4f, 12f));
+            SetImage(canvas, "Summary_Track", new Color(0.886f, 0.910f, 0.941f, 1f));
+            SetImage(canvas, "Summary_Fill", AppAccent);
+            SetText(canvas, "Summary_SisaLabel", "SISA ANGGARAN", AppTextMuted);
+            SetText(canvas, "Summary_Sisa", "Rp 310.000.000", AppText);
+
+            Transform summaryPanel = FindDeep(canvas.transform, "Summary_Panel");
+            if (summaryPanel != null)
+            {
+                Transform warnAccent = FindDeep(summaryPanel, "Summary_WarnAccent");
+                if (warnAccent != null)
+                {
+                    warnAccent.gameObject.SetActive(false);
+                }
+            }
+
+            SetRect(canvas, "Summary_WarnBg", new Vector2(22f, -248f), new Vector2(314f, 90f));
+            SetImage(canvas, "Summary_WarnBg", AppWarnBoxBg);
+            AddBoxOutline(canvas, "Summary_WarnBg", AppWarnBorder);
+
+            SetTextRect(canvas, "Summary_Warn1", new Vector2(36f, -258f), new Vector2(286f, 22f));
+            SetTextRect(canvas, "Summary_Warn2", new Vector2(36f, -282f), new Vector2(286f, 46f));
+            SetText(canvas, "Summary_Warn1", "PERHATIAN PEJABAT", AppWarnText);
+            SetText(canvas, "Summary_Warn2", "Alokasikan dana prioritas sebelum pukul 12:00 WIB.", AppWarnText);
+            SetTextRect(canvas, "Summary_Foot", new Vector2(22f, -392f), new Vector2(314f, 22f));
+            SetText(canvas, "Summary_Foot", "Verifikasi: BPKAD Provinsi Kalimantan Tengah", AppTextMuted);
+
+            StyleText(canvas, "Summary_Title", skin.SansBold, 14, AppText, TextAnchor.MiddleLeft, 1f, true, 11, 14);
+            StyleText(canvas, "Summary_TotalLabel", skin.SansBold, 11, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
+            StyleText(canvas, "Summary_Total", skin.MonoBold, 24, AppText, TextAnchor.MiddleLeft, 1f, true, 16, 24);
+            StyleText(canvas, "Summary_AbsLabel", skin.SansBold, 11, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
+            StyleText(canvas, "Summary_Abs", skin.MonoBold, 17, AppWarnText, TextAnchor.MiddleRight, 1f, true, 12, 17);
+            StyleText(canvas, "Summary_SisaLabel", skin.SansBold, 11, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
+            StyleText(canvas, "Summary_Sisa", skin.MonoBold, 15, AppText, TextAnchor.MiddleRight, 1f, true, 11, 15);
+            StyleText(canvas, "Summary_Warn1", skin.SansBold, 12, AppWarnText, TextAnchor.MiddleLeft, 1f, true, 10, 12);
+            StyleText(canvas, "Summary_Warn2", skin.Sans, 13, AppWarnText, TextAnchor.UpperLeft, 1.15f, true, 10, 13);
+            StyleText(canvas, "Summary_Foot", skin.Sans, 11, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
+
+            SetRect(canvas, "Terminal_BottomBar", new Vector2(0f, -782f), new Vector2(1500f, 38f));
+            SetImage(canvas, "Terminal_BottomBar", AppTableHead);
+            SetTextRect(canvas, "Terminal_BottomText", new Vector2(34f, -782f), new Vector2(1200f, 38f));
+            SetText(canvas, "Terminal_BottomText", "PORTAL RESMI BPBD KALIMANTAN TENGAH  \u2022  F1\u2013F4: GANTI MENU  \u2022  TAB / ESC: KEMBALI KE MEJA KERJA", AppTextSub);
+            StyleText(canvas, "Terminal_BottomText", skin.SansBold, 11, AppTextSub, TextAnchor.MiddleLeft, 1f, true, 9, 11);
+            SetText(canvas, "Terminal_Cursor", string.Empty, Color.clear);
 
             Transform bottom = FindDeep(canvas.transform, "Terminal_BottomBar");
             if (bottom != null)
             {
                 RemoveChild(bottom, "Cursor_Block");
             }
+
+            // Bangun isi Tab 2, 3, 4 agar tidak kosong saat diklik
+            BuildMonitorSecondaryTabs(canvas, skin);
+
+            // Bungkus Monitor_Terminal ke dalam jendela Internet Explorer Windows XP (awal nonaktif agar desktop tampil lebih dulu)
+            WrapSipdInXpBrowser(canvas, skin);
+        }
+
+        private static void BuildHeroKpiCards(Transform terminalTf, UiSkin skin)
+        {
+            string[] titles =
+            {
+                "Pagu Induk BTT",
+                "Alokasi Tahap 1",
+                "Realisasi Posko",
+                "Titik Panas Aktif",
+                "Berkas Menunggu"
+            };
+            string[] values = { "Rp 10,0 M", "Rp 310 Jt", "Rp 205 Jt", "75 Titik", "2 Berkas" };
+            string[] subs = { "APBD Kalteng", "Juli 2025", "2 Posko Aktif", "4 Kab./Kota", "Perlu Cap PPK" };
+
+            for (var i = 0; i < 5; i++)
+            {
+                float x = 34f + i * 290f;
+                GameObject card = AddImage(terminalTf, "Kpi_Card_" + i, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, -182f), new Vector2(272f, 142f), Color.white, skin.PanelSmall, Image.Type.Sliced);
+                Outline cOut = card.AddComponent<Outline>();
+                cOut.effectColor = new Color(0.84f, 0.88f, 0.94f, 1f);
+                cOut.effectDistance = new Vector2(1f, -1f);
+                Shadow cShad = card.AddComponent<Shadow>();
+                cShad.effectColor = new Color(0.04f, 0.12f, 0.28f, 0.12f);
+                cShad.effectDistance = new Vector2(0f, -4f);
+
+                if (skin.GovIconKpi != null)
+                {
+                    AddImage(card.transform, "Icon", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(36f, 36f), Color.white, skin.GovIconKpi, Image.Type.Simple);
+                }
+
+                AddPortalText(card.transform, "Title", titles[i], new Vector2(12f, -48f), new Vector2(248f, 34f), skin.SansBold, 13, new Color(0.035f, 0.250f, 0.560f, 1f), TextAnchor.MiddleCenter);
+                AddPortalText(card.transform, "Value", values[i], new Vector2(12f, -84f), new Vector2(248f, 30f), skin.MonoBold, 21, Ink, TextAnchor.MiddleCenter);
+                AddPortalText(card.transform, "Sub", subs[i], new Vector2(12f, -116f), new Vector2(248f, 18f), skin.Sans, 11, AppTextMuted, TextAnchor.MiddleCenter);
+            }
+        }
+
+        private static void BuildMonitorSecondaryTabs(GameObject canvas, UiSkin skin)
+        {
+            Transform terminal = FindDeep(canvas.transform, "Monitor_Terminal");
+            if (terminal == null)
+            {
+                return;
+            }
+
+            RemoveChild(terminal, "TabPanel_Hotspot");
+            RemoveChild(terminal, "TabPanel_Realisasi");
+            RemoveChild(terminal, "TabPanel_Pengajuan");
+
+            // Tab 2: HOTSPOT
+            GameObject hotspot = CreatePortalPanel(terminal, "TabPanel_Hotspot");
+            AddPortalTable(
+                hotspot.transform,
+                skin,
+                new[] { "KABUPATEN / KOTA", "KECAMATAN PRIORITAS", "TITIK PANAS", "STATUS SIAGA" },
+                new[]
+                {
+                    new[] { "Kota Palangka Raya", "Jekan Raya & Sabangau", "14 titik", "SIAGA DARURAT" },
+                    new[] { "Kab. Pulang Pisau", "Jabiren Raya & Kahayan Hilir", "29 titik", "KRITIS / GAMBUT" },
+                    new[] { "Kab. Kapuas", "Mantangai & Kapuas Barat", "21 titik", "SIAGA DARURAT" },
+                    new[] { "Kab. Kotawaringin Timur", "Mentaya Hilir Selatan", "11 titik", "WASPADA" }
+                },
+                new[] { AppWarnText, AppRed, AppWarnText, AppAccent },
+                new[] { AppWarnBg, new Color(0.996f, 0.886f, 0.886f, 1f), AppWarnBg, new Color(0.859f, 0.918f, 0.996f, 1f) },
+                "Pembaruan satelit BMKG / LAPAN terakhir pukul 08:45 WIB. Lahan gambut sektor Pulang Pisau & Sektor A memerlukan pasokan pompa air dan selang tambahan."
+            );
+            hotspot.SetActive(false);
+
+            // Tab 3: REALISASI
+            GameObject realisasi = CreatePortalPanel(terminal, "TabPanel_Realisasi");
+            AddPortalTable(
+                realisasi.transform,
+                skin,
+                new[] { "NO. SP2D", "POSKO / PENERIMA", "NILAI CAIR", "STATUS" },
+                new[]
+                {
+                    new[] { "041/SP2D/VII/2025", "Posko Logistik Palangka Raya", "Rp 120.000.000", "TERSALURKAN" },
+                    new[] { "044/SP2D/VII/2025", "Dinas Kesehatan (Masker N95)", "Rp 85.000.000", "TERSALURKAN" },
+                    new[] { "047/KUIT-BTT/2025", "CV Cahaya Logistik (Selisih +8%)", "Rp 480.000.000", "MENUNGGU PPK" },
+                    new[] { "048/ND-BTT/2025", "Komandan Lapangan Damkar Sektor A", "Rp 120.000.000", "MENUNGGU PPK" }
+                },
+                new[] { AppGreenText, AppGreenText, AppWarnText, AppAccent },
+                new[] { AppGreenBg, AppGreenBg, AppWarnBg, new Color(0.859f, 0.918f, 0.996f, 1f) },
+                "Dana yang telah disalurkan mencapai Rp 205.000.000 dari Pagu Tahap 1. Setiap kuitansi wajib diperiksa kesesuaian harga pasar sebelum ditandatangani."
+            );
+            realisasi.SetActive(false);
+
+            // Tab 4: PENGAJUAN
+            GameObject pengajuan = CreatePortalPanel(terminal, "TabPanel_Pengajuan");
+            AddPortalTable(
+                pengajuan.transform,
+                skin,
+                new[] { "NO. BERKAS", "PENGUSUL & PERIHAL", "NILAI AJUAN", "TINDAKAN" },
+                new[]
+                {
+                    new[] { "047/KUIT-BTT", "CV Cahaya Logistik \u2014 Perlengkapan Posko", "Rp 480.000.000", "MEJA KERJA" },
+                    new[] { "048/ND-BTT", "Damkar Sektor A \u2014 Selang & Pompa Gambut", "Rp 120.000.000", "MEJA KERJA" }
+                },
+                new[] { AppAccent, AppAccent },
+                new[] { new Color(0.859f, 0.918f, 0.996f, 1f), new Color(0.859f, 0.918f, 0.996f, 1f) },
+                "Catatan: Berkas fisik pengajuan berada di atas meja kerja Anda. Tutup monitor (Esc / Tab), lalu periksa tumpukan map berkas untuk memberikan cap Setuju atau Tolak."
+            );
+            pengajuan.SetActive(false);
+        }
+
+        private static GameObject CreatePortalPanel(Transform terminal, string name)
+        {
+            GameObject panel = AddImage(terminal, name, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(34f, -342f), new Vector2(1432f, 428f), AppPanel);
+            Outline outline = panel.AddComponent<Outline>();
+            outline.effectColor = AppGrid;
+            outline.effectDistance = new Vector2(1f, -1f);
+            return panel;
+        }
+
+        private static void AddPortalTable(Transform parent, UiSkin skin, string[] headers, string[][] rows, Color[] badgeText, Color[] badgeBg, string footerNote)
+        {
+            float[] colX = { 24f, 260f, 790f, 1084f };
+            float[] colW = { 220f, 510f, 260f, 320f };
+
+            AddImage(parent, "Head", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 40f), AppTableHead);
+            for (var c = 0; c < headers.Length; c++)
+            {
+                TextAnchor align = c == 2 ? TextAnchor.MiddleRight : c == 3 ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
+                AddPortalText(parent, "H_" + c, headers[c], new Vector2(colX[c], 0f), new Vector2(colW[c], 40f), skin.SansBold, 12, AppText, align);
+            }
+
+            for (var r = 0; r < rows.Length; r++)
+            {
+                float y = -40f - r * 52f;
+                AddImage(parent, "Row_" + r, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(0f, 52f), r % 2 == 0 ? AppRowA : AppRowB);
+                AddImage(parent, "Line_" + r, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y - 51f), new Vector2(0f, 1f), AppGrid);
+
+                for (var c = 0; c < 3; c++)
+                {
+                    TextAnchor align = c == 2 ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
+                    Font f = (c == 0 || c == 2) ? skin.MonoBold : skin.Sans;
+                    int sz = c == 1 ? 15 : 14;
+                    AddPortalText(parent, "C_" + r + "_" + c, rows[r][c], new Vector2(colX[c], y), new Vector2(colW[c], 52f), f, sz, AppText, align);
+                }
+
+                AddImage(parent, "Pill_" + r, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(colX[3] + 60f, y - 12f), new Vector2(200f, 28f), badgeBg[r], skin.PanelSmall, Image.Type.Sliced);
+                AddPortalText(parent, "Status_" + r, rows[r][3], new Vector2(colX[3] + 60f, y - 12f), new Vector2(200f, 28f), skin.SansBold, 11, badgeText[r], TextAnchor.MiddleCenter);
+            }
+
+            GameObject noteBg = AddImage(parent, "NoteBox", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -318f), new Vector2(1384f, 84f), AppRowB, skin.PanelSmall, Image.Type.Sliced);
+            Outline o = noteBg.AddComponent<Outline>();
+            o.effectColor = AppGrid;
+            o.effectDistance = new Vector2(1f, -1f);
+            AddPortalText(parent, "NoteText", footerNote, new Vector2(44f, -330f), new Vector2(1344f, 60f), skin.Sans, 14, AppTextSub, TextAnchor.UpperLeft);
+        }
+
+        private static void AddPortalText(Transform parent, string name, string content, Vector2 pos, Vector2 size, Font font, int fontSize, Color color, TextAnchor align)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            go.transform.SetParent(parent, false);
+            RectTransform rt = (RectTransform)go.transform;
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+            Text t = go.GetComponent<Text>();
+            t.text = content;
+            t.font = font;
+            t.fontSize = fontSize;
+            t.color = color;
+            t.alignment = align;
+            t.lineSpacing = 1.25f;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.raycastTarget = false;
         }
 
         private static void RevampHudCanvas(UiSkin skin)
@@ -410,7 +940,7 @@ namespace FiveDaysOfHaze.Editor
             string[] panels = { "Date_Time_Panel", "Objective_Panel", "Corruption_Panel", "Suspicion_Panel", "Budget_Panel", "Controls_Panel", "Interact_Prompt" };
             for (var i = 0; i < panels.Length; i++)
             {
-                StyleFormSlip(canvas, panels[i], skin);
+                StyleDarkHudPanel(canvas, panels[i], skin);
             }
 
             HideChild(canvas, "Calendar_Icon");
@@ -418,65 +948,89 @@ namespace FiveDaysOfHaze.Editor
             HideChild(canvas, "Objective_Diamond");
             HideChild(canvas, "Budget_Icon");
             HideChild(canvas, "Mouse_Icon");
+            HideChild(canvas, "Suspicion_Threshold_Label");
 
-            AddMarginRule(canvas, "Objective_Panel", FormMargin);
-            AddMarginRule(canvas, "Corruption_Panel", FormWarn);
-            AddMarginRule(canvas, "Suspicion_Panel", FormAlert);
-            AddMarginRule(canvas, "Interact_Prompt", FormMargin);
+            // Kiri Atas: Tanggal & Waktu
+            SetRect(canvas, "Date_Time_Panel", new Vector2(24f, -24f), new Vector2(340f, 50f));
+            SetTextRect(canvas, "Date_Label", new Vector2(16f, 0f), new Vector2(212f, 28f));
+            SetTextRect(canvas, "Date_Divider", new Vector2(232f, 0f), new Vector2(1f, 22f));
+            SetTextRect(canvas, "Time_Label", new Vector2(244f, 0f), new Vector2(84f, 28f));
+            SetFlat(canvas, "Date_Divider", HudBorder);
+            StyleText(canvas, "Date_Label", skin.SansBold, 16, HudText, TextAnchor.MiddleLeft, 1f, true, 12, 16);
+            StyleText(canvas, "Time_Label", skin.MonoBold, 16, HudBrass, TextAnchor.MiddleLeft, 1f, true, 12, 16);
 
-            SetTextRect(canvas, "Date_Label", new Vector2(20f, 0f), new Vector2(226f, 30f));
-            SetTextRect(canvas, "Date_Divider", new Vector2(254f, 0f), new Vector2(1f, 26f));
-            SetTextRect(canvas, "Time_Label", new Vector2(272f, 0f), new Vector2(94f, 30f));
-            SetFlat(canvas, "Date_Divider", FormRule);
-            StyleText(canvas, "Date_Label", skin.CourierBold, 18, FormInk, TextAnchor.MiddleLeft, 1f, true, 12, 18);
-            StyleText(canvas, "Time_Label", skin.MonoHeavy, 19, FormInk, TextAnchor.MiddleLeft, 1f, true, 12, 19);
+            // Kiri Atas: Agenda Kerja
+            SetRect(canvas, "Objective_Panel", new Vector2(24f, -84f), new Vector2(390f, 92f));
+            SetText(canvas, "Objective_Title", "AGENDA KERJA HARI INI", HudBrass);
+            SetTextRect(canvas, "Objective_Title", new Vector2(16f, -12f), new Vector2(340f, 18f));
+            StyleText(canvas, "Objective_Title", skin.SansBold, 11, HudBrass, TextAnchor.MiddleLeft, 1f, true, 9, 11);
 
-            SetText(canvas, "Objective_Title", "AGENDA KERJA HARI INI", FormMuted);
-            StyleText(canvas, "Objective_Title", skin.MonoBold, 10, FormMuted, TextAnchor.MiddleLeft, 1f, true, 7, 10);
-
-            SetTextRect(canvas, "Objective_Text", new Vector2(34f, -30f), new Vector2(368f, 46f));
+            SetTextRect(canvas, "Objective_Text", new Vector2(16f, -33f), new Vector2(358f, 34f));
             SetTextWrap(canvas, "Objective_Text", true);
-            StyleText(canvas, "Objective_Text", skin.CourierBold, 17, FormInk, TextAnchor.UpperLeft, 1.1f, true, 11, 17);
+            StyleText(canvas, "Objective_Text", skin.Sans, 16, HudText, TextAnchor.UpperLeft, 1.12f, true, 12, 16);
 
-            SetTextRect(canvas, "Objective_Day", new Vector2(34f, 13f), new Vector2(330f, 14f));
-            StyleText(canvas, "Objective_Day", skin.MonoBold, 9, FormMuted, TextAnchor.MiddleLeft, 1f, true, 7, 9);
+            SetTextRect(canvas, "Objective_Day", new Vector2(16f, 12f), new Vector2(358f, 16f));
+            StyleText(canvas, "Objective_Day", skin.Sans, 12, HudMuted, TextAnchor.MiddleLeft, 1f, true, 9, 12);
 
-            SetTextColor(canvas, "Corruption_Title", FormMuted);
-            SetFlat(canvas, "Corruption_Track", FormTrack);
-            SetFlat(canvas, "Corruption_Fill", FormWarn);
+            // Kanan Atas: Audit BPK
+            SetRect(canvas, "Corruption_Panel", new Vector2(-24f, -24f), new Vector2(300f, 62f));
+            SetTextColor(canvas, "Corruption_Title", HudMuted);
+            SetTextRect(canvas, "Corruption_Title", new Vector2(16f, -10f), new Vector2(204f, 18f));
+            SetTextRect(canvas, "Corruption_Value", new Vector2(-16f, -8f), new Vector2(72f, 22f));
+            SetRect(canvas, "Corruption_Track", new Vector2(16f, -38f), new Vector2(268f, 8f));
+            SetRect(canvas, "Corruption_Fill", new Vector2(16f, -38f), new Vector2(4f, 8f));
+            SetFlat(canvas, "Corruption_Track", HudTrack);
+            SetFlat(canvas, "Corruption_Fill", HudWarn);
             AddMeterTicks(canvas, "Corruption_Panel", "Corruption_Track", 3);
-            StyleText(canvas, "Corruption_Title", skin.MonoBold, 10, FormMuted, TextAnchor.MiddleLeft, 1f, true, 7, 10);
-            StyleText(canvas, "Corruption_Value", skin.MonoHeavy, 19, FormInk, TextAnchor.MiddleRight, 1f, true, 11, 19);
+            StyleText(canvas, "Corruption_Title", skin.SansBold, 11, HudMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
+            StyleText(canvas, "Corruption_Value", skin.MonoBold, 17, HudText, TextAnchor.MiddleRight, 1f, true, 12, 17);
 
-            SetTextColor(canvas, "Suspicion_Title", FormMuted);
-            SetFlat(canvas, "Suspicion_Track", FormTrack);
-            SetFlat(canvas, "Suspicion_Fill", FormAlert);
-            SetFlat(canvas, "Suspicion_Threshold", FormAlert);
+            // Kanan Atas: Kecurigaan Inspektorat
+            SetRect(canvas, "Suspicion_Panel", new Vector2(-24f, -94f), new Vector2(300f, 82f));
+            SetTextColor(canvas, "Suspicion_Title", HudMuted);
+            SetTextRect(canvas, "Suspicion_Title", new Vector2(16f, -10f), new Vector2(210f, 18f));
+            SetTextRect(canvas, "Suspicion_Value", new Vector2(-16f, -8f), new Vector2(72f, 22f));
+            SetRect(canvas, "Suspicion_Track", new Vector2(16f, -38f), new Vector2(268f, 8f));
+            SetRect(canvas, "Suspicion_Fill", new Vector2(16f, -38f), new Vector2(4f, 8f));
+            SetRect(canvas, "Suspicion_Threshold", new Vector2(16f + 268f * 0.70f, -35f), new Vector2(2f, 14f));
+            SetTextRect(canvas, "Suspicion_Foot", new Vector2(16f, -56f), new Vector2(268f, 18f));
+            SetText(canvas, "Suspicion_Foot", "Ambang penyelidikan: 70%", HudMuted);
+            SetFlat(canvas, "Suspicion_Track", HudTrack);
+            SetFlat(canvas, "Suspicion_Fill", HudAlert);
+            SetFlat(canvas, "Suspicion_Threshold", new Color(0.94f, 0.30f, 0.28f, 1f));
             AddMeterTicks(canvas, "Suspicion_Panel", "Suspicion_Track", 3);
-            StyleText(canvas, "Suspicion_Title", skin.MonoBold, 10, FormMuted, TextAnchor.MiddleLeft, 1f, true, 7, 10);
-            StyleText(canvas, "Suspicion_Value", skin.MonoHeavy, 19, FormInk, TextAnchor.MiddleRight, 1f, true, 11, 19);
-            StyleText(canvas, "Suspicion_Threshold_Label", skin.MonoBold, 8, FormAlert, TextAnchor.MiddleCenter, 1f, false);
-            StyleText(canvas, "Suspicion_Foot", skin.MonoBold, 9, FormMuted, TextAnchor.MiddleLeft, 1f, true, 6, 9);
+            StyleText(canvas, "Suspicion_Title", skin.SansBold, 11, HudMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
+            StyleText(canvas, "Suspicion_Value", skin.MonoBold, 17, HudText, TextAnchor.MiddleRight, 1f, true, 12, 17);
+            StyleText(canvas, "Suspicion_Foot", skin.Sans, 11, HudMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
 
-            SetTextRect(canvas, "Budget_Value", new Vector2(18f, 34f), new Vector2(288f, 26f));
-            SetTextRect(canvas, "Budget_Label", new Vector2(18f, 15f), new Vector2(288f, 15f));
-            SetTextColor(canvas, "Budget_Value", FormInk);
-            SetTextColor(canvas, "Budget_Label", FormMuted);
-            StyleText(canvas, "Budget_Label", skin.MonoBold, 9, FormMuted, TextAnchor.MiddleLeft, 1f, true, 6, 9);
-            StyleText(canvas, "Budget_Value", skin.MonoHeavy, 20, FormInk, TextAnchor.MiddleLeft, 1f, true, 11, 20);
+            // Kiri Bawah: Pagu BTT
+            SetRect(canvas, "Budget_Panel", new Vector2(24f, 24f), new Vector2(300f, 64f));
+            SetTextRect(canvas, "Budget_Value", new Vector2(16f, 28f), new Vector2(268f, 26f));
+            SetTextRect(canvas, "Budget_Label", new Vector2(16f, 10f), new Vector2(268f, 16f));
+            StyleText(canvas, "Budget_Label", skin.SansBold, 11, HudMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
+            StyleText(canvas, "Budget_Value", skin.MonoBold, 20, HudText, TextAnchor.MiddleLeft, 1f, true, 13, 20);
 
-            SetTextRect(canvas, "Interact_Text", new Vector2(18f, 44f), new Vector2(112f, 22f));
-            SetTextRect(canvas, "Tab_Key", new Vector2(140f, 38f), new Vector2(52f, 28f));
-            SetTextRect(canvas, "Menu_Text", new Vector2(202f, 44f), new Vector2(84f, 22f));
-            SetTextRect(canvas, "Move_Hint", new Vector2(18f, 14f), new Vector2(284f, 14f));
-            StyleText(canvas, "Interact_Text", skin.MonoHeavy, 11, FormInk, TextAnchor.MiddleLeft, 1f, true, 8, 11);
-            StyleText(canvas, "Menu_Text", skin.MonoHeavy, 11, FormInk, TextAnchor.MiddleLeft, 1f, true, 8, 11);
-            StyleText(canvas, "Move_Hint", skin.MonoBold, 9, FormMuted, TextAnchor.MiddleLeft, 1f, true, 6, 9);
+            // Kanan Bawah: Petunjuk Kontrol Meja (Jelas, tidak ambigu)
+            SetRect(canvas, "Controls_Panel", new Vector2(-24f, 24f), new Vector2(290f, 64f));
+            SetTextRect(canvas, "Interact_Text", new Vector2(16f, 36f), new Vector2(258f, 18f));
+            SetText(canvas, "Interact_Text", "MOUSE : LIHAT   \u2022   E : PERIKSA", HudText);
+            StyleText(canvas, "Interact_Text", skin.SansBold, 11, HudText, TextAnchor.MiddleLeft, 1f, true, 9, 11);
+
+            SetTextRect(canvas, "Move_Hint", new Vector2(16f, 11f), new Vector2(140f, 18f));
+            SetText(canvas, "Move_Hint", "TUTUP PANEL AKTIF", HudMuted);
+            StyleText(canvas, "Move_Hint", skin.Sans, 11, HudMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
+
+            SetRect(canvas, "Tab_Key", new Vector2(164f, 9f), new Vector2(48f, 22f));
+            SetTextRect(canvas, "Menu_Text", new Vector2(218f, 11f), new Vector2(56f, 18f));
+            SetText(canvas, "Menu_Text", "/ ESC", HudMuted);
+            StyleText(canvas, "Menu_Text", skin.SansBold, 11, HudMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
             StyleKeycap(canvas, skin);
 
-            StyleText(canvas, "Prompt_Text", skin.MonoHeavy, 14, FormInk, TextAnchor.MiddleCenter, 1f, true, 9, 14);
+            // Prompt Tengah Interaksi
+            SetRect(canvas, "Interact_Prompt", new Vector2(0f, 112f), new Vector2(280f, 40f));
+            StyleText(canvas, "Prompt_Text", skin.SansBold, 15, HudText, TextAnchor.MiddleCenter, 1f, true, 11, 15);
 
-            RebuildCrosshair(canvas);
+            RebuildCrosshair(canvas, skin);
         }
 
         private static void RevampWorldMonitor(UiSkin skin)
@@ -496,67 +1050,75 @@ namespace FiveDaysOfHaze.Editor
             canvas.transform.rotation = Quaternion.identity;
             canvas.transform.localScale = new Vector3(-0.001f, 0.001f, 0.001f);
 
-            SetImage(canvas, "Background", AppBg);
+            Color matteBg = new Color(0.894f, 0.910f, 0.929f, 1f);
+            Color matteCard = new Color(0.953f, 0.961f, 0.973f, 1f);
+
+            SetImage(canvas, "Background", matteBg);
             SetImage(canvas, "Header", AppHead);
-            AddBottomRule(canvas, "Header", "Header_Rule", new Color(0.400f, 0.560f, 0.720f, 0.55f), 2f);
+            AddBottomRule(canvas, "Header", "Header_Rule", new Color(0.320f, 0.480f, 0.650f, 0.60f), 2f);
             SetTextColor(canvas, "Header_Title", Color.white);
             SetTextColor(canvas, "Header_Close", new Color(0.900f, 0.930f, 0.960f, 1f));
             SetTextColor(canvas, "Header_Sub", new Color(0.780f, 0.850f, 0.900f, 1f));
-            StyleText(canvas, "Header_Title", skin.SansBold, 15, Color.white, TextAnchor.MiddleLeft, 1f, true, 10, 15);
+            StyleText(canvas, "Header_Title", skin.SansBold, 16, Color.white, TextAnchor.MiddleLeft, 1f, true, 11, 16);
             StyleText(canvas, "Header_Close", skin.SansBold, 15, new Color(0.900f, 0.930f, 0.960f, 1f), TextAnchor.MiddleCenter, 1f, true, 10, 15);
-            StyleText(canvas, "Header_Sub", skin.Sans, 8, new Color(0.780f, 0.850f, 0.900f, 1f), TextAnchor.MiddleLeft, 1f, true, 6, 8);
+            StyleText(canvas, "Header_Sub", skin.Sans, 10, new Color(0.780f, 0.850f, 0.900f, 1f), TextAnchor.MiddleLeft, 1f, true, 8, 10);
 
-            SetImage(canvas, "Subheader", AppPanel);
-            SetTextColor(canvas, "Pagu_Label", AppTextDim);
-            SetTextColor(canvas, "Pagu_Value", AppText);
-            StyleText(canvas, "Pagu_Label", skin.Sans, 9, AppTextDim, TextAnchor.MiddleLeft, 1f, true, 7, 9);
-            StyleText(canvas, "Pagu_Value", skin.SansBold, 20, AppText, TextAnchor.MiddleLeft, 1f, true, 13, 20);
+            SetImage(canvas, "Subheader", matteCard);
+            StyleText(canvas, "Pagu_Label", skin.SansBold, 10, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 8, 10);
+            StyleText(canvas, "Pagu_Value", skin.MonoBold, 21, AppText, TextAnchor.MiddleLeft, 1f, true, 14, 21);
 
-            SetPanel(canvas, "Status_Pill", new Color(0.850f, 0.930f, 0.865f, 1f), skin.PanelSmall, Image.Type.Sliced);
-            SetTextColor(canvas, "Status_Text", AppGreen);
-            StyleText(canvas, "Status_Text", skin.SansBold, 9, AppGreen, TextAnchor.MiddleCenter, 1f, true, 7, 9);
+            SetPanel(canvas, "Status_Pill", AppGreenBg, skin.PanelSmall, Image.Type.Sliced);
+            StyleText(canvas, "Status_Text", skin.SansBold, 10, AppGreenText, TextAnchor.MiddleCenter, 1f, true, 8, 10);
 
             SetImage(canvas, "Divider", AppGrid);
-            SetTextColor(canvas, "Section_Label", AppText);
-            StyleText(canvas, "Section_Label", skin.SansBold, 9, AppText, TextAnchor.MiddleLeft, 1f, true, 7, 9);
+            StyleText(canvas, "Section_Label", skin.SansBold, 10, AppText, TextAnchor.MiddleLeft, 1f, true, 8, 10);
+
+            // Ganti 4 bulatan pastel dengan bar penanda vertikal ramping agar tidak terkesan UI SaaS
+            Color[] rowColors =
+            {
+                AppRed,
+                new Color(0.780f, 0.470f, 0.100f, 1f),
+                AppGreenText,
+                AppAccent
+            };
 
             for (var i = 0; i < 4; i++)
             {
-                SetTextColor(canvas, "Row_Title_" + i, AppText);
-                SetTextColor(canvas, "Row_Sub_" + i, AppTextDim);
-                SetTextColor(canvas, "Row_Amount_" + i, AppText);
-                StyleText(canvas, "Row_Title_" + i, skin.Sans, 11, AppText, TextAnchor.MiddleLeft, 1f, true, 8, 11);
-                StyleText(canvas, "Row_Sub_" + i, skin.Sans, 8, AppTextDim, TextAnchor.MiddleLeft, 1f, true, 6, 8);
-                StyleText(canvas, "Row_Amount_" + i, skin.SansBold, 10, AppText, TextAnchor.MiddleRight, 1f, true, 7, 10);
+                float yBar = -182f - i * 62f;
+                SetRect(canvas, "Row_Icon_" + i, new Vector2(24f, yBar), new Vector2(5f, 32f));
+                Image barImg = SetImage(canvas, "Row_Icon_" + i, rowColors[i]);
+                if (barImg != null)
+                {
+                    barImg.sprite = null;
+                    barImg.type = Image.Type.Simple;
+                }
+
+                StyleText(canvas, "Row_Title_" + i, skin.SansBold, 12, AppText, TextAnchor.MiddleLeft, 1f, true, 9, 12);
+                StyleText(canvas, "Row_Sub_" + i, skin.Sans, 9, AppTextSub, TextAnchor.MiddleLeft, 1f, true, 7, 9);
+                StyleText(canvas, "Row_Amount_" + i, skin.MonoBold, 11, AppText, TextAnchor.MiddleRight, 1f, true, 8, 11);
                 SetImage(canvas, "Row_Line_" + i, AppGrid);
             }
 
-            SetImage(canvas, "Row_Icon_0", AppRed);
-            SetImage(canvas, "Row_Icon_1", new Color(0.780f, 0.470f, 0.100f, 1f));
-            SetImage(canvas, "Row_Icon_2", AppGreen);
-            SetImage(canvas, "Row_Icon_3", AppAccent);
+            SetPanel(canvas, "Map_Panel", matteCard, skin.PanelSmall, Image.Type.Sliced);
+            StyleText(canvas, "Map_Title", skin.SansBold, 10, AppText, TextAnchor.MiddleLeft, 1f, true, 8, 10);
+            SetImage(canvas, "Map_Land", new Color(0.840f, 0.880f, 0.820f, 1f));
+            SetImage(canvas, "Map_Land_2", new Color(0.780f, 0.835f, 0.755f, 1f));
+            SetImage(canvas, "Map_Land_3", new Color(0.810f, 0.860f, 0.785f, 1f));
+            SetImage(canvas, "Hotspot_Glow_0", new Color(0.880f, 0.250f, 0.220f, 0.22f));
+            for (var h = 0; h < 5; h++)
+            {
+                SetImage(canvas, "Hotspot_" + h, AppRed);
+            }
 
-            SetPanel(canvas, "Map_Panel", AppPanel, skin.PanelSmall, Image.Type.Sliced);
-            SetTextColor(canvas, "Map_Title", AppText);
-            StyleText(canvas, "Map_Title", skin.SansBold, 9, AppText, TextAnchor.MiddleLeft, 1f, true, 7, 9);
-            SetImage(canvas, "Map_Land", new Color(0.880f, 0.910f, 0.855f, 1f));
-            SetImage(canvas, "Map_Land_2", new Color(0.820f, 0.865f, 0.790f, 1f));
-            SetImage(canvas, "Map_Land_3", new Color(0.850f, 0.890f, 0.820f, 1f));
-            SetImage(canvas, "Hotspot_Glow_0", new Color(0.950f, 0.280f, 0.250f, 0.20f));
-            SetImage(canvas, "Hotspot_0", AppRed);
-            SetImage(canvas, "Hotspot_1", AppRed);
-            SetImage(canvas, "Hotspot_2", AppRed);
-            SetImage(canvas, "Hotspot_3", AppRed);
-            SetImage(canvas, "Hotspot_4", AppRed);
-            SetTextColor(canvas, "Map_Label", AppTextDim);
-            SetTextColor(canvas, "Legend_Text", AppTextDim);
-            StyleText(canvas, "Map_Label", skin.Sans, 8, AppTextDim, TextAnchor.MiddleCenter, 1f, true, 6, 8);
-            StyleText(canvas, "Legend_Text", skin.Sans, 8, AppTextDim, TextAnchor.MiddleLeft, 1f, true, 6, 8);
+            StyleText(canvas, "Map_Label", skin.SansBold, 9, AppTextSub, TextAnchor.MiddleCenter, 1f, true, 7, 9);
+            StyleText(canvas, "Legend_Text", skin.Sans, 9, AppTextSub, TextAnchor.MiddleLeft, 1f, true, 7, 9);
             SetImage(canvas, "Legend_Dot", AppRed);
 
             SetImage(canvas, "Footer_Line", AppGrid);
-            SetTextColor(canvas, "Footer_Text", AppTextDim);
-            StyleText(canvas, "Footer_Text", skin.Sans, 8, AppTextDim, TextAnchor.MiddleLeft, 1f, true, 6, 8);
+            SetText(canvas, "Footer_Text", "BPKAD PROV. KALTENG  \u2022  MODUL BTT 2025", AppTextSub);
+            StyleText(canvas, "Footer_Text", skin.SansBold, 9, AppTextSub, TextAnchor.MiddleLeft, 1f, true, 7, 9);
+
+            BuildWorldXpOverlay(canvas, skin);
         }
 
         private static void RecolorMonitorScreenMaterial()
@@ -569,16 +1131,123 @@ namespace FiveDaysOfHaze.Editor
 
             if (screen.HasProperty("_BaseColor"))
             {
-                screen.SetColor("_BaseColor", new Color(0.860f, 0.865f, 0.850f, 1f));
+                screen.SetColor("_BaseColor", new Color(0.840f, 0.855f, 0.870f, 1f));
             }
 
             if (screen.HasProperty("_EmissionColor"))
             {
-                screen.SetColor("_EmissionColor", new Color(0.020f, 0.025f, 0.030f, 1f));
+                screen.SetColor("_EmissionColor", new Color(0.018f, 0.022f, 0.028f, 1f));
                 screen.DisableKeyword("_EMISSION");
             }
 
             EditorUtility.SetDirty(screen);
+        }
+
+        private static void StyleDarkHudPanel(GameObject canvas, string panelName, UiSkin skin)
+        {
+            Transform panel = FindDeep(canvas.transform, panelName);
+            if (panel == null)
+            {
+                return;
+            }
+
+            Image img = panel.GetComponent<Image>();
+            if (img != null)
+            {
+                img.sprite = skin.PanelSmall;
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = 1f;
+                img.color = HudBg;
+                EditorUtility.SetDirty(img);
+            }
+
+            ClearEffects(panel.gameObject);
+            RemoveChild(panel, "Outline");
+            RemoveChild(panel, "Top_Accent");
+            RemoveChild(panel, "Prompt_Accent");
+            RemoveChild(panel, "Margin_Rule");
+            RemoveChild(panel, "Paper_Grain");
+
+            Outline outline = panel.gameObject.AddComponent<Outline>();
+            outline.effectColor = HudBorder;
+            outline.effectDistance = new Vector2(1f, -1f);
+            outline.useGraphicAlpha = true;
+
+            Shadow shadow = panel.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.35f);
+            shadow.effectDistance = new Vector2(0f, -2f);
+            shadow.useGraphicAlpha = true;
+        }
+
+        private static void RebuildCrosshair(GameObject canvas, UiSkin skin)
+        {
+            Transform crosshair = FindDeep(canvas.transform, "Crosshair");
+            if (crosshair == null)
+            {
+                return;
+            }
+
+            RemoveChild(crosshair, "Crosshair_Shadow");
+            RemoveChild(crosshair, "Crosshair_Dot");
+            RemoveChild(crosshair, "Crosshair_H");
+            RemoveChild(crosshair, "Crosshair_V");
+
+            GameObject dot = AddImage(crosshair, "Crosshair_Dot", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(5f, 5f), new Color(0.960f, 0.950f, 0.920f, 0.90f), skin.Circle, Image.Type.Simple);
+            Outline outline = dot.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.65f);
+            outline.effectDistance = new Vector2(1f, -1f);
+            outline.useGraphicAlpha = true;
+        }
+
+        private static void StyleKeycap(GameObject canvas, UiSkin skin)
+        {
+            Transform key = FindDeep(canvas.transform, "Tab_Key");
+            if (key == null)
+            {
+                return;
+            }
+
+            Image img = key.GetComponent<Image>();
+            if (img != null)
+            {
+                img.sprite = skin.PanelSmall;
+                img.type = Image.Type.Sliced;
+                img.color = HudKeyBg;
+                EditorUtility.SetDirty(img);
+            }
+
+            ClearEffects(key.gameObject);
+            Outline outline = key.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.450f, 0.500f, 0.580f, 0.85f);
+            outline.effectDistance = new Vector2(1f, -1f);
+            outline.useGraphicAlpha = true;
+
+            foreach (Text text in key.GetComponentsInChildren<Text>(true))
+            {
+                text.font = skin.MonoBold;
+                text.fontSize = 11;
+                text.color = HudText;
+                EditorUtility.SetDirty(text);
+            }
+        }
+
+        private static void AddBoxOutline(GameObject canvas, string targetName, Color color)
+        {
+            Transform t = FindDeep(canvas.transform, targetName);
+            if (t == null)
+            {
+                return;
+            }
+
+            Outline existing = t.GetComponent<Outline>();
+            if (existing == null)
+            {
+                existing = t.gameObject.AddComponent<Outline>();
+            }
+
+            existing.effectColor = color;
+            existing.effectDistance = new Vector2(1f, -1f);
+            existing.useGraphicAlpha = true;
         }
 
         private static void AddBottomRule(GameObject canvas, string parentName, string ruleName, Color color, float height)
@@ -590,7 +1259,7 @@ namespace FiveDaysOfHaze.Editor
             }
 
             RemoveChild(parent, ruleName);
-            AddImage(parent, ruleName, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, height), color);
+            AddImage(parent, ruleName, Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, height), color);
         }
 
         private static void AddPaperGrain(Transform paper, UiSkin skin, float alpha, Rect uv)
@@ -605,32 +1274,15 @@ namespace FiveDaysOfHaze.Editor
             grain.transform.SetSiblingIndex(0);
         }
 
-        private static void AddSignBox(Transform paper, UiSkin skin)
-        {
-            RemoveChild(paper, "Sign_Box_Fill");
-            RemoveChild(paper, "Sign_Box");
-
-            GameObject fill = AddImage(paper, "Sign_Box_Fill", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(22f, -560f), new Vector2(366f, 88f), new Color(0.940f, 0.910f, 0.845f, 0.28f), skin.PanelSmall, Image.Type.Sliced);
-            fill.transform.SetSiblingIndex(5);
-
-            if (skin.PanelOutline == null)
-            {
-                return;
-            }
-
-            GameObject box = AddImage(paper, "Sign_Box", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(22f, -560f), new Vector2(366f, 88f), new Color(0.420f, 0.380f, 0.300f, 0.32f), skin.PanelOutline, Image.Type.Sliced);
-            box.transform.SetSiblingIndex(6);
-        }
-
         private static void AddPaperEdges(Transform paper)
         {
             RemoveChild(paper, "Paper_Edge_Left");
             RemoveChild(paper, "Paper_Edge_Right");
             RemoveChild(paper, "Paper_Edge_Bottom");
 
-            AddImage(paper, "Paper_Edge_Left", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(14f, 0f), new Color(0f, 0f, 0f, 0.07f)).transform.SetSiblingIndex(2);
-            AddImage(paper, "Paper_Edge_Right", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(14f, 0f), new Color(0f, 0f, 0f, 0.07f)).transform.SetSiblingIndex(3);
-            AddImage(paper, "Paper_Edge_Bottom", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 12f), new Color(0f, 0f, 0f, 0.08f)).transform.SetSiblingIndex(4);
+            AddImage(paper, "Paper_Edge_Left", Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(10f, 0f), new Color(0f, 0f, 0f, 0.045f)).transform.SetSiblingIndex(1);
+            AddImage(paper, "Paper_Edge_Right", new Vector2(1f, 0f), Vector2.one, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(10f, 0f), new Color(0f, 0f, 0f, 0.045f)).transform.SetSiblingIndex(2);
+            AddImage(paper, "Paper_Edge_Bottom", Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 10f), new Color(0f, 0f, 0f, 0.055f)).transform.SetSiblingIndex(3);
         }
 
         private static void AddLetterheadRule(GameObject canvas)
@@ -645,9 +1297,9 @@ namespace FiveDaysOfHaze.Editor
             RemoveChild(band, "Letterhead_InnerRule");
             RemoveChild(band, "Letterhead_Accent");
 
-            AddImage(band, "Letterhead_GoldRule", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 2f), Navy);
-            AddImage(band, "Letterhead_InnerRule", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 5f), new Vector2(0f, 1f), Gold);
-            AddImage(band, "Letterhead_Accent", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(3f, 36f), Gold);
+            // Garis ganda resmi Tata Naskah Dinas (tebal + tipis sejajar margin surat)
+            AddImage(band, "Letterhead_GoldRule", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 3f), new Vector2(-128f, 3f), Ink);
+            AddImage(band, "Letterhead_InnerRule", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(-128f, 1f), Ink);
         }
 
         private static void AddDocumentRule(GameObject canvas, string name, float x, float y, float width, float height, Color color)
@@ -674,16 +1326,7 @@ namespace FiveDaysOfHaze.Editor
             RemoveChild(stamp, "Stamp_InnerBottom");
             RemoveChild(stamp, "Stamp_InnerLeft");
             RemoveChild(stamp, "Stamp_InnerRight");
-            AddImage(stamp, "Stamp_InnerTop", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -7f), new Vector2(-14f, 1f), new Color(0.095f, 0.290f, 0.545f, 0.55f));
-            AddImage(stamp, "Stamp_InnerBottom", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 7f), new Vector2(-14f, 1f), new Color(0.095f, 0.290f, 0.545f, 0.55f));
-            AddImage(stamp, "Stamp_InnerLeft", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(7f, 0f), new Vector2(1f, -14f), new Color(0.095f, 0.290f, 0.545f, 0.55f));
-            AddImage(stamp, "Stamp_InnerRight", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(-7f, 0f), new Vector2(1f, -14f), new Color(0.095f, 0.290f, 0.545f, 0.55f));
             RemoveChild(stamp, "Stamp_Grime");
-            if (skin.PaperTexture != null)
-            {
-                RawImage grime = AddRawImage(stamp, "Stamp_Grime", skin.PaperTexture, new Color(1f, 1f, 1f, 0.10f), new Rect(0f, 0f, 1f, 1f));
-                grime.transform.SetAsLastSibling();
-            }
         }
 
         private static void AddButtonDepth(GameObject canvas, string name, Color outlineColor)
@@ -700,120 +1343,17 @@ namespace FiveDaysOfHaze.Editor
                 return;
             }
 
-            Shadow shadow = img.GetComponent<Shadow>();
-            if (shadow == null)
-            {
-                shadow = img.gameObject.AddComponent<Shadow>();
-            }
+            ClearEffects(img.gameObject);
 
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.45f);
-            shadow.effectDistance = new Vector2(0f, -3f);
+            Shadow shadow = img.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.25f);
+            shadow.effectDistance = new Vector2(0f, -2f);
             shadow.useGraphicAlpha = true;
 
-            Outline outline = img.GetComponent<Outline>();
-            if (outline == null)
-            {
-                outline = img.gameObject.AddComponent<Outline>();
-            }
-
+            Outline outline = img.gameObject.AddComponent<Outline>();
             outline.effectColor = outlineColor;
             outline.effectDistance = new Vector2(1f, -1f);
             outline.useGraphicAlpha = true;
-        }
-
-        private static void AddMemoPad(Transform panel, UiSkin skin)
-        {
-            RemoveChild(panel, "Phone_Ruled");
-            RemoveChild(panel, "Phone_PaperGrain");
-            RemoveChild(panel, "Phone_MarginLine");
-            RemoveChild(panel, "Phone_Clip");
-            RemoveChild(panel, "Phone_Clip_Highlight");
-
-            if (skin.Ruled != null)
-            {
-                RawImage ruled = AddRawImage(panel, "Phone_Ruled", skin.Ruled, new Color(1f, 1f, 1f, 0.32f), new Rect(0f, 0f, 1f, 23f));
-                ruled.transform.SetSiblingIndex(0);
-            }
-
-            if (skin.PaperTexture != null)
-            {
-                RawImage grain = AddRawImage(panel, "Phone_PaperGrain", skin.PaperTexture, new Color(1f, 1f, 1f, 0.16f), new Rect(0f, 0f, 1.3f, 1.1f));
-                grain.transform.SetSiblingIndex(1);
-            }
-
-            AddImage(panel, "Phone_MarginLine", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -148f), new Vector2(2f, 470f), new Color(0.620f, 0.150f, 0.150f, 0.22f)).transform.SetSiblingIndex(2);
-
-            GameObject clip = AddImage(panel, "Phone_Clip", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, 1f), new Vector2(92f, 16f), new Color(0.120f, 0.140f, 0.155f, 1f), skin.PanelSmall, Image.Type.Sliced);
-            clip.transform.SetAsLastSibling();
-            AddImage(clip.transform, "Phone_Clip_Highlight", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -3f), new Vector2(-16f, 3f), new Color(1f, 1f, 1f, 0.16f));
-        }
-
-        private static void AddCallerPortrait(GameObject canvas, UiSkin skin)
-        {
-            Transform panel = FindDeep(canvas.transform, "Phone_Panel");
-            if (panel == null || skin.Silhouette == null)
-            {
-                return;
-            }
-
-            RemoveChild(panel, "Caller_Photo_Frame");
-            RemoveChild(panel, "Caller_Photo_Ring");
-            RemoveChild(panel, "Caller_Photo_Bg");
-            RemoveChild(panel, "Caller_Silhouette");
-
-            GameObject frame = AddImage(panel, "Caller_Photo_Frame", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(32f, -62f), new Vector2(48f, 48f), Navy, skin.PanelSmall, Image.Type.Sliced);
-            frame.transform.SetSiblingIndex(3);
-            AddImage(panel, "Caller_Photo_Bg", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(35f, -65f), new Vector2(42f, 42f), new Color(0.900f, 0.870f, 0.790f, 1f), skin.Circle, Image.Type.Simple).transform.SetSiblingIndex(4);
-            AddImage(panel, "Caller_Silhouette", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(37f, -67f), new Vector2(38f, 38f), Color.white, skin.Silhouette, Image.Type.Simple).transform.SetSiblingIndex(5);
-        }
-
-        private static void StyleChoice(GameObject canvas, UiSkin skin, string row, string number, string main, string sub, Color accent)
-        {
-            SetText(canvas, row + "_Main", main, Ink);
-            SetText(canvas, row + "_Sub", sub, Muted);
-            SetText(canvas, row + "_Num", number, Color.white);
-            SetPanel(canvas, row, new Color(0.965f, 0.950f, 0.910f, 1f), skin.PanelSmall, Image.Type.Sliced);
-            SetImage(canvas, row + "_NumBg", accent, skin.Circle, Image.Type.Simple);
-            SetTextColor(canvas, row + "_Num", Color.white);
-            SetTextColor(canvas, row + "_Main", Ink);
-            SetTextColor(canvas, row + "_Sub", Muted);
-            SetTextColor(canvas, row + "_Chevron", accent);
-
-            StyleText(canvas, row + "_Main", skin.SansBold, 17, Ink, TextAnchor.MiddleLeft, 1f, true, 11, 17);
-            StyleText(canvas, row + "_Sub", skin.Mono, 10, Muted, TextAnchor.MiddleLeft, 1f, true, 8, 10);
-            StyleText(canvas, row + "_Num", skin.MonoBold, 17, Color.white, TextAnchor.MiddleCenter, 1f, true, 11, 17);
-            StyleText(canvas, row + "_Chevron", skin.SansBold, 20, accent, TextAnchor.MiddleRight, 1f, true, 12, 20);
-
-            Transform rowTransform = FindDeep(canvas.transform, row);
-            if (rowTransform != null)
-            {
-                RemoveChild(rowTransform, row + "_Tab");
-                AddImage(rowTransform, row + "_Tab", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(6f, 0f), accent).transform.SetSiblingIndex(0);
-
-                Image img = rowTransform.GetComponent<Image>();
-                if (img != null)
-                {
-                    Shadow shadow = img.GetComponent<Shadow>();
-                    if (shadow == null)
-                    {
-                        shadow = img.gameObject.AddComponent<Shadow>();
-                    }
-
-                    shadow.effectColor = new Color(0f, 0f, 0f, 0.25f);
-                    shadow.effectDistance = new Vector2(0f, -2f);
-                    shadow.useGraphicAlpha = true;
-
-                    Outline outline = img.GetComponent<Outline>();
-                    if (outline == null)
-                    {
-                        outline = img.gameObject.AddComponent<Outline>();
-                    }
-
-                    outline.effectColor = new Color(0.045f, 0.125f, 0.225f, 0.18f);
-                    outline.effectDistance = new Vector2(1f, -1f);
-                    outline.useGraphicAlpha = true;
-                }
-            }
         }
 
         private static void AddWindowFrame(GameObject canvas, UiSkin skin)
@@ -836,18 +1376,474 @@ namespace FiveDaysOfHaze.Editor
             RemoveChild(canvas.transform, "Window_Shadow");
             RemoveChild(canvas.transform, "Window_Border");
 
-            RectTransform termRect = terminal.GetComponent<RectTransform>();
-            Vector2 position = termRect.anchoredPosition;
-            Vector2 size = termRect.sizeDelta;
+            ClearEffects(terminal.gameObject);
+            Outline outline = terminal.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.059f, 0.153f, 0.267f, 0.75f);
+            outline.effectDistance = new Vector2(2f, -2f);
+            outline.useGraphicAlpha = true;
 
-            GameObject shadow = AddImage(canvas.transform, "Window_Shadow", termRect.anchorMin, termRect.anchorMax, termRect.pivot, position + new Vector2(0f, -10f), size + new Vector2(20f, 20f), new Color(0f, 0f, 0f, 0.42f), skin.PanelRounded, Image.Type.Sliced);
-            shadow.transform.SetSiblingIndex(terminal.GetSiblingIndex());
+            Shadow shadow = terminal.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.50f);
+            shadow.effectDistance = new Vector2(0f, -8f);
+            shadow.useGraphicAlpha = true;
+        }
 
-            if (skin.PanelOutline != null)
+        private static void WrapSipdInXpBrowser(GameObject canvas, UiSkin skin)
+        {
+            Transform terminal = FindDeep(canvas.transform, "Monitor_Terminal");
+            if (terminal == null)
             {
-                GameObject border = AddImage(canvas.transform, "Window_Border", termRect.anchorMin, termRect.anchorMax, termRect.pivot, position, size + new Vector2(2f, 2f), new Color(0.220f, 0.245f, 0.270f, 0.55f), skin.PanelOutline, Image.Type.Sliced);
-                border.transform.SetSiblingIndex(terminal.GetSiblingIndex());
+                return;
             }
+
+            terminal.SetParent(canvas.transform, false);
+            RemoveChild(canvas.transform, "XP_Sipd_Window");
+
+            // Bingkai jendela Internet Explorer klasik Windows XP
+            GameObject win = AddImage(canvas.transform, "XP_Sipd_Window", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 21f), new Vector2(1456f, 756f), new Color(0.925f, 0.914f, 0.847f, 1f));
+            Outline border = win.AddComponent<Outline>();
+            border.effectColor = new Color(0.000f, 0.329f, 0.890f, 1f);
+            border.effectDistance = new Vector2(3f, -3f);
+            Shadow shadow = win.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.45f);
+            shadow.effectDistance = new Vector2(4f, -6f);
+
+            // Title bar Luna biru klasik XP (34px)
+            AddImage(win.transform, "TitleBar", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 34f), new Color(0.035f, 0.353f, 0.886f, 1f));
+            AddImage(win.transform, "TitleBar_Sheen", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 4f), new Color(0.240f, 0.585f, 1.000f, 1f));
+            if (skin.XpIconSipd != null)
+            {
+                AddImage(win.transform, "TitleIcon", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(10f, -6f), new Vector2(22f, 22f), Color.white, skin.XpIconSipd, Image.Type.Simple);
+            }
+
+            AddPortalText(win.transform, "TitleText", "SIPD Kalteng \u2014 Sistem Informasi Pemerintah Daerah - Microsoft Internet Explorer", new Vector2(40f, 0f), new Vector2(1240f, 34f), skin.SansBold, 14, Color.white, TextAnchor.MiddleLeft);
+
+            // Tombol Minimize (_) klasik XP
+            GameObject minGo = AddImage(win.transform, "Btn_Sipd_Min", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-42f, -4f), new Vector2(26f, 26f), new Color(0.140f, 0.420f, 0.870f, 1f), skin.PanelSmall, Image.Type.Sliced);
+            minGo.GetComponent<Image>().raycastTarget = true;
+            Outline minOutline = minGo.AddComponent<Outline>();
+            minOutline.effectColor = Color.white;
+            minOutline.effectDistance = new Vector2(1f, -1f);
+            Button minBtn = minGo.AddComponent<Button>();
+            minBtn.targetGraphic = minGo.GetComponent<Image>();
+            AddPortalText(minGo.transform, "Label", "_", Vector2.zero, new Vector2(26f, 22f), skin.SansBold, 15, Color.white, TextAnchor.MiddleCenter);
+
+            // Tombol Close (X) merah klasik XP
+            GameObject closeGo = AddImage(win.transform, "Btn_Sipd_Close", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-10f, -4f), new Vector2(26f, 26f), new Color(0.843f, 0.247f, 0.165f, 1f), skin.PanelSmall, Image.Type.Sliced);
+            closeGo.GetComponent<Image>().raycastTarget = true;
+            Outline closeOutline = closeGo.AddComponent<Outline>();
+            closeOutline.effectColor = Color.white;
+            closeOutline.effectDistance = new Vector2(1f, -1f);
+            Button closeBtn = closeGo.AddComponent<Button>();
+            closeBtn.targetGraphic = closeGo.GetComponent<Image>();
+            AddPortalText(closeGo.transform, "Label", "X", Vector2.zero, new Vector2(26f, 26f), skin.SansBold, 14, Color.white, TextAnchor.MiddleCenter);
+
+            // Address Bar IE klasik XP (#ECE9D8)
+            AddImage(win.transform, "AddressStrip", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -34f), new Vector2(0f, 30f), new Color(0.925f, 0.914f, 0.847f, 1f));
+            AddPortalText(win.transform, "AddressLabel", "Address", new Vector2(12f, -34f), new Vector2(64f, 30f), skin.Sans, 12, new Color(0.28f, 0.28f, 0.28f, 1f), TextAnchor.MiddleLeft);
+            GameObject urlBox = AddImage(win.transform, "UrlBox", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(26f, -38f), new Vector2(-86f, 22f), Color.white);
+            Outline urlOutline = urlBox.AddComponent<Outline>();
+            urlOutline.effectColor = new Color(0.50f, 0.62f, 0.74f, 1f);
+            urlOutline.effectDistance = new Vector2(1f, -1f);
+            AddPortalText(urlBox.transform, "UrlText", "http://sipd.kalteng.go.id/bpbd/btt-karhutla", new Vector2(10f, 0f), new Vector2(1000f, 22f), skin.Sans, 12, Ink, TextAnchor.MiddleLeft);
+
+            // Tempatkan Monitor_Terminal di dalam viewport browser XP
+            terminal.SetParent(win.transform, false);
+            if (terminal is RectTransform termRt)
+            {
+                termRt.anchorMin = new Vector2(0.5f, 0f);
+                termRt.anchorMax = new Vector2(0.5f, 0f);
+                termRt.pivot = new Vector2(0.5f, 0f);
+                termRt.anchoredPosition = new Vector2(0f, 3f);
+                termRt.localScale = new Vector3(0.964f, 0.838f, 1f);
+                EditorUtility.SetDirty(termRt);
+            }
+
+            terminal.gameObject.SetActive(true);
+            win.SetActive(false);
+            EditorUtility.SetDirty(win);
+        }
+
+        private static void BuildWorldXpOverlay(GameObject worldCanvas, UiSkin skin)
+        {
+            RemoveChild(worldCanvas.transform, "World_XP_Overlay");
+
+            GameObject overlay = new GameObject("World_XP_Overlay", typeof(RectTransform));
+            overlay.transform.SetParent(worldCanvas.transform, false);
+            RectTransform rt = (RectTransform)overlay.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            GameObject wp = new GameObject("Wallpaper", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+            wp.transform.SetParent(overlay.transform, false);
+            RectTransform wpRt = (RectTransform)wp.transform;
+            wpRt.anchorMin = Vector2.zero;
+            wpRt.anchorMax = Vector2.one;
+            wpRt.offsetMin = new Vector2(0f, 26f);
+            wpRt.offsetMax = Vector2.zero;
+            RawImage wpImg = wp.GetComponent<RawImage>();
+            wpImg.texture = skin.XpWallpaper;
+            wpImg.color = new Color(0.92f, 0.94f, 0.96f, 1f);
+            wpImg.raycastTarget = false;
+
+            if (skin.XpIconSipd != null)
+            {
+                AddImage(overlay.transform, "Icon_SIPD", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(22f, -22f), new Vector2(38f, 38f), Color.white, skin.XpIconSipd, Image.Type.Simple);
+                AddPortalText(overlay.transform, "Icon_SIPD_Label", "SIPD Kalteng", new Vector2(10f, -62f), new Vector2(66f, 16f), skin.SansBold, 9, Color.white, TextAnchor.UpperCenter);
+            }
+
+            if (skin.XpIconFolder != null)
+            {
+                AddImage(overlay.transform, "Icon_Folder", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(22f, -92f), new Vector2(36f, 36f), Color.white, skin.XpIconFolder, Image.Type.Simple);
+                AddPortalText(overlay.transform, "Icon_Folder_Label", "BPKAD", new Vector2(10f, -130f), new Vector2(66f, 16f), skin.SansBold, 9, Color.white, TextAnchor.UpperCenter);
+            }
+
+            // Taskbar XP di layar meja
+            GameObject tb = AddImage(overlay.transform, "Taskbar", Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 26f), new Color(0.141f, 0.365f, 0.835f, 1f));
+            AddImage(tb.transform, "StartBtn", Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(76f, 0f), new Color(0.215f, 0.575f, 0.220f, 1f));
+            AddPortalText(tb.transform, "StartTxt", "start", new Vector2(14f, 0f), new Vector2(56f, 26f), skin.SansBold, 11, Color.white, TextAnchor.MiddleLeft);
+            AddImage(tb.transform, "Tray", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(72f, 0f), new Color(0.070f, 0.560f, 0.900f, 1f));
+        }
+
+        private static void BuildXpDesktop(GameObject canvas, UiSkin skin)
+        {
+            RemoveChild(canvas.transform, "XP_Desktop_Root");
+
+            GameObject root = new GameObject("XP_Desktop_Root", typeof(RectTransform));
+            root.transform.SetParent(canvas.transform, false);
+            RectTransform rootRt = (RectTransform)root.transform;
+            rootRt.anchorMin = new Vector2(0.5f, 0.5f);
+            rootRt.anchorMax = new Vector2(0.5f, 0.5f);
+            rootRt.pivot = new Vector2(0.5f, 0.5f);
+            rootRt.anchoredPosition = Vector2.zero;
+            rootRt.sizeDelta = new Vector2(1500f, 820f);
+
+            Transform terminalTf = FindDeep(canvas.transform, "Monitor_Terminal");
+            if (terminalTf != null)
+            {
+                root.transform.SetSiblingIndex(terminalTf.GetSiblingIndex());
+            }
+
+            // Bingkai monitor luar tipis
+            Outline outerOutline = root.AddComponent<Outline>();
+            outerOutline.effectColor = new Color(0.12f, 0.16f, 0.22f, 1f);
+            outerOutline.effectDistance = new Vector2(3f, -3f);
+
+            // Wallpaper bukit hijau & langit biru gaya Windows XP
+            GameObject wpGo = new GameObject("XP_Wallpaper", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+            wpGo.transform.SetParent(root.transform, false);
+            RectTransform wpRt = (RectTransform)wpGo.transform;
+            wpRt.anchorMin = Vector2.zero;
+            wpRt.anchorMax = Vector2.one;
+            wpRt.offsetMin = new Vector2(0f, 42f);
+            wpRt.offsetMax = Vector2.zero;
+            RawImage wpImg = wpGo.GetComponent<RawImage>();
+            wpImg.texture = skin.XpWallpaper;
+            wpImg.color = Color.white;
+            wpImg.raycastTarget = false;
+
+            // Ikon Desktop: transparan hingga disorot, seperti Windows XP asli
+            AddDesktopIcon(root.transform, "Icon_SIPD", new Vector2(34f, -32f), "SIPD Kalteng\n(BTT)", skin.XpIconSipd, skin);
+            AddDesktopIcon(root.transform, "Icon_Folder", new Vector2(34f, -158f), "Catatan\nBPKAD", skin.XpIconFolder, skin);
+            AddDesktopIcon(root.transform, "Icon_Trash", new Vector2(1372f, -520f), "Recycle Bin", skin.XpIconTrash, skin);
+
+            // Balon notifikasi kuning pucat klasik Windows XP (#FFFFE1) di atas System Tray
+            GameObject balloon = AddImage(root.transform, "XP_Tray_Balloon", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-14f, 54f), new Vector2(340f, 76f), new Color(1.000f, 1.000f, 0.882f, 1f), skin.PanelSmall, Image.Type.Sliced);
+            Outline bOutline = balloon.AddComponent<Outline>();
+            bOutline.effectColor = new Color(0.18f, 0.18f, 0.18f, 1f);
+            bOutline.effectDistance = new Vector2(1f, -1f);
+            Shadow bShadow = balloon.AddComponent<Shadow>();
+            bShadow.effectColor = new Color(0f, 0f, 0f, 0.30f);
+            bShadow.effectDistance = new Vector2(2f, -2f);
+            AddPortalText(balloon.transform, "Title", "Portal SIPD Siap Digunakan", new Vector2(14f, -8f), new Vector2(280f, 20f), skin.SansBold, 13, Ink, TextAnchor.MiddleLeft);
+            AddPortalText(balloon.transform, "Msg", "Klik ikon SIPD Kalteng di desktop untuk membuka modul anggaran BTT.", new Vector2(14f, -28f), new Vector2(312f, 38f), skin.Sans, 12, InkSoft, TextAnchor.UpperLeft);
+            GameObject bClose = AddImage(balloon.transform, "Btn_Balloon_Close", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-6f, -6f), new Vector2(18f, 18f), new Color(0.92f, 0.90f, 0.78f, 1f));
+            bClose.GetComponent<Image>().raycastTarget = true;
+            Button bBtn = bClose.AddComponent<Button>();
+            bBtn.targetGraphic = bClose.GetComponent<Image>();
+            AddPortalText(bClose.transform, "X", "x", Vector2.zero, new Vector2(18f, 18f), skin.SansBold, 11, InkSoft, TextAnchor.MiddleCenter);
+
+            // Jendela Notepad opsional untuk ikon Catatan BPKAD (nonaktif saat awal)
+            BuildXpNoteWindow(root.transform, skin);
+
+            // Menu Start klasik Windows XP (nonaktif saat awal)
+            BuildXpStartMenu(root.transform, skin);
+
+            // Taskbar Luna biru + tombol Start hijau + System Tray jam WIB
+            BuildXpTaskbar(root.transform, skin);
+        }
+
+        private static void EnsureSceneEventSystem()
+        {
+            EventSystem es = UnityEngine.Object.FindFirstObjectByType<EventSystem>(FindObjectsInactive.Include);
+            if (es == null)
+            {
+                GameObject go = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+                es = go.GetComponent<EventSystem>();
+            }
+
+            StandaloneInputModule legacy = es.GetComponent<StandaloneInputModule>();
+            if (legacy != null)
+            {
+                UnityEngine.Object.DestroyImmediate(legacy);
+            }
+
+            InputSystemUIInputModule module = es.GetComponent<InputSystemUIInputModule>();
+            if (module == null)
+            {
+                module = es.gameObject.AddComponent<InputSystemUIInputModule>();
+            }
+
+            const string inputPath = "Assets/InputSystem_Actions.inputactions";
+            InputActionAsset asset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(inputPath);
+            if (asset != null)
+            {
+                module.actionsAsset = asset;
+                UnityEngine.Object[] subAssets = AssetDatabase.LoadAllAssetsAtPath(inputPath);
+                module.point = FindActionRef(subAssets, "UI/Point");
+                module.leftClick = FindActionRef(subAssets, "UI/Click");
+                module.middleClick = FindActionRef(subAssets, "UI/MiddleClick");
+                module.rightClick = FindActionRef(subAssets, "UI/RightClick");
+                module.scrollWheel = FindActionRef(subAssets, "UI/ScrollWheel");
+                module.move = FindActionRef(subAssets, "UI/Navigate");
+                module.submit = FindActionRef(subAssets, "UI/Submit");
+                module.cancel = FindActionRef(subAssets, "UI/Cancel");
+            }
+            else
+            {
+                module.AssignDefaultActions();
+            }
+
+            EditorUtility.SetDirty(module);
+            EditorUtility.SetDirty(es.gameObject);
+        }
+
+        private static InputActionReference FindActionRef(UnityEngine.Object[] assets, string name)
+        {
+            for (var i = 0; i < assets.Length; i++)
+            {
+                if (assets[i] is InputActionReference r && r.name == name)
+                {
+                    return r;
+                }
+            }
+
+            return null;
+        }
+
+        private static void EnsureAllButtonsRaycastable()
+        {
+            foreach (Button btn in UnityEngine.Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                Graphic g = btn.targetGraphic != null ? btn.targetGraphic : btn.GetComponent<Graphic>();
+                if (g != null && !g.raycastTarget)
+                {
+                    g.raycastTarget = true;
+                    EditorUtility.SetDirty(g);
+                }
+            }
+        }
+
+        private static void HideOverlayCanvases()
+        {
+            string[] overlays = { "Monitor_Canvas", "Document_Canvas", "Phone_Canvas" };
+            for (var i = 0; i < overlays.Length; i++)
+            {
+                GameObject go = FindRoot(overlays[i]);
+                if (go != null && go.activeSelf)
+                {
+                    go.SetActive(false);
+                    EditorUtility.SetDirty(go);
+                }
+            }
+        }
+
+        private static void AddDesktopIcon(Transform parent, string name, Vector2 pos, string label, Sprite iconSprite, UiSkin skin)
+        {
+            GameObject btnGo = AddImage(parent, name, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), pos, new Vector2(104f, 112f), Color.white, skin.PanelSmall, Image.Type.Sliced);
+            Image bgImg = btnGo.GetComponent<Image>();
+            bgImg.raycastTarget = true;
+
+            Button btn = btnGo.AddComponent<Button>();
+            btn.targetGraphic = bgImg;
+            ColorBlock cb = btn.colors;
+            cb.normalColor = new Color(0.192f, 0.416f, 0.773f, 0.01f);
+            cb.highlightedColor = new Color(0.192f, 0.416f, 0.773f, 0.48f);
+            cb.pressedColor = new Color(0.120f, 0.300f, 0.650f, 0.70f);
+            cb.selectedColor = new Color(0.192f, 0.416f, 0.773f, 0.35f);
+            btn.colors = cb;
+
+            if (iconSprite != null)
+            {
+                AddImage(btnGo.transform, "Icon", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(60f, 60f), Color.white, iconSprite, Image.Type.Simple);
+            }
+
+            GameObject lblGo = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            lblGo.transform.SetParent(btnGo.transform, false);
+            RectTransform lblRt = (RectTransform)lblGo.transform;
+            lblRt.anchorMin = new Vector2(0f, 1f);
+            lblRt.anchorMax = new Vector2(1f, 1f);
+            lblRt.pivot = new Vector2(0.5f, 1f);
+            lblRt.anchoredPosition = new Vector2(0f, -72f);
+            lblRt.sizeDelta = new Vector2(-6f, 36f);
+            Text txt = lblGo.GetComponent<Text>();
+            txt.text = label;
+            txt.font = skin.SansBold;
+            txt.fontSize = 13;
+            txt.color = Color.white;
+            txt.alignment = TextAnchor.UpperCenter;
+            txt.lineSpacing = 1.05f;
+            txt.raycastTarget = false;
+
+            Shadow txtShadow = lblGo.AddComponent<Shadow>();
+            txtShadow.effectColor = new Color(0f, 0f, 0f, 0.92f);
+            txtShadow.effectDistance = new Vector2(1f, -1f);
+        }
+
+        private static void BuildXpTaskbar(Transform parent, UiSkin skin)
+        {
+            GameObject taskbar = AddImage(parent, "XP_Taskbar", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 42f), new Color(0.141f, 0.365f, 0.835f, 1f));
+            AddImage(taskbar.transform, "XP_Taskbar_Highlight", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 4f), new Color(0.280f, 0.570f, 0.960f, 1f));
+            AddImage(taskbar.transform, "XP_Taskbar_TopLine", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 1f), new Color(0.080f, 0.240f, 0.620f, 1f));
+
+            // Tombol Start Hijau Klasik XP
+            GameObject startGo = AddImage(taskbar.transform, "XP_StartButton", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(138f, 0f), new Color(0.215f, 0.575f, 0.220f, 1f));
+            startGo.GetComponent<Image>().raycastTarget = true;
+            AddImage(startGo.transform, "Start_TopSheen", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 5f), new Color(0.450f, 0.800f, 0.430f, 1f));
+            AddImage(startGo.transform, "Start_RightBorder", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(2f, 0f), new Color(0.110f, 0.340f, 0.120f, 1f));
+            Button startBtn = startGo.AddComponent<Button>();
+            startBtn.targetGraphic = startGo.GetComponent<Image>();
+
+            if (skin.XpStartLogo != null)
+            {
+                AddImage(startGo.transform, "Start_Logo", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(24f, 24f), Color.white, skin.XpStartLogo, Image.Type.Simple);
+            }
+
+            GameObject startLbl = new GameObject("Start_Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            startLbl.transform.SetParent(startGo.transform, false);
+            RectTransform startLblRt = (RectTransform)startLbl.transform;
+            startLblRt.anchorMin = Vector2.zero;
+            startLblRt.anchorMax = Vector2.one;
+            startLblRt.offsetMin = new Vector2(46f, 0f);
+            startLblRt.offsetMax = new Vector2(-8f, 0f);
+            Text startTxt = startLbl.GetComponent<Text>();
+            startTxt.text = "start";
+            startTxt.font = skin.SansBold;
+            startTxt.fontSize = 20;
+            startTxt.fontStyle = FontStyle.BoldAndItalic;
+            startTxt.color = Color.white;
+            startTxt.alignment = TextAnchor.MiddleLeft;
+            startTxt.raycastTarget = false;
+            Shadow stShadow = startLbl.AddComponent<Shadow>();
+            stShadow.effectColor = new Color(0f, 0.18f, 0f, 0.75f);
+            stShadow.effectDistance = new Vector2(1f, -1f);
+
+            // Tab Aplikasi SIPD di Taskbar (aktif saat SIPD terbuka atau diminimize)
+            GameObject taskBtnGo = AddImage(taskbar.transform, "Task_SIPD_Btn", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(150f, 0f), new Vector2(260f, 30f), new Color(0.105f, 0.275f, 0.680f, 1f), skin.PanelSmall, Image.Type.Sliced);
+            taskBtnGo.GetComponent<Image>().raycastTarget = true;
+            Outline tbOutline = taskBtnGo.AddComponent<Outline>();
+            tbOutline.effectColor = new Color(0.060f, 0.180f, 0.480f, 1f);
+            tbOutline.effectDistance = new Vector2(1f, -1f);
+            Button tbBtn = taskBtnGo.AddComponent<Button>();
+            tbBtn.targetGraphic = taskBtnGo.GetComponent<Image>();
+            AddPortalText(taskBtnGo.transform, "Label", "SIPD Kalteng \u2014 Modul BTT", new Vector2(14f, 0f), new Vector2(236f, 30f), skin.SansBold, 13, Color.white, TextAnchor.MiddleLeft);
+            taskBtnGo.SetActive(false);
+
+            // System Tray Biru Terang + Jam Live
+            GameObject trayBg = AddImage(taskbar.transform, "XP_Tray_Bg", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(156f, 0f), new Color(0.070f, 0.560f, 0.900f, 1f));
+            AddImage(trayBg.transform, "Tray_LeftBorder", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(2f, 0f), new Color(0.045f, 0.350f, 0.650f, 1f));
+
+            GameObject clockGo = new GameObject("XP_Tray_Clock", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            clockGo.transform.SetParent(taskbar.transform, false);
+            RectTransform clockRt = (RectTransform)clockGo.transform;
+            clockRt.anchorMin = new Vector2(1f, 0f);
+            clockRt.anchorMax = new Vector2(1f, 1f);
+            clockRt.pivot = new Vector2(1f, 0.5f);
+            clockRt.anchoredPosition = new Vector2(-12f, 0f);
+            clockRt.sizeDelta = new Vector2(132f, 0f);
+            Text clockTxt = clockGo.GetComponent<Text>();
+            clockTxt.text = "09:00 WIB";
+            clockTxt.font = skin.SansBold;
+            clockTxt.fontSize = 14;
+            clockTxt.color = Color.white;
+            clockTxt.alignment = TextAnchor.MiddleCenter;
+            clockTxt.raycastTarget = false;
+        }
+
+        private static void BuildXpStartMenu(Transform parent, UiSkin skin)
+        {
+            GameObject menu = AddImage(parent, "XP_StartMenu", new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(2f, 42f), new Vector2(330f, 260f), new Color(0.960f, 0.970f, 0.985f, 1f), skin.PanelSmall, Image.Type.Sliced);
+            Outline menuOutline = menu.AddComponent<Outline>();
+            menuOutline.effectColor = new Color(0.080f, 0.280f, 0.680f, 1f);
+            menuOutline.effectDistance = new Vector2(2f, -2f);
+
+            // Header Pengguna XP
+            AddImage(menu.transform, "Header", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 54f), new Color(0.110f, 0.360f, 0.780f, 1f));
+            AddPortalText(menu.transform, "UserLabel", "PPK \u2014 BPBD Kalimantan Tengah", new Vector2(16f, -8f), new Vector2(298f, 38f), skin.SansBold, 15, Color.white, TextAnchor.MiddleLeft);
+
+            // Item Menu
+            AddStartMenuItem(menu.transform, "StartItem_SIPD", new Vector2(12f, -66f), "SIPD Kalteng (Modul BTT)", new Color(0.067f, 0.220f, 0.420f, 1f), skin, true);
+            AddStartMenuItem(menu.transform, "StartItem_Note", new Vector2(12f, -124f), "Catatan BPKAD.txt", AppText, skin, false);
+
+            // Footer Biru Bawah + Keluar
+            AddImage(menu.transform, "Footer", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 46f), new Color(0.220f, 0.490f, 0.870f, 1f));
+            AddStartMenuItem(menu.transform, "StartItem_Exit", new Vector2(12f, -218f), "Kembali ke Meja Kerja (Esc)", Color.white, skin, false, new Color(0.800f, 0.220f, 0.160f, 1f), 36f);
+
+            menu.SetActive(false);
+        }
+
+        private static void AddStartMenuItem(Transform parent, string name, Vector2 pos, string label, Color textColor, UiSkin skin, bool bold, Color? bgOverride = null, float height = 46f)
+        {
+            Color bg = bgOverride ?? Color.white;
+            GameObject item = AddImage(parent, name, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), pos, new Vector2(306f, height), bg, skin.PanelSmall, Image.Type.Sliced);
+            item.GetComponent<Image>().raycastTarget = true;
+            if (!bgOverride.HasValue)
+            {
+                Outline o = item.AddComponent<Outline>();
+                o.effectColor = new Color(0.840f, 0.875f, 0.920f, 1f);
+                o.effectDistance = new Vector2(1f, -1f);
+            }
+
+            Button btn = item.AddComponent<Button>();
+            btn.targetGraphic = item.GetComponent<Image>();
+            AddPortalText(item.transform, "Label", label, new Vector2(14f, 0f), new Vector2(278f, height), bold ? skin.SansBold : skin.Sans, 14, textColor, TextAnchor.MiddleLeft);
+        }
+
+        private static void BuildXpNoteWindow(Transform parent, UiSkin skin)
+        {
+            GameObject win = AddImage(parent, "XP_NoteWindow", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(620f, 340f), Color.white, skin.PanelSmall, Image.Type.Sliced);
+            Outline winOutline = win.AddComponent<Outline>();
+            winOutline.effectColor = new Color(0.080f, 0.290f, 0.720f, 1f);
+            winOutline.effectDistance = new Vector2(2f, -2f);
+
+            AddImage(win.transform, "TitleBar", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 38f), new Color(0.080f, 0.310f, 0.760f, 1f));
+            AddPortalText(win.transform, "TitleText", "Catatan_BPKAD.txt \u2014 Notepad", new Vector2(14f, 0f), new Vector2(520f, 38f), skin.SansBold, 14, Color.white, TextAnchor.MiddleLeft);
+
+            GameObject closeGo = AddImage(win.transform, "Btn_Note_Close", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(582f, -5f), new Vector2(28f, 28f), new Color(0.835f, 0.235f, 0.175f, 1f), skin.PanelSmall, Image.Type.Sliced);
+            closeGo.GetComponent<Image>().raycastTarget = true;
+            Button closeBtn = closeGo.AddComponent<Button>();
+            closeBtn.targetGraphic = closeGo.GetComponent<Image>();
+            AddPortalText(closeGo.transform, "Label", "X", Vector2.zero, new Vector2(28f, 28f), skin.SansBold, 14, Color.white, TextAnchor.MiddleCenter);
+
+            AddPortalText(
+                win.transform,
+                "Body",
+                "MEMO INTERNAL BPKAD PROVINSI KALIMANTAN TENGAH\n" +
+                "----------------------------------------------------------\n" +
+                "1. Pagu BTT Tahap 1 sebesar Rp 310.000.000 telah disinkronkan ke aplikasi SIPD Kalteng.\n" +
+                "2. Buka ikon \"SIPD Kalteng (BTT)\" di desktop untuk melihat alokasi & peta sebaran titik panas.\n" +
+                "3. Verifikasi seluruh kuitansi CV Cahaya Logistik dan memo Damkar di atas meja sebelum menempelkan cap disposisi.",
+                new Vector2(20f, -56f),
+                new Vector2(580f, 260f),
+                skin.Mono,
+                14,
+                Ink,
+                TextAnchor.UpperLeft
+            );
+
+            win.SetActive(false);
         }
 
         private static void AddHeaderRule(GameObject canvas)
@@ -859,7 +1855,7 @@ namespace FiveDaysOfHaze.Editor
             }
 
             RemoveChild(header, "Terminal_HeaderRule");
-            AddImage(header, "Terminal_HeaderRule", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 2f), new Color(0.400f, 0.560f, 0.720f, 0.55f));
+            AddImage(header, "Terminal_HeaderRule", Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 2f), new Color(0.280f, 0.450f, 0.650f, 0.65f));
         }
 
         private static void AddTabBars(GameObject canvas)
@@ -874,87 +1870,9 @@ namespace FiveDaysOfHaze.Editor
                 }
 
                 RemoveChild(tab, "Active_Bar");
-                GameObject bar = AddImage(tab, "Active_Bar", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 3f), AppAccent);
+                GameObject bar = AddImage(tab, "Active_Bar", Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 3f), Color.white);
                 bar.SetActive(i == 0);
             }
-        }
-
-        private static void StyleTableText(GameObject canvas, UiSkin skin)
-        {
-            for (var row = 0; row < 4; row++)
-            {
-                Color codeColor = row == 3 ? AppTextDim : AppText;
-                Color textColor = row == 3 ? AppTextDim : AppText;
-                StyleText(canvas, "R_" + row + "_KODE", skin.Sans, 13, codeColor, TextAnchor.MiddleLeft, 1f, true, 9, 13);
-                StyleText(canvas, "R_" + row + "_PROG", skin.Sans, 12, textColor, TextAnchor.MiddleLeft, 1f, true, 9, 12);
-                StyleText(canvas, "R_" + row + "_PAGU", skin.Sans, 13, textColor, TextAnchor.MiddleRight, 1f, true, 9, 13);
-                Color statusColor = row == 2 ? AppWarn : row == 3 ? AppTextDim : AppGreen;
-                StyleText(canvas, "R_" + row + "_STATUS", skin.SansBold, 10, statusColor, TextAnchor.MiddleCenter, 1f, true, 8, 10);
-            }
-        }
-
-        private static void StyleFormSlip(GameObject canvas, string panelName, UiSkin skin)
-        {
-            Transform panel = FindDeep(canvas.transform, panelName);
-            if (panel == null)
-            {
-                return;
-            }
-
-            Image img = panel.GetComponent<Image>();
-            if (img != null)
-            {
-                img.sprite = skin.FormPanel;
-                img.type = Image.Type.Sliced;
-                img.pixelsPerUnitMultiplier = 1f;
-                img.color = FormPaper;
-                EditorUtility.SetDirty(img);
-            }
-
-            ClearEffects(panel.gameObject);
-            RemoveChild(panel, "Outline");
-            RemoveChild(panel, "Top_Accent");
-            RemoveChild(panel, "Prompt_Accent");
-            AddPaperGrain(panel, skin, 0.10f, new Rect(0f, 0f, 1.6f, 1.2f));
-        }
-
-        private static void ClearEffects(GameObject target)
-        {
-            Shadow shadow = target.GetComponent<Shadow>();
-            if (shadow != null)
-            {
-                UnityEngine.Object.DestroyImmediate(shadow);
-            }
-
-            Outline outline = target.GetComponent<Outline>();
-            if (outline != null)
-            {
-                UnityEngine.Object.DestroyImmediate(outline);
-            }
-        }
-
-        private static void HideChild(GameObject root, string name)
-        {
-            Transform t = FindDeep(root.transform, name);
-            if (t == null || !t.gameObject.activeSelf)
-            {
-                return;
-            }
-
-            t.gameObject.SetActive(false);
-            EditorUtility.SetDirty(t.gameObject);
-        }
-
-        private static void AddMarginRule(GameObject canvas, string panelName, Color color)
-        {
-            Transform panel = FindDeep(canvas.transform, panelName);
-            if (panel == null)
-            {
-                return;
-            }
-
-            RemoveChild(panel, "Margin_Rule");
-            AddImage(panel, "Margin_Rule", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(3f, -22f), color);
         }
 
         private static void AddMeterTicks(GameObject canvas, string panelName, string trackName, int segments)
@@ -977,8 +1895,38 @@ namespace FiveDaysOfHaze.Editor
                 string name = trackName + "_Tick_" + i;
                 RemoveChild(panel, name);
                 float offset = rect.sizeDelta.x * (i / (float)(segments + 1));
-                AddImage(panel, name, rect.anchorMin, rect.anchorMax, rect.pivot, rect.anchoredPosition + new Vector2(offset, 0f), new Vector2(1f, rect.sizeDelta.y), new Color(0.160f, 0.160f, 0.150f, 0.45f));
+                AddImage(panel, name, rect.anchorMin, rect.anchorMax, rect.pivot, rect.anchoredPosition + new Vector2(offset, 0f), new Vector2(1f, rect.sizeDelta.y), new Color(0.067f, 0.086f, 0.114f, 0.70f));
             }
+        }
+
+        private static void ClearEffects(GameObject target)
+        {
+            Shadow[] shadows = target.GetComponents<Shadow>();
+            for (var i = 0; i < shadows.Length; i++)
+            {
+                if (!(shadows[i] is Outline))
+                {
+                    UnityEngine.Object.DestroyImmediate(shadows[i]);
+                }
+            }
+
+            Outline[] outlines = target.GetComponents<Outline>();
+            for (var i = 0; i < outlines.Length; i++)
+            {
+                UnityEngine.Object.DestroyImmediate(outlines[i]);
+            }
+        }
+
+        private static void HideChild(GameObject root, string name)
+        {
+            Transform t = FindDeep(root.transform, name);
+            if (t == null || !t.gameObject.activeSelf)
+            {
+                return;
+            }
+
+            t.gameObject.SetActive(false);
+            EditorUtility.SetDirty(t.gameObject);
         }
 
         private static void SetFlat(GameObject root, string name, Color color)
@@ -1001,57 +1949,28 @@ namespace FiveDaysOfHaze.Editor
             EditorUtility.SetDirty(img);
         }
 
-        private static void RebuildCrosshair(GameObject canvas)
+        private static void SetRect(GameObject root, string name, Vector2 position, Vector2 size)
         {
-            Transform crosshair = FindDeep(canvas.transform, "Crosshair");
-            if (crosshair == null)
+            Transform t = FindDeep(root.transform, name);
+            if (t == null)
             {
                 return;
             }
 
-            RemoveChild(crosshair, "Crosshair_Shadow");
-            RemoveChild(crosshair, "Crosshair_Dot");
-            RemoveChild(crosshair, "Crosshair_H");
-            RemoveChild(crosshair, "Crosshair_V");
-
-            AddCrosshairBar(crosshair, "Crosshair_H", new Vector2(14f, 1f), new Color(0.980f, 0.980f, 0.960f, 0.85f));
-            AddCrosshairBar(crosshair, "Crosshair_V", new Vector2(1f, 14f), new Color(0.980f, 0.980f, 0.960f, 0.85f));
-            AddCrosshairBar(crosshair, "Crosshair_Dot", new Vector2(2f, 2f), new Color(0.980f, 0.980f, 0.960f, 1f));
-        }
-
-        private static void AddCrosshairBar(Transform parent, string name, Vector2 size, Color color)
-        {
-            GameObject bar = AddImage(parent, name, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size, color);
-            Shadow shadow = bar.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.55f);
-            shadow.effectDistance = new Vector2(1f, -1f);
-            shadow.useGraphicAlpha = true;
-        }
-
-        private static void StyleKeycap(GameObject canvas, UiSkin skin)
-        {
-            Transform key = FindDeep(canvas.transform, "Tab_Key");
-            if (key == null)
+            RectTransform rect = t.GetComponent<RectTransform>();
+            if (rect == null)
             {
                 return;
             }
 
-            Image img = key.GetComponent<Image>();
-            if (img != null)
-            {
-                img.sprite = skin.FormKey;
-                img.type = Image.Type.Sliced;
-                img.color = new Color(0.900f, 0.884f, 0.842f, 1f);
-                EditorUtility.SetDirty(img);
-            }
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            EditorUtility.SetDirty(rect);
+        }
 
-            foreach (Text text in key.GetComponentsInChildren<Text>(true))
-            {
-                text.font = skin.MonoHeavy;
-                text.fontSize = 10;
-                text.color = FormInk;
-                EditorUtility.SetDirty(text);
-            }
+        private static void SetTextRect(GameObject root, string name, Vector2 position, Vector2 size)
+        {
+            SetRect(root, name, position, size);
         }
 
         private static void SetTextWrap(GameObject root, string name, bool wrap)
@@ -1071,25 +1990,6 @@ namespace FiveDaysOfHaze.Editor
             text.horizontalOverflow = wrap ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow;
             text.verticalOverflow = wrap ? VerticalWrapMode.Truncate : VerticalWrapMode.Overflow;
             EditorUtility.SetDirty(text);
-        }
-
-        private static void SetTextRect(GameObject root, string name, Vector2 position, Vector2 size)
-        {
-            Transform t = FindDeep(root.transform, name);
-            if (t == null)
-            {
-                return;
-            }
-
-            RectTransform rect = t.GetComponent<RectTransform>();
-            if (rect == null)
-            {
-                return;
-            }
-
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-            EditorUtility.SetDirty(rect);
         }
 
         private static void SetAllFonts(GameObject root, Font font)
@@ -1299,106 +2199,9 @@ namespace FiveDaysOfHaze.Editor
         private static void EnsureGeneratedAssets()
         {
             Directory.CreateDirectory(GeneratedFolder);
-            EnsureFormSprites();
-
-            WritePng("Scanlines", 8, 8, delegate(int x, int y)
-            {
-                if (y % 4 == 0)
-                {
-                    return new Color(0f, 0f, 0f, 0.55f);
-                }
-
-                if (y % 4 == 1)
-                {
-                    return new Color(0f, 0f, 0f, 0.18f);
-                }
-
-                return new Color(0f, 0f, 0f, 0f);
-            });
-
-            WritePng("Vignette", 256, 256, delegate(int x, int y)
-            {
-                float nx = ((x + 0.5f) / 256f) * 2f - 1f;
-                float ny = ((y + 0.5f) / 256f) * 2f - 1f;
-                float d = Mathf.Sqrt(nx * nx + ny * ny) / 1.41421356f;
-                float a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((d - 0.38f) / 0.62f));
-                return new Color(0f, 0f, 0f, a * 0.92f);
-            });
-
-            WritePng("PhosphorGlow", 256, 256, delegate(int x, int y)
-            {
-                float nx = ((x + 0.5f) / 256f) * 2f - 1f;
-                float ny = ((y + 0.5f) / 256f) * 2f - 1f;
-                float d = Mathf.Clamp01(Mathf.Sqrt(nx * nx + ny * ny));
-                float a = Mathf.Pow(1f - d, 2.4f) * 0.55f;
-                return new Color(0.250f, 1.000f, 0.380f, a);
-            });
-
-            WritePng("RuledPaper", 8, 32, delegate(int x, int y)
-            {
-                if (y == 31)
-                {
-                    return new Color(0.180f, 0.330f, 0.520f, 0.55f);
-                }
-
-                return new Color(0f, 0f, 0f, 0f);
-            });
-
-            WritePng("SealWatermark", 512, 512, delegate(int x, int y)
-            {
-                float dx = ((x + 0.5f) / 512f) * 2f - 1f;
-                float dy = ((y + 0.5f) / 512f) * 2f - 1f;
-                float r = Mathf.Sqrt(dx * dx + dy * dy);
-                float a = 0f;
-                a = Mathf.Max(a, Ring(r, 0.94f, 0.010f));
-                a = Mathf.Max(a, Ring(r, 0.88f, 0.006f));
-                a = Mathf.Max(a, Ring(r, 0.56f, 0.006f));
-                float angle = Mathf.Atan2(dy, dx);
-                if (r > 0.88f && r < 0.94f && Mathf.Abs(Mathf.Sin(angle * 24f)) > 0.94f)
-                {
-                    a = Mathf.Max(a, 0.85f);
-                }
-
-                if (PointInStar(dx, dy, 0.40f, 0.16f, 5))
-                {
-                    a = Mathf.Max(a, 0.88f);
-                }
-
-                if (r < 0.055f)
-                {
-                    a = 1f;
-                }
-
-                return new Color(0.080f, 0.160f, 0.280f, a * 0.90f);
-            });
-
-            WritePng("Silhouette", 128, 128, delegate(int x, int y)
-            {
-                float head = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(64f, 46f));
-                float sx = (x + 0.5f - 64f) / 42f;
-                float sy = (y + 0.5f - 108f) / 34f;
-                bool body = sx * sx + sy * sy < 1f;
-                bool headIn = head < 23f;
-                return new Color(0.150f, 0.135f, 0.120f, (body || headIn) ? 1f : 0f);
-            });
-
-            WritePng("Signature", 512, 128, delegate(int x, int y)
-            {
-                float d1 = PolylineDistance(x, y, SignatureStrokeA);
-                float d2 = PolylineDistance(x, y, SignatureStrokeB);
-                float a = Mathf.Clamp01((4.2f - Mathf.Min(d1, d2)) / 1.8f);
-                return new Color(0.060f, 0.120f, 0.230f, a * 0.85f);
-            });
-
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            ConfigureGeneratedTexture("Scanlines", TextureWrapMode.Repeat, FilterMode.Point);
-            ConfigureGeneratedTexture("Vignette", TextureWrapMode.Clamp, FilterMode.Bilinear);
-            ConfigureGeneratedTexture("PhosphorGlow", TextureWrapMode.Clamp, FilterMode.Bilinear);
-            ConfigureGeneratedTexture("RuledPaper", TextureWrapMode.Repeat, FilterMode.Bilinear);
-            ConfigureGeneratedTexture("SealWatermark", TextureWrapMode.Clamp, FilterMode.Bilinear);
-            ConfigureGeneratedTexture("Silhouette", TextureWrapMode.Clamp, FilterMode.Bilinear);
-            ConfigureGeneratedTexture("Signature", TextureWrapMode.Clamp, FilterMode.Bilinear);
-
+            RegenerateHandwrittenSignature();
+            GenerateXpAssets();
+            GenerateGovAssets();
             AssetDatabase.ImportAsset(FontFolder + "/IBMPlexMono-Regular.ttf", ImportAssetOptions.ForceSynchronousImport);
             AssetDatabase.ImportAsset(FontFolder + "/IBMPlexMono-SemiBold.ttf", ImportAssetOptions.ForceSynchronousImport);
             AssetDatabase.ImportAsset(FontFolder + "/IBMPlexMono-Bold.ttf", ImportAssetOptions.ForceSynchronousImport);
@@ -1406,49 +2209,608 @@ namespace FiveDaysOfHaze.Editor
             AssetDatabase.ImportAsset("Assets/_Project/UI/Fonts/CourierPrime-Bold.ttf", ImportAssetOptions.ForceSynchronousImport);
         }
 
-        private static void EnsureFormSprites()
+        private static void GenerateGovAssets()
         {
-            string sourceFolder = "Assets/_Project/UI/ThirdParty/KenneyUI/PNG/Extra/Default";
-            string[] sources = { "input_outline_square", "input_outline_square" };
-            string[] targets = { "Form_Panel", "Form_Key" };
+            GenerateGovCrest();
+            GenerateGovCircularStamp();
+            GenerateGovLogoSipd();
+            GenerateIndonesianFlag();
+            GenerateGovKpiIcon();
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            ConfigureXpSprite(GeneratedFolder + "/GovSeal_Garuda.png");
+            ConfigureXpSprite(GeneratedFolder + "/GovStamp_Circle.png");
+            ConfigureXpSprite(GeneratedFolder + "/GovLogo_Sipd.png");
+            ConfigureXpSprite(GeneratedFolder + "/IdFlag.png");
+            ConfigureXpSprite(GeneratedFolder + "/GovIcon_Kpi.png");
+        }
 
-            for (var i = 0; i < sources.Length; i++)
+        private static void GenerateGovCrest()
+        {
+            const int s = 160;
+            Texture2D tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+            Color[] px = new Color[s * s];
+            Color gold = new Color(0.84f, 0.64f, 0.14f, 1f);
+            Color goldDark = new Color(0.62f, 0.44f, 0.08f, 1f);
+            Color red = new Color(0.78f, 0.14f, 0.14f, 1f);
+            Color white = new Color(0.97f, 0.97f, 0.96f, 1f);
+            Color ribbon = new Color(0.95f, 0.94f, 0.90f, 1f);
+
+            for (var y = 0; y < s; y++)
             {
-                string source = sourceFolder + "/" + sources[i] + ".png";
-                string target = OfficeUiFolder + "/" + targets[i] + ".png";
-                if (!File.Exists(source))
+                for (var x = 0; x < s; x++)
                 {
-                    continue;
-                }
+                    float nx = (x + 0.5f) / s * 2f - 1f;
+                    float ny = (y + 0.5f) / s * 2f - 1f;
+                    float r = Mathf.Sqrt(nx * nx + ny * ny);
+                    Color c = Color.clear;
 
-                if (!File.Exists(target) || new FileInfo(target).Length != new FileInfo(source).Length)
-                {
-                    File.Copy(source, target, true);
+                    // Sayap emas simetris ala lambang negara/daerah
+                    float wingWidth = Mathf.Lerp(0.18f, 0.88f, Mathf.Clamp01((ny + 0.35f) / 0.95f));
+                    bool inWings = ny > -0.45f && ny < 0.62f && Mathf.Abs(nx) < wingWidth && (Mathf.Abs(nx) > 0.14f || ny < 0.48f);
+                    if (inWings)
+                    {
+                        float feather = Mathf.Sin((ny + 0.5f) * 34f - Mathf.Abs(nx) * 8f);
+                        c = feather > -0.25f ? gold : goldDark;
+                    }
+
+                    // Pita bawah
+                    if (ny > -0.78f && ny < -0.52f && Mathf.Abs(nx) < 0.68f)
+                    {
+                        c = (ny > -0.56f || ny < -0.74f) ? goldDark : ribbon;
+                    }
+
+                    // Perisai tengah Merah-Putih dengan bingkai emas
+                    bool inShield = Mathf.Abs(nx) < 0.32f && ny > -0.42f && ny < 0.28f && (ny > -0.18f || Mathf.Abs(nx) < 0.32f * Mathf.Clamp01((ny + 0.46f) / 0.28f));
+                    if (inShield)
+                    {
+                        bool rim = Mathf.Abs(nx) > 0.27f || ny > 0.23f || ny < -0.36f;
+                        if (rim) c = goldDark;
+                        else if (r < 0.11f) c = gold;
+                        else c = ny > -0.05f ? red : white;
+                    }
+
+                    // Mahkota / kepala burung di puncak
+                    if (ny >= 0.28f && ny < 0.64f && Mathf.Abs(nx) < 0.18f * (1f - (ny - 0.28f) * 1.4f))
+                    {
+                        c = gold;
+                    }
+
+                    px[y * s + x] = c;
                 }
             }
 
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            ConfigureFormSprite(OfficeUiFolder + "/Form_Panel.png", new Vector4(6f, 6f, 6f, 6f));
-            ConfigureFormSprite(OfficeUiFolder + "/Form_Key.png", new Vector4(6f, 6f, 6f, 6f));
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/GovSeal_Garuda.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
         }
 
-        private static void ConfigureFormSprite(string path, Vector4 border)
+        private static void GenerateGovCircularStamp()
         {
-            TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (importer == null)
+            const int s = 256;
+            Texture2D tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+            Color[] px = new Color[s * s];
+
+            for (var y = 0; y < s; y++)
+            {
+                for (var x = 0; x < s; x++)
+                {
+                    float nx = (x + 0.5f) / s * 2f - 1f;
+                    float ny = (y + 0.5f) / s * 2f - 1f;
+                    float r = Mathf.Sqrt(nx * nx + ny * ny);
+                    float ang = Mathf.Atan2(ny, nx);
+
+                    // Efek serat stempel basah halus
+                    float grit = Mathf.PerlinNoise(x * 0.22f, y * 0.22f);
+                    float inkAlpha = 0f;
+
+                    // Lingkaran luar tebal + lingkaran dalam + ring tengah (seperti stempel dinas RI asli)
+                    if (Mathf.Abs(r - 0.90f) < 0.022f) inkAlpha = 1f;
+                    else if (Mathf.Abs(r - 0.83f) < 0.010f) inkAlpha = 0.85f;
+                    else if (Mathf.Abs(r - 0.56f) < 0.014f) inkAlpha = 0.95f;
+
+                    // Dua garis sejajar horizontal di tengah ring untuk teks DISPOSISI / BPBD
+                    if (r < 0.56f && (Mathf.Abs(ny - 0.22f) < 0.012f || Mathf.Abs(ny + 0.22f) < 0.012f))
+                    {
+                        inkAlpha = Mathf.Max(inkAlpha, 0.85f);
+                    }
+
+                    // Simulasi huruf melingkar putus-putus pada sabuk stempel atas & bawah (tanpa menutupi teks tengah)
+                    if (r > 0.62f && r < 0.78f && Mathf.Abs(ny) > 0.14f)
+                    {
+                        float charBeat = Mathf.Sin(ang * 26f);
+                        if (charBeat > 0.15f)
+                        {
+                            inkAlpha = Mathf.Max(inkAlpha, 0.78f);
+                        }
+                    }
+
+                    // Bintang kecil kiri & kanan pemisah teks sabuk
+                    if (r > 0.66f && r < 0.74f && Mathf.Abs(ny) < 0.05f)
+                    {
+                        inkAlpha = Mathf.Max(inkAlpha, 0.92f);
+                    }
+
+                    inkAlpha *= Mathf.Lerp(0.74f, 1.0f, grit);
+                    px[y * s + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(inkAlpha));
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/GovStamp_Circle.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static void GenerateGovLogoSipd()
+        {
+            const int s = 128;
+            Texture2D tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+            Color[] px = new Color[s * s];
+            Color[] bars =
+            {
+                new Color(0.08f, 0.54f, 0.92f, 1f),
+                new Color(0.45f, 0.78f, 0.22f, 1f),
+                new Color(0.95f, 0.62f, 0.12f, 1f)
+            };
+
+            for (var y = 0; y < s; y++)
+            {
+                for (var x = 0; x < s; x++)
+                {
+                    float nx = x / (float)s;
+                    float ny = y / (float)s;
+                    Color c = Color.clear;
+
+                    for (var b = 0; b < 3; b++)
+                    {
+                        float skewX = nx - (ny - 0.5f) * 0.35f;
+                        float cx = 0.28f + b * 0.22f;
+                        float minY = 0.16f + b * 0.12f;
+                        float maxY = 0.62f + b * 0.12f;
+                        if (Mathf.Abs(skewX - cx) < 0.085f && ny > minY && ny < maxY)
+                        {
+                            c = bars[b];
+                        }
+                    }
+
+                    px[y * s + x] = c;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/GovLogo_Sipd.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static void GenerateIndonesianFlag()
+        {
+            const int w = 64;
+            const int h = 44;
+            Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            Color[] px = new Color[w * h];
+
+            for (var y = 0; y < h; y++)
+            {
+                for (var x = 0; x < w; x++)
+                {
+                    px[y * w + x] = y >= h / 2 ? new Color(0.84f, 0.11f, 0.14f, 1f) : new Color(0.98f, 0.98f, 0.98f, 1f);
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/IdFlag.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static void GenerateGovKpiIcon()
+        {
+            const int s = 96;
+            Texture2D tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+            Color[] px = new Color[s * s];
+            Color cyan = new Color(0.039f, 0.557f, 0.851f, 1f);
+            Color navy = new Color(0.055f, 0.247f, 0.545f, 1f);
+
+            for (var y = 0; y < s; y++)
+            {
+                for (var x = 0; x < s; x++)
+                {
+                    float nx = x / (float)s;
+                    float ny = y / (float)s;
+                    Color c = Color.clear;
+
+                    // Tiga batang grafik naik + garis dasar (gaya ikon indikator BPS)
+                    bool baseLine = ny > 0.18f && ny < 0.25f && nx > 0.16f && nx < 0.84f;
+                    bool b1 = nx > 0.22f && nx < 0.36f && ny > 0.25f && ny < 0.50f;
+                    bool b2 = nx > 0.43f && nx < 0.57f && ny > 0.25f && ny < 0.66f;
+                    bool b3 = nx > 0.64f && nx < 0.78f && ny > 0.25f && ny < 0.82f;
+
+                    if (baseLine) c = navy;
+                    else if (b1 || b2 || b3) c = b3 ? navy : cyan;
+
+                    px[y * s + x] = c;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/GovIcon_Kpi.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static void GenerateXpAssets()
+        {
+            GenerateXpWallpaper();
+            GenerateXpSipdIcon();
+            GenerateXpFolderIcon();
+            GenerateXpTrashIcon();
+            GenerateXpStartFlag();
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            ConfigureXpSprite(GeneratedFolder + "/XpIcon_Sipd.png");
+            ConfigureXpSprite(GeneratedFolder + "/XpIcon_Folder.png");
+            ConfigureXpSprite(GeneratedFolder + "/XpIcon_Trash.png");
+            ConfigureXpSprite(GeneratedFolder + "/XpStart_Logo.png");
+
+            string wpPath = GeneratedFolder + "/XpWallpaper.png";
+            TextureImporter wpImp = AssetImporter.GetAtPath(wpPath) as TextureImporter;
+            if (wpImp != null)
+            {
+                wpImp.textureType = TextureImporterType.Default;
+                wpImp.mipmapEnabled = false;
+                wpImp.wrapMode = TextureWrapMode.Clamp;
+                wpImp.filterMode = FilterMode.Bilinear;
+                wpImp.maxTextureSize = 1024;
+                wpImp.textureCompression = TextureImporterCompression.Uncompressed;
+                wpImp.SaveAndReimport();
+            }
+        }
+
+        private static void ConfigureXpSprite(string path)
+        {
+            TextureImporter imp = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (imp == null)
             {
                 return;
             }
 
-            importer.textureType = TextureImporterType.Sprite;
-            importer.spriteImportMode = SpriteImportMode.Single;
-            importer.spriteBorder = border;
-            importer.mipmapEnabled = false;
-            importer.filterMode = FilterMode.Bilinear;
-            importer.wrapMode = TextureWrapMode.Clamp;
-            importer.maxTextureSize = 512;
-            importer.textureCompression = TextureImporterCompression.Uncompressed;
-            importer.SaveAndReimport();
+            imp.textureType = TextureImporterType.Sprite;
+            imp.spriteImportMode = SpriteImportMode.Single;
+            imp.alphaIsTransparency = true;
+            imp.mipmapEnabled = false;
+            imp.wrapMode = TextureWrapMode.Clamp;
+            imp.filterMode = FilterMode.Bilinear;
+            imp.maxTextureSize = 256;
+            imp.textureCompression = TextureImporterCompression.Uncompressed;
+            imp.SaveAndReimport();
+        }
+
+        private static void GenerateXpWallpaper()
+        {
+            const int w = 960;
+            const int h = 540;
+            Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            Color[] px = new Color[w * h];
+
+            Color skyTop = new Color(0.11f, 0.42f, 0.88f, 1f);
+            Color skyMid = new Color(0.36f, 0.67f, 0.98f, 1f);
+            Color skyHor = new Color(0.75f, 0.89f, 1.00f, 1f);
+
+            for (var y = 0; y < h; y++)
+            {
+                float ny = y / (float)(h - 1);
+                for (var x = 0; x < w; x++)
+                {
+                    float nx = x / (float)(w - 1);
+
+                    // Bukit utama khas Bliss (naik lembut di kiri, landai ke kanan)
+                    float hillRidge = 0.46f + 0.10f * Mathf.Sin(nx * 3.1f + 0.35f) - 0.14f * nx + 0.018f * Mathf.PerlinNoise(nx * 5f, 1.3f);
+                    // Bukit jauh di sisi kanan cakrawala
+                    float farHill = 0.36f + 0.04f * Mathf.PerlinNoise(nx * 3.2f + 8f, 2.7f);
+
+                    Color col;
+                    if (ny > hillRidge)
+                    {
+                        float skyT = Mathf.Clamp01((ny - 0.32f) / 0.68f);
+                        col = skyT < 0.45f
+                            ? Color.Lerp(skyHor, skyMid, skyT / 0.45f)
+                            : Color.Lerp(skyMid, skyTop, (skyT - 0.45f) / 0.55f);
+
+                        // Awan cumulus lembut multi-octave
+                        float n1 = Mathf.PerlinNoise(nx * 3.8f + 1.1f, ny * 5.2f + 0.7f);
+                        float n2 = Mathf.PerlinNoise(nx * 9.5f + 4.3f, ny * 11.0f + 2.1f);
+                        float n3 = Mathf.PerlinNoise(nx * 20f + 7.7f, ny * 22f + 5.5f);
+                        float cloudNoise = n1 * 0.60f + n2 * 0.28f + n3 * 0.12f;
+                        float cloudBand = Mathf.Sin(Mathf.Clamp01((ny - 0.38f) / 0.55f) * Mathf.PI);
+                        float cloudMask = Mathf.SmoothStep(0.54f, 0.74f, cloudNoise * (0.68f + 0.48f * cloudBand));
+                        float sunRim = Mathf.Clamp01((ny - 0.42f) * 1.6f);
+                        Color cloudCol = Color.Lerp(new Color(0.84f, 0.90f, 0.97f, 1f), Color.white, sunRim);
+                        col = Color.Lerp(col, cloudCol, cloudMask * 0.88f);
+
+                        if (nx > 0.60f && ny <= farHill)
+                        {
+                            float ridgeSoft = Mathf.Clamp01((farHill - ny) * 90f);
+                            float distFade = Mathf.SmoothStep(0.60f, 0.78f, nx);
+                            Color ridgeCol = Color.Lerp(new Color(0.56f, 0.74f, 0.90f, 1f), new Color(0.42f, 0.62f, 0.82f, 1f), (farHill - ny) * 12f);
+                            col = Color.Lerp(col, ridgeCol, ridgeSoft * distFade * 0.85f);
+                        }
+                    }
+                    else
+                    {
+                        float depthBelow = Mathf.Clamp01((hillRidge - ny) / Mathf.Max(0.01f, hillRidge));
+                        float grassGrain = Mathf.PerlinNoise(nx * 65f, ny * 95f) * 0.14f + Mathf.PerlinNoise(nx * 18f + 2f, ny * 24f) * 0.12f;
+
+                        // Puncak bukit bermandikan cahaya matahari -> lembah hijau zamrud dalam
+                        Color sunGrass = new Color(0.52f, 0.80f, 0.14f, 1f);
+                        Color midGrass = new Color(0.32f, 0.64f, 0.11f, 1f);
+                        Color valleyShadow = new Color(0.16f, 0.41f, 0.08f, 1f);
+
+                        float slopeShade = Mathf.SmoothStep(0.0f, 0.85f, depthBelow + 0.22f * nx);
+                        col = slopeShade < 0.45f
+                            ? Color.Lerp(sunGrass, midGrass, slopeShade / 0.45f)
+                            : Color.Lerp(midGrass, valleyShadow, (slopeShade - 0.45f) / 0.55f);
+
+                        // Garis kontur lembah lembut
+                        float furrow = Mathf.SmoothStep(0.45f, 0.80f, Mathf.PerlinNoise(nx * 4.2f + 0.5f, ny * 7.5f));
+                        col = Color.Lerp(col, valleyShadow, furrow * 0.24f * depthBelow);
+                        col += new Color(grassGrain * 0.18f, grassGrain * 0.28f, grassGrain * 0.05f, 0f);
+
+                        // Anti-aliasing lembut tepat di tepi cakrawala
+                        float edgeBlend = Mathf.Clamp01((hillRidge - ny) * 180f);
+                        col = Color.Lerp(new Color(0.65f, 0.84f, 0.92f, 1f), col, edgeBlend);
+                    }
+
+                    px[y * w + x] = col;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/XpWallpaper.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static void GenerateXpSipdIcon()
+        {
+            const int s = 128;
+            Texture2D tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+            Color[] px = new Color[s * s];
+
+            for (var y = 0; y < s; y++)
+            {
+                for (var x = 0; x < s; x++)
+                {
+                    float nx = x / (float)s;
+                    float ny = y / (float)s;
+                    Color c = Color.clear;
+
+                    // Bingkai aplikasi SIPD biru-emas bergaya XP
+                    bool inBody = nx > 0.14f && nx < 0.88f && ny > 0.18f && ny < 0.88f;
+                    if (inBody)
+                    {
+                        float bevel = (ny > 0.72f) ? 1f : 0f;
+                        Color baseBlue = ny > 0.70f ? new Color(0.08f, 0.24f, 0.56f, 1f) : new Color(0.95f, 0.96f, 0.98f, 1f);
+                        if (nx < 0.18f || nx > 0.84f || ny < 0.22f || ny > 0.84f)
+                        {
+                            baseBlue = new Color(0.10f, 0.30f, 0.66f, 1f);
+                        }
+                        else if (ny > 0.50f && ny < 0.62f && nx > 0.24f && nx < 0.78f)
+                        {
+                            baseBlue = new Color(0.84f, 0.66f, 0.22f, 1f);
+                        }
+                        else if ((ny > 0.38f && ny < 0.44f || ny > 0.28f && ny < 0.34f) && nx > 0.24f && nx < 0.72f)
+                        {
+                            baseBlue = new Color(0.24f, 0.38f, 0.58f, 1f);
+                        }
+                        c = baseBlue + new Color(bevel * 0.04f, bevel * 0.04f, bevel * 0.04f, 0f);
+                    }
+
+                    // Kotak panah shortcut putih klasik XP di kiri bawah
+                    if (nx > 0.10f && nx < 0.38f && ny > 0.12f && ny < 0.40f)
+                    {
+                        bool border = nx < 0.13f || nx > 0.35f || ny < 0.15f || ny > 0.37f;
+                        bool arrow = (nx > 0.18f && nx < 0.31f && ny > 0.19f && ny < 0.32f && Mathf.Abs((nx - 0.18f) - (ny - 0.19f)) < 0.05f) ||
+                                     (nx > 0.23f && nx < 0.32f && ny > 0.26f && ny < 0.33f);
+                        c = border ? new Color(0.20f, 0.25f, 0.32f, 1f) : arrow ? new Color(0.08f, 0.24f, 0.56f, 1f) : Color.white;
+                    }
+
+                    px[y * s + x] = c;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/XpIcon_Sipd.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static void GenerateXpFolderIcon()
+        {
+            const int s = 128;
+            Texture2D tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+            Color[] px = new Color[s * s];
+
+            for (var y = 0; y < s; y++)
+            {
+                for (var x = 0; x < s; x++)
+                {
+                    float nx = x / (float)s;
+                    float ny = y / (float)s;
+                    Color c = Color.clear;
+
+                    bool backTab = nx > 0.14f && nx < 0.48f && ny > 0.72f && ny < 0.84f;
+                    bool backBody = nx > 0.14f && nx < 0.86f && ny > 0.22f && ny < 0.74f;
+                    bool paperSheet = nx > 0.22f && nx < 0.80f && ny > 0.60f && ny < 0.78f;
+                    bool frontFlap = nx > 0.14f && nx < 0.88f && ny > 0.20f && ny < 0.64f;
+
+                    if (backTab || backBody)
+                    {
+                        c = new Color(0.86f, 0.64f, 0.14f, 1f);
+                    }
+                    if (paperSheet)
+                    {
+                        c = new Color(0.97f, 0.97f, 0.96f, 1f);
+                    }
+                    if (frontFlap)
+                    {
+                        float grad = (ny - 0.20f) / 0.44f;
+                        c = Color.Lerp(new Color(0.90f, 0.64f, 0.12f, 1f), new Color(1.00f, 0.84f, 0.34f, 1f), grad);
+                        if (ny > 0.61f || ny < 0.23f || nx < 0.17f || nx > 0.85f)
+                        {
+                            c = new Color(0.68f, 0.45f, 0.08f, 1f);
+                        }
+                    }
+
+                    px[y * s + x] = c;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/XpIcon_Folder.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static void GenerateXpTrashIcon()
+        {
+            const int s = 128;
+            Texture2D tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+            Color[] px = new Color[s * s];
+
+            for (var y = 0; y < s; y++)
+            {
+                for (var x = 0; x < s; x++)
+                {
+                    float nx = x / (float)s;
+                    float ny = y / (float)s;
+                    Color c = Color.clear;
+
+                    float halfW = Mathf.Lerp(0.20f, 0.28f, Mathf.Clamp01((ny - 0.18f) / 0.62f));
+                    if (ny > 0.18f && ny < 0.80f && Mathf.Abs(nx - 0.5f) < halfW)
+                    {
+                        bool rim = ny > 0.72f || ny < 0.22f || Mathf.Abs(Mathf.Abs(nx - 0.5f) - halfW) < 0.03f;
+                        bool stripe = Mathf.Abs(nx - 0.40f) < 0.02f || Mathf.Abs(nx - 0.50f) < 0.02f || Mathf.Abs(nx - 0.60f) < 0.02f;
+                        c = rim ? new Color(0.32f, 0.56f, 0.82f, 1f) : stripe ? new Color(0.55f, 0.75f, 0.94f, 0.90f) : new Color(0.78f, 0.89f, 0.98f, 0.88f);
+                    }
+
+                    px[y * s + x] = c;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/XpIcon_Trash.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static void GenerateXpStartFlag()
+        {
+            const int s = 64;
+            Texture2D tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+            Color[] px = new Color[s * s];
+
+            for (var y = 0; y < s; y++)
+            {
+                for (var x = 0; x < s; x++)
+                {
+                    float nx = x / (float)s;
+                    float ny = y / (float)s;
+                    float wave = 0.04f * Mathf.Sin(nx * Mathf.PI * 2f);
+                    Color c = Color.clear;
+
+                    bool inBox = nx > 0.12f && nx < 0.88f && ny > (0.14f + wave) && ny < (0.86f + wave);
+                    if (inBox)
+                    {
+                        bool gapX = Mathf.Abs(nx - 0.50f) < 0.04f;
+                        bool gapY = Mathf.Abs(ny - (0.50f + wave)) < 0.04f;
+                        if (!gapX && !gapY)
+                        {
+                            bool left = nx < 0.50f;
+                            bool top = ny > (0.50f + wave);
+                            if (left && top) c = new Color(0.95f, 0.30f, 0.16f, 1f);
+                            else if (!left && top) c = new Color(0.48f, 0.76f, 0.22f, 1f);
+                            else if (left && !top) c = new Color(0.16f, 0.56f, 0.94f, 1f);
+                            else c = new Color(0.98f, 0.76f, 0.14f, 1f);
+                        }
+                    }
+
+                    px[y * s + x] = c;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/XpStart_Logo.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static void RegenerateHandwrittenSignature()
+        {
+            const int width = 512;
+            const int height = 128;
+            Texture2D tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            Color[] pixels = new Color[width * height];
+
+            // Kurva tanda tangan alami (loop awal + tarikan miring + garis bawah cepat)
+            Vector2[] loopPts =
+            {
+                new Vector2(36f, 44f), new Vector2(58f, 92f), new Vector2(88f, 108f), new Vector2(102f, 82f),
+                new Vector2(84f, 48f), new Vector2(62f, 34f), new Vector2(72f, 22f), new Vector2(106f, 46f),
+                new Vector2(142f, 86f), new Vector2(168f, 70f), new Vector2(196f, 48f), new Vector2(220f, 64f),
+                new Vector2(248f, 46f), new Vector2(274f, 58f), new Vector2(314f, 44f), new Vector2(358f, 56f),
+                new Vector2(398f, 68f)
+            };
+
+            Vector2[] flourishPts =
+            {
+                new Vector2(124f, 32f), new Vector2(210f, 36f), new Vector2(310f, 38f), new Vector2(416f, 44f)
+            };
+
+            for (var y = 0; y < height; y++)
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    Vector2 p = new Vector2(x + 0.5f, y + 0.5f);
+                    float d1 = MinPolylineDist(p, loopPts, out float t1);
+                    float d2 = MinPolylineDist(p, flourishPts, out float t2);
+
+                    float w1 = 2.6f - 0.8f * Mathf.Sin(t1 * Mathf.PI);
+                    float w2 = 1.9f - 0.7f * t2;
+                    float a1 = Mathf.Clamp01((w1 + 1.1f - d1) / 1.4f);
+                    float a2 = Mathf.Clamp01((w2 + 1.0f - d2) / 1.3f) * (1f - 0.35f * t2);
+                    float alpha = Mathf.Max(a1, a2) * 0.88f;
+
+                    pixels[y * width + x] = new Color(0.055f, 0.115f, 0.245f, alpha);
+                }
+            }
+
+            tex.SetPixels(pixels);
+            tex.Apply();
+            string path = GeneratedFolder + "/Signature.png";
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+        }
+
+        private static float MinPolylineDist(Vector2 p, Vector2[] pts, out float normalizedT)
+        {
+            float best = float.MaxValue;
+            normalizedT = 0f;
+            int segs = pts.Length - 1;
+            for (var i = 0; i < segs; i++)
+            {
+                Vector2 ab = pts[i + 1] - pts[i];
+                float lenSq = ab.sqrMagnitude;
+                float t = lenSq > 0.0001f ? Mathf.Clamp01(Vector2.Dot(p - pts[i], ab) / lenSq) : 0f;
+                float d = Vector2.Distance(p, pts[i] + ab * t);
+                if (d < best)
+                {
+                    best = d;
+                    normalizedT = (i + t) / segs;
+                }
+            }
+            return best;
         }
 
         private static UiSkin LoadSkin()
@@ -1462,129 +2824,23 @@ namespace FiveDaysOfHaze.Editor
             skin.MonoBold = AssetDatabase.LoadAssetAtPath<Font>(FontFolder + "/IBMPlexMono-SemiBold.ttf");
             skin.MonoHeavy = AssetDatabase.LoadAssetAtPath<Font>(FontFolder + "/IBMPlexMono-Bold.ttf");
             skin.Typewriter = AssetDatabase.LoadAssetAtPath<Font>(FontFolder + "/SpecialElite-Regular.ttf");
-            skin.PanelRounded = AssetDatabase.LoadAssetAtPath<Sprite>(OfficeUiFolder + "/Panel_Rounded.asset");
             skin.PanelSmall = AssetDatabase.LoadAssetAtPath<Sprite>(OfficeUiFolder + "/Panel_Small.asset");
             skin.PanelOutline = AssetDatabase.LoadAssetAtPath<Sprite>(OfficeUiFolder + "/Panel_Outline.asset");
-            skin.FormPanel = AssetDatabase.LoadAssetAtPath<Sprite>(OfficeUiFolder + "/Form_Panel.png");
-            skin.FormKey = AssetDatabase.LoadAssetAtPath<Sprite>(OfficeUiFolder + "/Form_Key.png");
             skin.Circle = AssetDatabase.LoadAssetAtPath<Sprite>(OfficeUiFolder + "/Circle_Filled.asset");
-            skin.Diamond = AssetDatabase.LoadAssetAtPath<Sprite>(OfficeUiFolder + "/Diamond_Filled.asset");
             skin.Seal = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/SealWatermark.png");
             skin.Signature = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/Signature.png");
-            skin.Silhouette = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/Silhouette.png");
             skin.PaperTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(PaperTexturePath);
-            skin.Scanlines = AssetDatabase.LoadAssetAtPath<Texture2D>(GeneratedFolder + "/Scanlines.png");
-            skin.Vignette = AssetDatabase.LoadAssetAtPath<Texture2D>(GeneratedFolder + "/Vignette.png");
-            skin.Glow = AssetDatabase.LoadAssetAtPath<Texture2D>(GeneratedFolder + "/PhosphorGlow.png");
-            skin.Ruled = AssetDatabase.LoadAssetAtPath<Texture2D>(GeneratedFolder + "/RuledPaper.png");
+            skin.XpWallpaper = AssetDatabase.LoadAssetAtPath<Texture2D>(GeneratedFolder + "/XpWallpaper.png");
+            skin.XpIconSipd = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/XpIcon_Sipd.png");
+            skin.XpIconFolder = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/XpIcon_Folder.png");
+            skin.XpIconTrash = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/XpIcon_Trash.png");
+            skin.XpStartLogo = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/XpStart_Logo.png");
+            skin.GovSeal = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/GovSeal_Garuda.png");
+            skin.GovStampCircle = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/GovStamp_Circle.png");
+            skin.GovLogoSipd = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/GovLogo_Sipd.png");
+            skin.IdFlag = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/IdFlag.png");
+            skin.GovIconKpi = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/GovIcon_Kpi.png");
             return skin;
         }
-
-        private static void WritePng(string name, int width, int height, Func<int, int, Color> pixel)
-        {
-            string path = GeneratedFolder + "/" + name + ".png";
-            Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-            Color[] pixels = new Color[width * height];
-            for (var y = 0; y < height; y++)
-            {
-                for (var x = 0; x < width; x++)
-                {
-                    pixels[y * width + x] = pixel(x, y);
-                }
-            }
-
-            texture.SetPixels(pixels);
-            texture.Apply();
-            File.WriteAllBytes(path, texture.EncodeToPNG());
-            UnityEngine.Object.DestroyImmediate(texture);
-        }
-
-        private static void ConfigureGeneratedTexture(string name, TextureWrapMode wrapMode, FilterMode filterMode)
-        {
-            string path = GeneratedFolder + "/" + name + ".png";
-            TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (importer == null)
-            {
-                return;
-            }
-
-            importer.textureType = TextureImporterType.Sprite;
-            importer.spriteImportMode = SpriteImportMode.Single;
-            importer.alphaIsTransparency = true;
-            importer.mipmapEnabled = false;
-            importer.wrapMode = wrapMode;
-            importer.filterMode = filterMode;
-            importer.maxTextureSize = 1024;
-            importer.textureCompression = TextureImporterCompression.Uncompressed;
-            importer.SaveAndReimport();
-        }
-
-        private static float Ring(float radius, float target, float thickness)
-        {
-            return Mathf.Abs(radius - target) < thickness ? 1f : 0f;
-        }
-
-        private static bool PointInStar(float x, float y, float outer, float inner, int points)
-        {
-            int count = points * 2;
-            Vector2[] vertices = new Vector2[count];
-            for (var i = 0; i < count; i++)
-            {
-                float angle = Mathf.PI * 0.5f + i * Mathf.PI / points;
-                float radius = i % 2 == 0 ? outer : inner;
-                vertices[i] = new Vector2(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius);
-            }
-
-            bool inside = false;
-            for (int i = 0, j = count - 1; i < count; j = i++)
-            {
-                if (((vertices[i].y > y) != (vertices[j].y > y)) && (x < (vertices[j].x - vertices[i].x) * (y - vertices[i].y) / (vertices[j].y - vertices[i].y) + vertices[i].x))
-                {
-                    inside = !inside;
-                }
-            }
-
-            return inside;
-        }
-
-        private static float PolylineDistance(float x, float y, Vector2[] points)
-        {
-            Vector2 p = new Vector2(x, y);
-            float best = float.MaxValue;
-            for (var i = 0; i < points.Length - 1; i++)
-            {
-                best = Mathf.Min(best, SegmentDistance(p, points[i], points[i + 1]));
-            }
-
-            return best;
-        }
-
-        private static float SegmentDistance(Vector2 p, Vector2 a, Vector2 b)
-        {
-            Vector2 ab = b - a;
-            float lengthSq = ab.sqrMagnitude;
-            if (lengthSq <= 0.0001f)
-            {
-                return Vector2.Distance(p, a);
-            }
-
-            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / lengthSq);
-            return Vector2.Distance(p, a + ab * t);
-        }
-
-        private static readonly Vector2[] SignatureStrokeA =
-        {
-            new Vector2(24f, 92f), new Vector2(48f, 58f), new Vector2(72f, 82f), new Vector2(98f, 38f),
-            new Vector2(124f, 74f), new Vector2(150f, 30f), new Vector2(178f, 68f), new Vector2(204f, 42f),
-            new Vector2(232f, 76f), new Vector2(260f, 34f), new Vector2(290f, 70f), new Vector2(320f, 44f),
-            new Vector2(350f, 78f), new Vector2(382f, 38f), new Vector2(414f, 66f), new Vector2(448f, 46f),
-            new Vector2(482f, 64f)
-        };
-
-        private static readonly Vector2[] SignatureStrokeB =
-        {
-            new Vector2(56f, 102f), new Vector2(112f, 92f), new Vector2(168f, 100f), new Vector2(226f, 88f),
-            new Vector2(284f, 98f), new Vector2(342f, 86f), new Vector2(400f, 96f), new Vector2(458f, 88f)
-        };
     }
 }

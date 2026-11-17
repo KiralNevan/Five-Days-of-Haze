@@ -7,6 +7,8 @@ using FiveDaysOfHaze.Meters;
 using FiveDaysOfHaze.Phone;
 using FiveDaysOfHaze.Player;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 
 namespace FiveDaysOfHaze.UI
 {
@@ -40,6 +42,8 @@ namespace FiveDaysOfHaze.UI
 
         private void Awake()
         {
+            EnsureEventSystem();
+
             if (gameRoot == null)
             {
                 gameRoot = GameRoot.Instance != null ? GameRoot.Instance : FindFirstObjectByType<GameRoot>();
@@ -316,7 +320,8 @@ namespace FiveDaysOfHaze.UI
             if (monitorShell != null)
             {
                 var clock = session.Clock;
-                monitorShell.SetStatus("HARI " + clock.Day + " \u2014 " + clock.Hour.ToString("00") + ":" + clock.Minute.ToString("00") + "   //   PAGU TERSEDIA: Rp 310.000.000");
+                monitorShell.SetStatus("Hari " + clock.Day + "  \u2022  " + clock.Hour.ToString("00") + ":" + clock.Minute.ToString("00") + " WIB  \u2022  Pagu Tahap 1: Rp 310.000.000");
+                monitorShell.SetClock(clock.Hour, clock.Minute);
             }
         }
 
@@ -337,6 +342,18 @@ namespace FiveDaysOfHaze.UI
             {
                 phoneCanvas.SetActive(false);
             }
+        }
+
+        private static void EnsureEventSystem()
+        {
+            if (FindFirstObjectByType<EventSystem>(FindObjectsInactive.Include) != null)
+            {
+                return;
+            }
+
+            GameObject go = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            InputSystemUIInputModule module = go.GetComponent<InputSystemUIInputModule>();
+            module?.AssignDefaultActions();
         }
 
         private void OnDayEnded(DayEnded evt)
