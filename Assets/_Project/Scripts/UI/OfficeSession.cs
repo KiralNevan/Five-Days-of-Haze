@@ -317,6 +317,7 @@ namespace FiveDaysOfHaze.UI
             {
                 var clock = session.Clock;
                 monitorShell.SetStatus("Hari " + clock.Day + "  \u2022  " + clock.Hour.ToString("00") + ":" + clock.Minute.ToString("00") + " WIB  \u2022  Pagu Tahap 1: Rp 310.000.000");
+                monitorShell.SetClock(clock.Hour, clock.Minute);
             }
         }
 
