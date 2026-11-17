@@ -3,6 +3,9 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -100,6 +103,9 @@ namespace FiveDaysOfHaze.Editor
             RevampWorldMonitor(skin);
             RevampHudCanvas(skin);
             RecolorMonitorScreenMaterial();
+            EnsureSceneEventSystem();
+            EnsureAllButtonsRaycastable();
+            HideOverlayCanvases();
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -1411,18 +1417,104 @@ namespace FiveDaysOfHaze.Editor
             BuildXpTaskbar(root.transform, skin);
         }
 
+        private static void EnsureSceneEventSystem()
+        {
+            EventSystem es = UnityEngine.Object.FindFirstObjectByType<EventSystem>(FindObjectsInactive.Include);
+            if (es == null)
+            {
+                GameObject go = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+                es = go.GetComponent<EventSystem>();
+            }
+
+            StandaloneInputModule legacy = es.GetComponent<StandaloneInputModule>();
+            if (legacy != null)
+            {
+                UnityEngine.Object.DestroyImmediate(legacy);
+            }
+
+            InputSystemUIInputModule module = es.GetComponent<InputSystemUIInputModule>();
+            if (module == null)
+            {
+                module = es.gameObject.AddComponent<InputSystemUIInputModule>();
+            }
+
+            const string inputPath = "Assets/InputSystem_Actions.inputactions";
+            InputActionAsset asset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(inputPath);
+            if (asset != null)
+            {
+                module.actionsAsset = asset;
+                UnityEngine.Object[] subAssets = AssetDatabase.LoadAllAssetsAtPath(inputPath);
+                module.point = FindActionRef(subAssets, "UI/Point");
+                module.leftClick = FindActionRef(subAssets, "UI/Click");
+                module.middleClick = FindActionRef(subAssets, "UI/MiddleClick");
+                module.rightClick = FindActionRef(subAssets, "UI/RightClick");
+                module.scrollWheel = FindActionRef(subAssets, "UI/ScrollWheel");
+                module.move = FindActionRef(subAssets, "UI/Navigate");
+                module.submit = FindActionRef(subAssets, "UI/Submit");
+                module.cancel = FindActionRef(subAssets, "UI/Cancel");
+            }
+            else
+            {
+                module.AssignDefaultActions();
+            }
+
+            EditorUtility.SetDirty(module);
+            EditorUtility.SetDirty(es.gameObject);
+        }
+
+        private static InputActionReference FindActionRef(UnityEngine.Object[] assets, string name)
+        {
+            for (var i = 0; i < assets.Length; i++)
+            {
+                if (assets[i] is InputActionReference r && r.name == name)
+                {
+                    return r;
+                }
+            }
+
+            return null;
+        }
+
+        private static void EnsureAllButtonsRaycastable()
+        {
+            foreach (Button btn in UnityEngine.Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                Graphic g = btn.targetGraphic != null ? btn.targetGraphic : btn.GetComponent<Graphic>();
+                if (g != null && !g.raycastTarget)
+                {
+                    g.raycastTarget = true;
+                    EditorUtility.SetDirty(g);
+                }
+            }
+        }
+
+        private static void HideOverlayCanvases()
+        {
+            string[] overlays = { "Monitor_Canvas", "Document_Canvas", "Phone_Canvas" };
+            for (var i = 0; i < overlays.Length; i++)
+            {
+                GameObject go = FindRoot(overlays[i]);
+                if (go != null && go.activeSelf)
+                {
+                    go.SetActive(false);
+                    EditorUtility.SetDirty(go);
+                }
+            }
+        }
+
         private static void AddDesktopIcon(Transform parent, string name, Vector2 pos, string label, Sprite iconSprite, UiSkin skin)
         {
-            GameObject btnGo = AddImage(parent, name, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), pos, new Vector2(104f, 112f), new Color(0.192f, 0.416f, 0.773f, 0.01f), skin.PanelSmall, Image.Type.Sliced);
+            GameObject btnGo = AddImage(parent, name, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), pos, new Vector2(104f, 112f), Color.white, skin.PanelSmall, Image.Type.Sliced);
             Image bgImg = btnGo.GetComponent<Image>();
             bgImg.raycastTarget = true;
 
             Button btn = btnGo.AddComponent<Button>();
             btn.targetGraphic = bgImg;
             ColorBlock cb = btn.colors;
-            cb.normalColor = new Color(1f, 1f, 1f, 0.01f);
-            cb.highlightedColor = new Color(0.192f, 0.416f, 0.773f, 0.45f);
-            cb.pressedColor = new Color(0.120f, 0.300f, 0.650f, 0.65f);
+            cb.normalColor = new Color(0.192f, 0.416f, 0.773f, 0.01f);
+            cb.highlightedColor = new Color(0.192f, 0.416f, 0.773f, 0.48f);
+            cb.pressedColor = new Color(0.120f, 0.300f, 0.650f, 0.70f);
+            cb.selectedColor = new Color(0.192f, 0.416f, 0.773f, 0.35f);
             btn.colors = cb;
 
             if (iconSprite != null)

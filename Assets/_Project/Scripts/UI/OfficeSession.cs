@@ -7,6 +7,8 @@ using FiveDaysOfHaze.Meters;
 using FiveDaysOfHaze.Phone;
 using FiveDaysOfHaze.Player;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 
 namespace FiveDaysOfHaze.UI
 {
@@ -40,6 +42,8 @@ namespace FiveDaysOfHaze.UI
 
         private void Awake()
         {
+            EnsureEventSystem();
+
             if (gameRoot == null)
             {
                 gameRoot = GameRoot.Instance != null ? GameRoot.Instance : FindFirstObjectByType<GameRoot>();
@@ -338,6 +342,18 @@ namespace FiveDaysOfHaze.UI
             {
                 phoneCanvas.SetActive(false);
             }
+        }
+
+        private static void EnsureEventSystem()
+        {
+            if (FindFirstObjectByType<EventSystem>(FindObjectsInactive.Include) != null)
+            {
+                return;
+            }
+
+            GameObject go = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            InputSystemUIInputModule module = go.GetComponent<InputSystemUIInputModule>();
+            module?.AssignDefaultActions();
         }
 
         private void OnDayEnded(DayEnded evt)

@@ -60,6 +60,18 @@ namespace FiveDaysOfHaze.Player
             {
                 interactPrompt.SetActive(false);
             }
+            if (monitorCanvas != null)
+            {
+                monitorCanvas.SetActive(false);
+            }
+            if (documentCanvas != null)
+            {
+                documentCanvas.SetActive(false);
+            }
+            if (phoneCanvas != null)
+            {
+                phoneCanvas.SetActive(false);
+            }
         }
 
         private void OnEnable()
