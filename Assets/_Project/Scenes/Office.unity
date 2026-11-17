@@ -8822,7 +8822,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: MENU
+  m_Text: TUTUP
 --- !u!222 &464550559
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -31593,7 +31593,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "WASD GERAK  \u2022  MOUSE LIHAT"
+  m_Text: "MOUSE LIHAT"
 --- !u!222 &1547298650
 CanvasRenderer:
   m_ObjectHideFlags: 0
