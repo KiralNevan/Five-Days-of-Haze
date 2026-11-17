@@ -487,9 +487,9 @@ namespace FiveDaysOfHaze.Editor
             BuildXpDesktop(canvas, skin);
 
             Color govNavy = new Color(0.024f, 0.157f, 0.388f, 1f);
-            Color govHero = new Color(0.055f, 0.247f, 0.545f, 1f);
-            Color govHeroBand = new Color(0.082f, 0.329f, 0.686f, 0.45f);
-            Color govPageBg = new Color(0.953f, 0.965f, 0.984f, 1f);
+            govNavy = new Color(0.031f, 0.137f, 0.337f, 1f);
+            Color govHero = new Color(0.055f, 0.227f, 0.518f, 1f);
+            Color govPageBg = new Color(0.957f, 0.969f, 0.988f, 1f);
 
             SetImage(canvas, "Monitor_Terminal", govPageBg);
             AddWindowFrame(canvas, skin);
@@ -501,267 +501,315 @@ namespace FiveDaysOfHaze.Editor
                 RemoveChild(terminalTf, "Hero_SearchPill");
                 RemoveChild(terminalTf, "Gov_Logo");
                 RemoveChild(terminalTf, "Gov_Flag");
+                RemoveChild(terminalTf, "Header_VertLine");
+                RemoveChild(terminalTf, "Header_SubTitle");
+                RemoveChild(terminalTf, "Tab_KONTAK");
+                RemoveChild(terminalTf, "Hero_DonateBtn");
+                RemoveChild(terminalTf, "Kpi_WideCard");
                 for (var k = 0; k < 5; k++)
                 {
                     RemoveChild(terminalTf, "Kpi_Card_" + k);
                 }
             }
 
-            // 1. Top Navbar Kerajaan/Pemerintah (#062863) ala Website Resmi RI / BPS
+            // 1. Top Deep-Navy Header Bar (#082356) persis Pict 1 Template
             SetImage(canvas, "Terminal_Top", AppGrid);
             SetImage(canvas, "Terminal_Bottom", AppGrid);
             SetImage(canvas, "Terminal_Left", AppGrid);
             SetImage(canvas, "Terminal_Right", AppGrid);
-            SetRect(canvas, "Terminal_Header", Vector2.zero, new Vector2(1500f, 58f));
+            SetRect(canvas, "Terminal_Header", Vector2.zero, new Vector2(1500f, 64f));
             SetImage(canvas, "Terminal_Header", govNavy);
 
-            // Hero Biru Gradien di bawah Navbar (indeks sebelum Content_Title / Content_Sub)
+            Sprite heroSprite = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/PortalHero_Bg.png");
+
             if (terminalTf != null)
             {
-                GameObject hero = AddImage(terminalTf, "Portal_Hero", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -58f), new Vector2(1500f, 178f), govHero);
+                GameObject hero = AddImage(terminalTf, "Portal_Hero", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -64f), new Vector2(1500f, 240f), heroSprite != null ? Color.white : govHero, heroSprite, Image.Type.Simple);
                 Transform headerTf = FindDeep(terminalTf, "Terminal_Header");
                 if (headerTf != null)
                 {
                     hero.transform.SetSiblingIndex(headerTf.GetSiblingIndex() + 1);
                 }
 
-                AddImage(hero.transform, "Hero_Wave", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 76f), govHeroBand);
+                // Garis emas tipis di bagian bawah Hero Banner sesuai template Pict 1
+                AddImage(hero.transform, "Hero_GoldRule", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 3f), new Color(0.851f, 0.655f, 0.149f, 1f));
 
                 if (skin.GovLogoSipd != null)
                 {
-                    AddImage(terminalTf, "Gov_Logo", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -11f), new Vector2(36f, 36f), Color.white, skin.GovLogoSipd, Image.Type.Simple);
+                    AddImage(terminalTf, "Gov_Logo", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(38f, -10f), new Vector2(44f, 44f), Color.white, skin.GovLogoSipd, Image.Type.Simple);
                 }
 
-                if (skin.IdFlag != null)
-                {
-                    GameObject flag = AddImage(terminalTf, "Gov_Flag", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(1432f, -18f), new Vector2(34f, 22f), Color.white, skin.IdFlag, Image.Type.Simple);
-                    Outline flagOut = flag.AddComponent<Outline>();
-                    flagOut.effectColor = new Color(1f, 1f, 1f, 0.35f);
-                    flagOut.effectDistance = new Vector2(1f, -1f);
-                }
+                // Garis pemisah vertikal putih di samping logo
+                AddImage(terminalTf, "Header_VertLine", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(98f, -13f), new Vector2(1.5f, 38f), new Color(1f, 1f, 1f, 0.45f));
+
+                // Subjudul baris kedua pada header kiri
+                AddPortalText(terminalTf, "Header_SubTitle", "PORTAL DONASI PENANGANAN KARHUTLA", new Vector2(114f, -34f), new Vector2(480f, 20f), skin.Sans, 12, new Color(0.78f, 0.87f, 0.98f, 1f), TextAnchor.MiddleLeft);
             }
 
-            SetTextRect(canvas, "Terminal_Title", new Vector2(76f, -3f), new Vector2(360f, 52f));
-            SetText(canvas, "Terminal_Title", "BPBD KALIMANTAN TENGAH", Color.white);
-            StyleText(canvas, "Terminal_Title", skin.SansBold, 17, Color.white, TextAnchor.MiddleLeft, 1f, true, 13, 17);
+            SetTextRect(canvas, "Terminal_Title", new Vector2(114f, -10f), new Vector2(520f, 24f));
+            SetText(canvas, "Terminal_Title", "PEMERINTAH PROVINSI KALIMANTAN TENGAH", Color.white);
+            StyleText(canvas, "Terminal_Title", skin.SansBold, 16, Color.white, TextAnchor.MiddleLeft, 1f, true, 13, 16);
 
-            SetRect(canvas, "Online_Dot", new Vector2(1240f, -25f), new Vector2(8f, 8f));
-            SetImage(canvas, "Online_Dot", new Color(0.290f, 0.870f, 0.500f, 1f), skin.Circle, Image.Type.Simple);
-            SetRect(canvas, "Online_Label", new Vector2(1256f, -3f), new Vector2(168f, 52f));
-            SetText(canvas, "Online_Label", "PPK-BTT  \u2022  ONLINE", new Color(0.86f, 0.92f, 1f, 1f));
-            StyleText(canvas, "Online_Label", skin.SansBold, 12, new Color(0.86f, 0.92f, 1f, 1f), TextAnchor.MiddleLeft, 1f, true, 10, 12);
+            // Sembunyikan indikator lama (Online_Dot & Online_Label) agar kanan atas bersih seperti template Pict 1
+            SetRect(canvas, "Online_Dot", new Vector2(1490f, -2f), Vector2.zero);
+            SetImage(canvas, "Online_Dot", Color.clear);
+            SetRect(canvas, "Online_Label", new Vector2(1490f, -2f), Vector2.zero);
+            SetText(canvas, "Online_Label", string.Empty, Color.clear);
             AddHeaderRule(canvas);
 
-            // 2. Link Navigasi Horizontal di atas Navbar (gaya BPS: Beranda / Alokasi BTT / Titik Panas / Realisasi / Pengajuan)
+            // 2. Link Navigasi Horizontal Uppercase tanpa background kotak + garis bawah kuning-emas (#F5A623)
             string[] tabNames = { "Tab_ALOKASI", "Tab_HOTSPOT", "Tab_REALISASI", "Tab_PENGAJUAN" };
             string[] tabLblNames = { "Tab_Label_ALOKASI", "Tab_Label_HOTSPOT", "Tab_Label_REALISASI", "Tab_Label_PENGAJUAN" };
-            string[] tabTexts = { "Alokasi BTT", "Sebaran Hotspot", "Realisasi Dana", "Pengajuan" };
+            string[] tabTexts = { "BERANDA", "INFORMASI", "PENYALURAN BANTUAN", "LAPORAN" };
+            float[] tabX = { 736f, 862f, 1002f, 1236f };
+            float[] tabW = { 96f, 110f, 204f, 98f };
 
             for (var i = 0; i < tabNames.Length; i++)
             {
-                float x = 448f + i * 182f;
-                SetRect(canvas, tabNames[i], new Vector2(x, -8f), new Vector2(172f, 42f));
-                SetPanel(canvas, tabNames[i], i == 0 ? new Color(1f, 1f, 1f, 0.10f) : new Color(1f, 1f, 1f, 0.01f), skin.PanelSmall, Image.Type.Sliced);
-                SetTextRect(canvas, tabLblNames[i], new Vector2(x, -8f), new Vector2(172f, 42f));
-                SetText(canvas, tabLblNames[i], tabTexts[i], i == 0 ? Color.white : new Color(0.76f, 0.85f, 0.96f, 1f));
-                StyleText(canvas, tabLblNames[i], skin.SansBold, 14, i == 0 ? Color.white : new Color(0.76f, 0.85f, 0.96f, 1f), TextAnchor.MiddleCenter, 1f, true, 11, 14);
+                SetRect(canvas, tabNames[i], new Vector2(tabX[i], -10f), new Vector2(tabW[i], 44f));
+                SetPanel(canvas, tabNames[i], new Color(1f, 1f, 1f, 0.002f), null, Image.Type.Simple);
+                Transform tabTf = FindDeep(canvas.transform, tabNames[i]);
+                if (tabTf != null)
+                {
+                    foreach (Outline o in tabTf.GetComponents<Outline>())
+                    {
+                        UnityEngine.Object.DestroyImmediate(o);
+                    }
+                }
+                SetTextRect(canvas, tabLblNames[i], new Vector2(tabX[i], -10f), new Vector2(tabW[i], 44f));
+                SetText(canvas, tabLblNames[i], tabTexts[i], i == 0 ? Color.white : new Color(0.88f, 0.93f, 1f, 1f));
+                StyleText(canvas, tabLblNames[i], skin.SansBold, 14, i == 0 ? Color.white : new Color(0.88f, 0.93f, 1f, 1f), TextAnchor.MiddleCenter, 1f, true, 11, 14);
+            }
+
+            if (terminalTf != null)
+            {
+                GameObject kontakTab = AddImage(terminalTf, "Tab_KONTAK", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(1360f, -10f), new Vector2(92f, 44f), new Color(1f, 1f, 1f, 0.002f));
+                AddPortalText(kontakTab.transform, "Label", "KONTAK", Vector2.zero, new Vector2(92f, 44f), skin.SansBold, 14, new Color(0.88f, 0.93f, 1f, 1f), TextAnchor.MiddleCenter);
             }
 
             AddTabBars(canvas);
-            SetRect(canvas, "Tab_Line", new Vector2(0f, -58f), new Vector2(1500f, 1f));
+            SetRect(canvas, "Tab_Line", new Vector2(0f, -63f), new Vector2(1500f, 1f));
             SetImage(canvas, "Tab_Line", new Color(1f, 1f, 1f, 0.14f));
 
-            // 3. Tagline Hero Terpusat + Pill Status/Pencarian Putih ala Website Pemerintah
-            SetTextRect(canvas, "Content_Title", new Vector2(120f, -72f), new Vector2(1260f, 40f));
-            SetText(canvas, "Content_Title", "RENCANA ALOKASI BELANJA TIDAK TERDUGA (BTT)", Color.white);
-            StyleText(canvas, "Content_Title", skin.SansBold, 25, Color.white, TextAnchor.MiddleCenter, 1f, true, 16, 26);
+            // 3. Hero Banner Kiri: Judul Besar Sans-Serif, Subjudul 2 Baris, dan Tombol Biru "DONASI SEKARANG >"
+            SetTextRect(canvas, "Content_Title", new Vector2(56f, -90f), new Vector2(980f, 52f));
+            SetText(canvas, "Content_Title", "Bersama Pulihkan Kalimantan Tengah", Color.white);
+            StyleText(canvas, "Content_Title", skin.SansBold, 36, Color.white, TextAnchor.MiddleLeft, 1f, true, 22, 36);
+
+            SetTextRect(canvas, "Content_Sub", new Vector2(56f, -148f), new Vector2(860f, 52f));
+            SetText(canvas, "Content_Sub", "Salurkan bantuan untuk mendukung penanganan kebakaran hutan dan lahan\nserta pemulihan warga terdampak.", new Color(0.92f, 0.96f, 1f, 1f));
+            StyleText(canvas, "Content_Sub", skin.Sans, 16, new Color(0.92f, 0.96f, 1f, 1f), TextAnchor.UpperLeft, 1.22f, true, 12, 16);
 
             if (terminalTf != null)
             {
-                GameObject pill = AddImage(terminalTf, "Hero_SearchPill", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(330f, -124f), new Vector2(840f, 38f), Color.white, skin.PanelSmall, Image.Type.Sliced);
-                Shadow pShadow = pill.AddComponent<Shadow>();
-                pShadow.effectColor = new Color(0f, 0.06f, 0.18f, 0.28f);
-                pShadow.effectDistance = new Vector2(0f, -2f);
-                Transform subTf = FindDeep(terminalTf, "Content_Sub");
-                if (subTf != null)
-                {
-                    pill.transform.SetSiblingIndex(subTf.GetSiblingIndex());
-                }
-
-                GameObject pillBadge = AddImage(pill.transform, "SearchBtn", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-4f, 0f), new Vector2(118f, 30f), new Color(0.039f, 0.557f, 0.851f, 1f), skin.PanelSmall, Image.Type.Sliced);
-                AddPortalText(pillBadge.transform, "Txt", "SIPD ONLINE", Vector2.zero, new Vector2(118f, 30f), skin.SansBold, 11, Color.white, TextAnchor.MiddleCenter);
+                GameObject donateBtnGo = AddImage(terminalTf, "Hero_DonateBtn", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(56f, -216f), new Vector2(256f, 46f), new Color(0.118f, 0.510f, 0.910f, 1f), skin.PanelSmall, Image.Type.Sliced);
+                donateBtnGo.GetComponent<Image>().raycastTarget = true;
+                Outline btnOut = donateBtnGo.AddComponent<Outline>();
+                btnOut.effectColor = new Color(0.24f, 0.62f, 0.98f, 0.55f);
+                btnOut.effectDistance = new Vector2(1f, -1f);
+                Button donateBtn = donateBtnGo.AddComponent<Button>();
+                donateBtn.targetGraphic = donateBtnGo.GetComponent<Image>();
+                AddPortalText(donateBtnGo.transform, "Label", "DONASI SEKARANG    \u203A", Vector2.zero, new Vector2(256f, 46f), skin.SansBold, 15, Color.white, TextAnchor.MiddleCenter);
             }
 
-            SetTextRect(canvas, "Content_Sub", new Vector2(352f, -124f), new Vector2(680f, 38f));
-            SetText(canvas, "Content_Sub", "Hari 1  \u2022  09:00 WIB  \u2022  Pagu Tahap 1: Rp 310.000.000", AppTextSub);
-            StyleText(canvas, "Content_Sub", skin.Sans, 14, AppTextSub, TextAnchor.MiddleLeft, 1f, true, 11, 14);
-
-            // 4. Lima Kartu KPI Putih Mengapung di Bawah Hero (persis layout 5 kartu BPS)
-            if (terminalTf != null)
-            {
-                BuildHeroKpiCards(terminalTf, skin);
-            }
-
-            // 5. Area Kerja Bawah (Tabel Anggaran + Rekapitulasi Pagu)
-            SetRect(canvas, "Table_Panel", new Vector2(34f, -342f), new Vector2(1056f, 428f));
-            SetImage(canvas, "Table_Panel", AppPanel);
-            AddBoxOutline(canvas, "Table_Panel", AppGrid);
-
-            SetImage(canvas, "Table_Head", AppTableHead);
-            SetText(canvas, "H_KODE", "KODE REK.", AppText);
-            SetText(canvas, "H_PROGRAM", "URAIAN PROGRAM / KEGIATAN", AppText);
-            SetText(canvas, "H_PAGU", "PAGU ANGGARAN", AppText);
-            SetText(canvas, "H_STATUS", "STATUS", AppText);
-            StyleText(canvas, "H_KODE", skin.SansBold, 12, AppText, TextAnchor.MiddleLeft, 1f, true, 10, 12);
-            StyleText(canvas, "H_PROGRAM", skin.SansBold, 12, AppText, TextAnchor.MiddleLeft, 1f, true, 10, 12);
-            StyleText(canvas, "H_PAGU", skin.SansBold, 12, AppText, TextAnchor.MiddleRight, 1f, true, 10, 12);
-            StyleText(canvas, "H_STATUS", skin.SansBold, 12, AppText, TextAnchor.MiddleCenter, 1f, true, 10, 12);
-
-            string[] kodes = { "5.1.02.01", "5.1.02.02", "5.1.02.03", "5.1.02.99" };
-            string[] progs =
-            {
-                "Bantuan Logistik Korban Kabut Asap",
-                "Pengadaan APD & Masker Medis N95",
-                "Perbaikan Sarpras Posko Damkar Distrik",
-                "Operasional Sekretariat Satgas Darurat"
-            };
-            string[] pagus = { "Rp 120.000.000", "Rp 85.000.000", "Rp 60.000.000", "Rp 45.000.000" };
-            string[] statuses = { "DISETUJUI", "DISETUJUI", "VERIFIKASI", "TERKUNCI" };
+            // 4. Area Bawah Kiri: Tabel "DONASI TERBARU" + Kartu Lebar KPI di atasnya
+            SetRect(canvas, "Table_Panel", new Vector2(34f, -492f), new Vector2(964f, 254f));
+            SetImage(canvas, "Table_Panel", Color.white);
+            AddBoxOutline(canvas, "Table_Panel", new Color(0.80f, 0.85f, 0.92f, 1f));
 
             Transform tablePanel = FindDeep(canvas.transform, "Table_Panel");
+            if (tablePanel != null)
+            {
+                BuildHeroKpiCards(tablePanel, skin);
+
+                RemoveChild(tablePanel, "Table_TopBanner");
+                RemoveChild(tablePanel, "Col_Line_1");
+                RemoveChild(tablePanel, "Col_Line_2");
+                RemoveChild(tablePanel, "Log_Bg");
+
+                GameObject topBanner = AddImage(tablePanel, "Table_TopBanner", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 44f), new Color(0.043f, 0.169f, 0.392f, 1f));
+                topBanner.transform.SetAsFirstSibling();
+                AddPortalText(topBanner.transform, "BannerTitle", "DONASI TERBARU", new Vector2(20f, 0f), new Vector2(420f, 44f), skin.SansBold, 15, Color.white, TextAnchor.MiddleLeft);
+            }
+
+            SetRect(canvas, "Table_Head", new Vector2(0f, -44f), new Vector2(964f, 42f));
+            SetImage(canvas, "Table_Head", new Color(0.812f, 0.886f, 0.973f, 1f));
+            SetTextRect(canvas, "H_KODE", new Vector2(20f, -44f), new Vector2(190f, 42f));
+            SetTextRect(canvas, "H_PROGRAM", new Vector2(232f, -44f), new Vector2(450f, 42f));
+            SetTextRect(canvas, "H_PAGU", new Vector2(704f, -44f), new Vector2(240f, 42f));
+            SetTextRect(canvas, "H_STATUS", new Vector2(944f, -44f), Vector2.zero);
+
+            Color tableHeaderInk = new Color(0.055f, 0.125f, 0.245f, 1f);
+            SetText(canvas, "H_KODE", "TANGGAL", tableHeaderInk);
+            SetText(canvas, "H_PROGRAM", "DONATUR", tableHeaderInk);
+            SetText(canvas, "H_PAGU", "JUMLAH", tableHeaderInk);
+            SetText(canvas, "H_STATUS", string.Empty, Color.clear);
+            StyleText(canvas, "H_KODE", skin.SansBold, 13, tableHeaderInk, TextAnchor.MiddleLeft, 1f, true, 11, 13);
+            StyleText(canvas, "H_PROGRAM", skin.SansBold, 13, tableHeaderInk, TextAnchor.MiddleLeft, 1f, true, 11, 13);
+            StyleText(canvas, "H_PAGU", skin.SansBold, 13, tableHeaderInk, TextAnchor.MiddleRight, 1f, true, 11, 13);
+            StyleText(canvas, "H_STATUS", skin.SansBold, 11, Color.clear, TextAnchor.MiddleCenter, 1f, true, 9, 11);
+
+            string[] kodes = { "17 Nov 2026", "16 Nov 2026", "16 Nov 2026", "15 Nov 2026" };
+            string[] progs =
+            {
+                "Hamba Baik",
+                "Komunitas Peduli Kalteng",
+                "Donatur Umum",
+                "Relawan Kahayan Bersatu"
+            };
+            string[] pagus = { "Rp 500.000", "Rp 2.500.000", "Rp 250.000", "Rp 1.000.000" };
+
             for (var r = 0; r < 4; r++)
             {
-                float y = -44f - r * 50f;
-                SetRect(canvas, "Table_Row_" + r, new Vector2(0f, y), new Vector2(1056f, 50f));
-                SetImage(canvas, "Table_Row_" + r, r % 2 == 0 ? AppRowA : AppRowB);
-                SetRect(canvas, "Table_Row_Line_" + r, new Vector2(0f, y - 49f), new Vector2(1056f, 1f));
-                SetImage(canvas, "Table_Row_Line_" + r, AppGrid);
-
-                SetTextRect(canvas, "R_" + r + "_KODE", new Vector2(20f, y), new Vector2(120f, 50f));
-                SetTextRect(canvas, "R_" + r + "_PROG", new Vector2(150f, y), new Vector2(450f, 50f));
-                SetTextRect(canvas, "R_" + r + "_PAGU", new Vector2(610f, y), new Vector2(216f, 50f));
-                SetTextRect(canvas, "R_" + r + "_STATUS", new Vector2(856f, y), new Vector2(170f, 50f));
-
-                Color rowText = r == 3 ? AppTextMuted : AppText;
-                SetText(canvas, "R_" + r + "_KODE", kodes[r], rowText);
-                SetText(canvas, "R_" + r + "_PROG", progs[r], rowText);
-                SetText(canvas, "R_" + r + "_PAGU", pagus[r], rowText);
-                SetText(canvas, "R_" + r + "_STATUS", statuses[r], r == 2 ? AppWarnText : r == 3 ? AppTextSub : AppGreenText);
-
-                StyleText(canvas, "R_" + r + "_KODE", skin.Mono, 14, rowText, TextAnchor.MiddleLeft, 1f, true, 11, 14);
-                StyleText(canvas, "R_" + r + "_PROG", skin.Sans, 15, rowText, TextAnchor.MiddleLeft, 1f, true, 11, 15);
-                StyleText(canvas, "R_" + r + "_PAGU", skin.MonoBold, 14, rowText, TextAnchor.MiddleRight, 1f, true, 11, 14);
-                StyleText(canvas, "R_" + r + "_STATUS", skin.SansBold, 11, r == 2 ? AppWarnText : r == 3 ? AppTextSub : AppGreenText, TextAnchor.MiddleCenter, 1f, true, 9, 11);
-
                 if (tablePanel != null)
                 {
                     RemoveChild(tablePanel, "R_" + r + "_StatusPill");
-                    Color pillBg = r == 2 ? AppWarnBg : r == 3 ? AppSlateBadgeBg : AppGreenBg;
-                    GameObject pill = AddImage(tablePanel, "R_" + r + "_StatusPill", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(874f, y - 11f), new Vector2(134f, 28f), pillBg, skin.PanelSmall, Image.Type.Sliced);
-                    Transform statusTxt = FindDeep(tablePanel, "R_" + r + "_STATUS");
-                    if (statusTxt != null)
-                    {
-                        pill.transform.SetSiblingIndex(statusTxt.GetSiblingIndex());
-                    }
+                }
+
+                float y = -86f - r * 56f;
+                SetRect(canvas, "Table_Row_" + r, new Vector2(0f, y), new Vector2(964f, 56f));
+                SetImage(canvas, "Table_Row_" + r, r % 2 == 0 ? Color.white : new Color(0.969f, 0.980f, 0.996f, 1f));
+                SetRect(canvas, "Table_Row_Line_" + r, new Vector2(0f, y - 55f), new Vector2(964f, 1f));
+                SetImage(canvas, "Table_Row_Line_" + r, new Color(0.83f, 0.87f, 0.93f, 1f));
+
+                SetTextRect(canvas, "R_" + r + "_KODE", new Vector2(20f, y), new Vector2(190f, 56f));
+                SetTextRect(canvas, "R_" + r + "_PROG", new Vector2(232f, y), new Vector2(450f, 56f));
+                SetTextRect(canvas, "R_" + r + "_PAGU", new Vector2(704f, y), new Vector2(240f, 56f));
+                SetTextRect(canvas, "R_" + r + "_STATUS", new Vector2(944f, y), Vector2.zero);
+
+                Color rowText = new Color(0.05f, 0.08f, 0.14f, 1f);
+                SetText(canvas, "R_" + r + "_KODE", kodes[r], rowText);
+                SetText(canvas, "R_" + r + "_PROG", progs[r], rowText);
+                SetText(canvas, "R_" + r + "_PAGU", pagus[r], rowText);
+                SetText(canvas, "R_" + r + "_STATUS", string.Empty, Color.clear);
+
+                // Semua teks tabel menggunakan Sans-Serif bersih sesuai Pict 1 (tanpa font monospace)
+                StyleText(canvas, "R_" + r + "_KODE", skin.Sans, 16, rowText, TextAnchor.MiddleLeft, 1f, true, 13, 16);
+                StyleText(canvas, "R_" + r + "_PROG", skin.Sans, 16, rowText, TextAnchor.MiddleLeft, 1f, true, 13, 16);
+                StyleText(canvas, "R_" + r + "_PAGU", skin.Sans, 16, rowText, TextAnchor.MiddleRight, 1f, true, 13, 16);
+                StyleText(canvas, "R_" + r + "_STATUS", skin.Sans, 11, Color.clear, TextAnchor.MiddleCenter, 1f, true, 9, 11);
+
+                if (r == 3 && tablePanel != null)
+                {
+                    Transform r3 = FindDeep(tablePanel, "Table_Row_3");
+                    if (r3 != null) r3.gameObject.SetActive(false);
+                    Transform l3 = FindDeep(tablePanel, "Table_Row_Line_3");
+                    if (l3 != null) l3.gameObject.SetActive(false);
+                    Transform c0 = FindDeep(tablePanel, "R_3_KODE");
+                    if (c0 != null) c0.gameObject.SetActive(false);
+                    Transform c1 = FindDeep(tablePanel, "R_3_PROG");
+                    if (c1 != null) c1.gameObject.SetActive(false);
+                    Transform c2 = FindDeep(tablePanel, "R_3_PAGU");
+                    if (c2 != null) c2.gameObject.SetActive(false);
                 }
             }
 
-            // Panel Catatan Audit Sistem (kompak & bersih di bawah 4 baris tabel)
             if (tablePanel != null)
             {
-                RemoveChild(tablePanel, "Log_Bg");
-                GameObject logBg = AddImage(tablePanel, "Log_Bg", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -258f), new Vector2(1020f, 154f), AppRowB, skin.PanelSmall, Image.Type.Sliced);
-                Outline logOutline = logBg.AddComponent<Outline>();
-                logOutline.effectColor = AppGrid;
-                logOutline.effectDistance = new Vector2(1f, -1f);
-                Transform logSep = FindDeep(tablePanel, "Log_Separator");
-                if (logSep != null)
-                {
-                    logBg.transform.SetSiblingIndex(logSep.GetSiblingIndex() + 1);
-                }
+                // Garis pembatas kolom vertikal seperti tabel di Pict 1
+                AddImage(tablePanel, "Col_Line_1", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(214f, -44f), new Vector2(1f, 210f), new Color(0.83f, 0.87f, 0.93f, 1f));
+                AddImage(tablePanel, "Col_Line_2", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(696f, -44f), new Vector2(1f, 210f), new Color(0.83f, 0.87f, 0.93f, 1f));
             }
 
-            SetRect(canvas, "Log_Separator", new Vector2(18f, -250f), new Vector2(1020f, 1f));
-            SetImage(canvas, "Log_Separator", AppGrid);
-            SetTextRect(canvas, "Log_Title", new Vector2(34f, -268f), new Vector2(400f, 22f));
-            SetTextRect(canvas, "Log_1", new Vector2(34f, -296f), new Vector2(960f, 22f));
-            SetTextRect(canvas, "Log_2", new Vector2(34f, -320f), new Vector2(960f, 22f));
-            SetTextRect(canvas, "Log_3", new Vector2(34f, -344f), new Vector2(960f, 22f));
-            SetTextRect(canvas, "Log_Foot", new Vector2(34f, -378f), new Vector2(960f, 20f));
+            // Kosongkan elemen log lama agar tidak menumpuk di bawah tabel
+            SetRect(canvas, "Log_Separator", Vector2.zero, Vector2.zero);
+            SetImage(canvas, "Log_Separator", Color.clear);
+            SetText(canvas, "Log_Title", string.Empty, Color.clear);
+            SetText(canvas, "Log_1", string.Empty, Color.clear);
+            SetText(canvas, "Log_2", string.Empty, Color.clear);
+            SetText(canvas, "Log_3", string.Empty, Color.clear);
+            SetText(canvas, "Log_Foot", string.Empty, Color.clear);
 
-            SetText(canvas, "Log_Title", "CATATAN AUDIT SISTEM", AppText);
-            SetText(canvas, "Log_1", "09:00 WIB  \u2022  Sesi bendahara BTT dibuka oleh BPKAD Kalimantan Tengah", AppTextSub);
-            SetText(canvas, "Log_2", "09:04 WIB  \u2022  Sinkronisasi pagu tahap 1 selesai diverifikasi", AppTextSub);
-            SetText(canvas, "Log_3", "09:12 WIB  \u2022  Berkas masuk No. 047/KUIT-BTT/BPBD/VII/2025 menunggu disposisi", AppTextSub);
-            SetText(canvas, "Log_Foot", "Seluruh transaksi tercatat otomatis untuk pemeriksaan Inspektorat Daerah & BPK.", AppTextMuted);
-
-            StyleText(canvas, "Log_Title", skin.SansBold, 12, AppText, TextAnchor.MiddleLeft, 1f, true, 10, 12);
-            StyleText(canvas, "Log_1", skin.Sans, 13, AppTextSub, TextAnchor.MiddleLeft, 1f, true, 10, 13);
-            StyleText(canvas, "Log_2", skin.Sans, 13, AppTextSub, TextAnchor.MiddleLeft, 1f, true, 10, 13);
-            StyleText(canvas, "Log_3", skin.Sans, 13, AppTextSub, TextAnchor.MiddleLeft, 1f, true, 10, 13);
-            StyleText(canvas, "Log_Foot", skin.SansBold, 11, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
-
-            // Panel Rekapitulasi Kanan
-            SetRect(canvas, "Summary_Panel", new Vector2(1108f, -342f), new Vector2(358f, 428f));
-            SetImage(canvas, "Summary_Panel", AppPanel);
-            AddBoxOutline(canvas, "Summary_Panel", AppGrid);
-            SetImage(canvas, "Summary_Line", AppGrid);
-
-            SetText(canvas, "Summary_Title", "REKAPITULASI PAGU BTT", AppText);
-            SetText(canvas, "Summary_TotalLabel", "TOTAL PAGU TAHAP 1", AppTextMuted);
-            SetText(canvas, "Summary_Total", "Rp 310.000.000", AppText);
-            SetText(canvas, "Summary_AbsLabel", "SERAPAN ANGGARAN", AppTextMuted);
-            SetText(canvas, "Summary_Abs", "0%", AppWarnText);
-            SetRect(canvas, "Summary_Track", new Vector2(22f, -172f), new Vector2(314f, 12f));
-            SetRect(canvas, "Summary_Fill", new Vector2(22f, -172f), new Vector2(4f, 12f));
-            SetImage(canvas, "Summary_Track", new Color(0.886f, 0.910f, 0.941f, 1f));
-            SetImage(canvas, "Summary_Fill", AppAccent);
-            SetText(canvas, "Summary_SisaLabel", "SISA ANGGARAN", AppTextMuted);
-            SetText(canvas, "Summary_Sisa", "Rp 310.000.000", AppText);
+            // 5. Panel Kanan: "INFORMASI PENYALURAN" persis Pict 1
+            SetRect(canvas, "Summary_Panel", new Vector2(1016f, -492f), new Vector2(450f, 254f));
+            SetImage(canvas, "Summary_Panel", Color.white);
+            AddBoxOutline(canvas, "Summary_Panel", new Color(0.80f, 0.85f, 0.92f, 1f));
+            SetImage(canvas, "Summary_Line", Color.clear);
 
             Transform summaryPanel = FindDeep(canvas.transform, "Summary_Panel");
             if (summaryPanel != null)
             {
+                RemoveChild(summaryPanel, "Summary_TopBanner");
+                RemoveChild(summaryPanel, "Summary_InnerBox");
+
                 Transform warnAccent = FindDeep(summaryPanel, "Summary_WarnAccent");
                 if (warnAccent != null)
                 {
                     warnAccent.gameObject.SetActive(false);
                 }
+
+                GameObject sumBanner = AddImage(summaryPanel, "Summary_TopBanner", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 44f), new Color(0.043f, 0.169f, 0.392f, 1f));
+                sumBanner.transform.SetAsFirstSibling();
+
+                GameObject innerBox = AddImage(summaryPanel, "Summary_InnerBox", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -58f), new Vector2(418f, 180f), Color.white, skin.PanelSmall, Image.Type.Sliced);
+                Outline inOut = innerBox.AddComponent<Outline>();
+                inOut.effectColor = new Color(0.85f, 0.89f, 0.94f, 1f);
+                inOut.effectDistance = new Vector2(1f, -1f);
+
+                Sprite docBlueSprite = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/GovIcon_DocBlue.png");
+                if (docBlueSprite != null)
+                {
+                    AddImage(innerBox.transform, "DocIcon", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(22f, -34f), new Vector2(62f, 76f), Color.white, docBlueSprite, Image.Type.Simple);
+                }
+
+                AddImage(innerBox.transform, "VertDivider", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(104f, -18f), new Vector2(1f, 144f), new Color(0.87f, 0.90f, 0.95f, 1f));
+
+                AddPortalText(
+                    innerBox.transform,
+                    "InfoDesc",
+                    "Dana digunakan untuk dukungan\nlogistik, kebutuhan pengungsian,\ndan pemulihan wilayah terdampak.",
+                    new Vector2(122f, -22f),
+                    new Vector2(280f, 94f),
+                    skin.Sans,
+                    15,
+                    new Color(0.12f, 0.16f, 0.24f, 1f),
+                    TextAnchor.UpperLeft
+                );
+
+                GameObject linkBtnGo = AddImage(innerBox.transform, "Info_ReportLinkBtn", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(122f, -124f), new Vector2(280f, 32f), new Color(1f, 1f, 1f, 0.01f));
+                linkBtnGo.GetComponent<Image>().raycastTarget = true;
+                Button linkBtn = linkBtnGo.AddComponent<Button>();
+                linkBtn.targetGraphic = linkBtnGo.GetComponent<Image>();
+                Color linkBlue = new Color(0.075f, 0.345f, 0.820f, 1f);
+                AddPortalText(linkBtnGo.transform, "LinkText", "Lihat laporan penggunaan dana  \u2192", Vector2.zero, new Vector2(280f, 28f), skin.SansBold, 14, linkBlue, TextAnchor.MiddleLeft);
+                AddImage(linkBtnGo.transform, "LinkUnderline", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -24f), new Vector2(222f, 1.5f), linkBlue);
             }
 
-            SetRect(canvas, "Summary_WarnBg", new Vector2(22f, -248f), new Vector2(314f, 90f));
-            SetImage(canvas, "Summary_WarnBg", AppWarnBoxBg);
-            AddBoxOutline(canvas, "Summary_WarnBg", AppWarnBorder);
+            SetTextRect(canvas, "Summary_Title", new Vector2(20f, 0f), new Vector2(410f, 44f));
+            SetText(canvas, "Summary_Title", "INFORMASI PENYALURAN", Color.white);
+            StyleText(canvas, "Summary_Title", skin.SansBold, 15, Color.white, TextAnchor.MiddleLeft, 1f, true, 12, 15);
 
-            SetTextRect(canvas, "Summary_Warn1", new Vector2(36f, -258f), new Vector2(286f, 22f));
-            SetTextRect(canvas, "Summary_Warn2", new Vector2(36f, -282f), new Vector2(286f, 46f));
-            SetText(canvas, "Summary_Warn1", "PERHATIAN PEJABAT", AppWarnText);
-            SetText(canvas, "Summary_Warn2", "Alokasikan dana prioritas sebelum pukul 12:00 WIB.", AppWarnText);
-            SetTextRect(canvas, "Summary_Foot", new Vector2(22f, -392f), new Vector2(314f, 22f));
-            SetText(canvas, "Summary_Foot", "Verifikasi: BPKAD Provinsi Kalimantan Tengah", AppTextMuted);
+            SetText(canvas, "Summary_TotalLabel", string.Empty, Color.clear);
+            SetText(canvas, "Summary_Total", string.Empty, Color.clear);
+            SetText(canvas, "Summary_AbsLabel", string.Empty, Color.clear);
+            SetText(canvas, "Summary_Abs", string.Empty, Color.clear);
+            SetRect(canvas, "Summary_Track", Vector2.zero, Vector2.zero);
+            SetRect(canvas, "Summary_Fill", Vector2.zero, Vector2.zero);
+            SetImage(canvas, "Summary_Track", Color.clear);
+            SetImage(canvas, "Summary_Fill", Color.clear);
+            SetText(canvas, "Summary_SisaLabel", string.Empty, Color.clear);
+            SetText(canvas, "Summary_Sisa", string.Empty, Color.clear);
+            SetRect(canvas, "Summary_WarnBg", Vector2.zero, Vector2.zero);
+            SetImage(canvas, "Summary_WarnBg", Color.clear);
+            SetText(canvas, "Summary_Warn1", string.Empty, Color.clear);
+            SetText(canvas, "Summary_Warn2", string.Empty, Color.clear);
+            SetText(canvas, "Summary_Foot", string.Empty, Color.clear);
 
-            StyleText(canvas, "Summary_Title", skin.SansBold, 14, AppText, TextAnchor.MiddleLeft, 1f, true, 11, 14);
-            StyleText(canvas, "Summary_TotalLabel", skin.SansBold, 11, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
-            StyleText(canvas, "Summary_Total", skin.MonoBold, 24, AppText, TextAnchor.MiddleLeft, 1f, true, 16, 24);
-            StyleText(canvas, "Summary_AbsLabel", skin.SansBold, 11, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
-            StyleText(canvas, "Summary_Abs", skin.MonoBold, 17, AppWarnText, TextAnchor.MiddleRight, 1f, true, 12, 17);
-            StyleText(canvas, "Summary_SisaLabel", skin.SansBold, 11, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
-            StyleText(canvas, "Summary_Sisa", skin.MonoBold, 15, AppText, TextAnchor.MiddleRight, 1f, true, 11, 15);
-            StyleText(canvas, "Summary_Warn1", skin.SansBold, 12, AppWarnText, TextAnchor.MiddleLeft, 1f, true, 10, 12);
-            StyleText(canvas, "Summary_Warn2", skin.Sans, 13, AppWarnText, TextAnchor.UpperLeft, 1.15f, true, 10, 13);
-            StyleText(canvas, "Summary_Foot", skin.Sans, 11, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
-
-            SetRect(canvas, "Terminal_BottomBar", new Vector2(0f, -782f), new Vector2(1500f, 38f));
-            SetImage(canvas, "Terminal_BottomBar", AppTableHead);
-            SetTextRect(canvas, "Terminal_BottomText", new Vector2(34f, -782f), new Vector2(1200f, 38f));
-            SetText(canvas, "Terminal_BottomText", "PORTAL RESMI BPBD KALIMANTAN TENGAH  \u2022  F1\u2013F4: GANTI MENU  \u2022  TAB / ESC: KEMBALI KE MEJA KERJA", AppTextSub);
-            StyleText(canvas, "Terminal_BottomText", skin.SansBold, 11, AppTextSub, TextAnchor.MiddleLeft, 1f, true, 9, 11);
+            // 6. Footer Bar Bawah Biru Tua + Badge "SIMULASI" Kanan
+            SetRect(canvas, "Terminal_BottomBar", new Vector2(0f, -778f), new Vector2(1500f, 42f));
+            SetImage(canvas, "Terminal_BottomBar", govNavy);
+            SetTextRect(canvas, "Terminal_BottomText", new Vector2(150f, -778f), new Vector2(1200f, 42f));
+            SetText(canvas, "Terminal_BottomText", "Portal informasi dan donasi publik \u2022 Pemerintah Provinsi Kalimantan Tengah", Color.white);
+            StyleText(canvas, "Terminal_BottomText", skin.SansBold, 14, Color.white, TextAnchor.MiddleCenter, 1f, true, 11, 14);
             SetText(canvas, "Terminal_Cursor", string.Empty, Color.clear);
 
             Transform bottom = FindDeep(canvas.transform, "Terminal_BottomBar");
             if (bottom != null)
             {
                 RemoveChild(bottom, "Cursor_Block");
+                RemoveChild(bottom, "Simulasi_Badge");
+                GameObject simBadge = AddImage(bottom, "Simulasi_Badge", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-24f, 0f), new Vector2(96f, 26f), new Color(0.55f, 0.62f, 0.72f, 0.65f), skin.PanelSmall, Image.Type.Sliced);
+                AddPortalText(simBadge.transform, "Label", "SIMULASI", Vector2.zero, new Vector2(96f, 26f), skin.SansBold, 12, new Color(0.92f, 0.95f, 1f, 1f), TextAnchor.MiddleCenter);
             }
 
             // Bangun isi Tab 2, 3, 4 agar tidak kosong saat diklik
@@ -771,39 +819,53 @@ namespace FiveDaysOfHaze.Editor
             WrapSipdInXpBrowser(canvas, skin);
         }
 
-        private static void BuildHeroKpiCards(Transform terminalTf, UiSkin skin)
+        private static void BuildHeroKpiCards(Transform tablePanelTf, UiSkin skin)
         {
-            string[] titles =
+            RemoveChild(tablePanelTf, "Kpi_WideCard");
+
+            // Kartu lebar 2 kolom + progress bar 64% tepat di atas Table_Panel & Summary_Panel (y = -322 di Monitor_Terminal)
+            GameObject card = AddImage(tablePanelTf, "Kpi_WideCard", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 170f), new Vector2(1432f, 152f), Color.white, skin.PanelSmall, Image.Type.Sliced);
+            Outline cOut = card.AddComponent<Outline>();
+            cOut.effectColor = new Color(0.80f, 0.85f, 0.92f, 1f);
+            cOut.effectDistance = new Vector2(1f, -1f);
+            Shadow cShad = card.AddComponent<Shadow>();
+            cShad.effectColor = new Color(0.04f, 0.12f, 0.28f, 0.08f);
+            cShad.effectDistance = new Vector2(0f, -3f);
+
+            Sprite coinsSprite = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/GovIcon_Coins.png");
+            Sprite targetSprite = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/GovIcon_Target.png");
+
+            Color labelInk = new Color(0.12f, 0.16f, 0.23f, 1f);
+            Color valueNavy = new Color(0.043f, 0.165f, 0.388f, 1f);
+            Color dividerCol = new Color(0.83f, 0.87f, 0.92f, 1f);
+
+            // Kolom Kiri: Ikon Koin + Garis Pemisah + TOTAL DONASI TERKUMPUL + Rp 1.284.750.000
+            if (coinsSprite != null)
             {
-                "Pagu Induk BTT",
-                "Alokasi Tahap 1",
-                "Realisasi Posko",
-                "Titik Panas Aktif",
-                "Berkas Menunggu"
-            };
-            string[] values = { "Rp 10,0 M", "Rp 310 Jt", "Rp 205 Jt", "75 Titik", "2 Berkas" };
-            string[] subs = { "APBD Kalteng", "Juli 2025", "2 Posko Aktif", "4 Kab./Kota", "Perlu Cap PPK" };
-
-            for (var i = 0; i < 5; i++)
-            {
-                float x = 34f + i * 290f;
-                GameObject card = AddImage(terminalTf, "Kpi_Card_" + i, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, -182f), new Vector2(272f, 142f), Color.white, skin.PanelSmall, Image.Type.Sliced);
-                Outline cOut = card.AddComponent<Outline>();
-                cOut.effectColor = new Color(0.84f, 0.88f, 0.94f, 1f);
-                cOut.effectDistance = new Vector2(1f, -1f);
-                Shadow cShad = card.AddComponent<Shadow>();
-                cShad.effectColor = new Color(0.04f, 0.12f, 0.28f, 0.12f);
-                cShad.effectDistance = new Vector2(0f, -4f);
-
-                if (skin.GovIconKpi != null)
-                {
-                    AddImage(card.transform, "Icon", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(36f, 36f), Color.white, skin.GovIconKpi, Image.Type.Simple);
-                }
-
-                AddPortalText(card.transform, "Title", titles[i], new Vector2(12f, -48f), new Vector2(248f, 34f), skin.SansBold, 13, new Color(0.035f, 0.250f, 0.560f, 1f), TextAnchor.MiddleCenter);
-                AddPortalText(card.transform, "Value", values[i], new Vector2(12f, -84f), new Vector2(248f, 30f), skin.MonoBold, 21, Ink, TextAnchor.MiddleCenter);
-                AddPortalText(card.transform, "Sub", subs[i], new Vector2(12f, -116f), new Vector2(248f, 18f), skin.Sans, 11, AppTextMuted, TextAnchor.MiddleCenter);
+                AddImage(card.transform, "Icon_Coins", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -18f), new Vector2(62f, 62f), Color.white, coinsSprite, Image.Type.Simple);
             }
+
+            AddImage(card.transform, "Div_Left", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(120f, -18f), new Vector2(1.5f, 62f), dividerCol);
+            AddPortalText(card.transform, "Lbl_Collected", "TOTAL DONASI TERKUMPUL", new Vector2(142f, -18f), new Vector2(400f, 24f), skin.SansBold, 15, labelInk, TextAnchor.MiddleLeft);
+            AddPortalText(card.transform, "Val_Collected", "Rp 1.284.750.000", new Vector2(142f, -44f), new Vector2(410f, 40f), skin.SansBold, 32, valueNavy, TextAnchor.MiddleLeft);
+
+            // Garis Pemisah Tengah antar Kolom KPI
+            AddImage(card.transform, "Div_Middle", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(564f, -14f), new Vector2(1.5f, 72f), dividerCol);
+
+            // Kolom Kanan: Ikon Target + Garis Pemisah + TARGET DONASI + Rp 2.000.000.000
+            if (targetSprite != null)
+            {
+                AddImage(card.transform, "Icon_Target", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(604f, -18f), new Vector2(62f, 62f), Color.white, targetSprite, Image.Type.Simple);
+            }
+
+            AddImage(card.transform, "Div_Right", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(688f, -18f), new Vector2(1.5f, 62f), dividerCol);
+            AddPortalText(card.transform, "Lbl_Target", "TARGET DONASI", new Vector2(710f, -18f), new Vector2(400f, 24f), skin.SansBold, 15, labelInk, TextAnchor.MiddleLeft);
+            AddPortalText(card.transform, "Val_Target", "Rp 2.000.000.000", new Vector2(710f, -44f), new Vector2(420f, 40f), skin.SansBold, 32, valueNavy, TextAnchor.MiddleLeft);
+
+            // Progress Bar Bawah (64%) + Label Persentase Sans-Serif Tebal
+            AddImage(card.transform, "Prog_Track", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -108f), new Vector2(936f, 22f), new Color(0.882f, 0.910f, 0.949f, 1f), skin.PanelSmall, Image.Type.Sliced);
+            AddImage(card.transform, "Prog_Fill", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -108f), new Vector2(600f, 22f), new Color(0.075f, 0.278f, 0.584f, 1f), skin.PanelSmall, Image.Type.Sliced);
+            AddPortalText(card.transform, "Prog_Pct", "64%", new Vector2(996f, -104f), new Vector2(100f, 30f), skin.SansBold, 21, new Color(0.06f, 0.10f, 0.18f, 1f), TextAnchor.MiddleLeft);
         }
 
         private static void BuildMonitorSecondaryTabs(GameObject canvas, UiSkin skin)
@@ -818,65 +880,66 @@ namespace FiveDaysOfHaze.Editor
             RemoveChild(terminal, "TabPanel_Realisasi");
             RemoveChild(terminal, "TabPanel_Pengajuan");
 
-            // Tab 2: HOTSPOT
+            // Tab 2: INFORMASI SEBARAN & DAMPAK
             GameObject hotspot = CreatePortalPanel(terminal, "TabPanel_Hotspot");
             AddPortalTable(
                 hotspot.transform,
                 skin,
-                new[] { "KABUPATEN / KOTA", "KECAMATAN PRIORITAS", "TITIK PANAS", "STATUS SIAGA" },
+                new[] { "KABUPATEN / KOTA", "WILAYAH TERDAMPAK PRIORITAS", "WARGA MENGUNGSI", "STATUS SIAGA" },
                 new[]
                 {
-                    new[] { "Kota Palangka Raya", "Jekan Raya & Sabangau", "14 titik", "SIAGA DARURAT" },
-                    new[] { "Kab. Pulang Pisau", "Jabiren Raya & Kahayan Hilir", "29 titik", "KRITIS / GAMBUT" },
-                    new[] { "Kab. Kapuas", "Mantangai & Kapuas Barat", "21 titik", "SIAGA DARURAT" },
-                    new[] { "Kab. Kotawaringin Timur", "Mentaya Hilir Selatan", "11 titik", "WASPADA" }
+                    new[] { "Kota Palangka Raya", "Kec. Jekan Raya & Sabangau", "420 KK", "SIAGA DARURAT" },
+                    new[] { "Kab. Pulang Pisau", "Kec. Jabiren Raya & Kahayan Hilir", "685 KK", "KRITIS / GAMBUT" },
+                    new[] { "Kab. Kapuas", "Kec. Mantangai & Kapuas Barat", "510 KK", "SIAGA DARURAT" },
+                    new[] { "Kab. Kotawaringin Timur", "Kec. Mentaya Hilir Selatan", "230 KK", "WASPADA" }
                 },
                 new[] { AppWarnText, AppRed, AppWarnText, AppAccent },
                 new[] { AppWarnBg, new Color(0.996f, 0.886f, 0.886f, 1f), AppWarnBg, new Color(0.859f, 0.918f, 0.996f, 1f) },
-                "Pembaruan satelit BMKG / LAPAN terakhir pukul 08:45 WIB. Lahan gambut sektor Pulang Pisau & Sektor A memerlukan pasokan pompa air dan selang tambahan."
+                "Informasi Posko Provinsi: Prioritas dukungan donasi publik diarahkan pada penyediaan masker respirator N95, tabung oksigen medis, serta logistik dapur umum pengungsian."
             );
             hotspot.SetActive(false);
 
-            // Tab 3: REALISASI
+            // Tab 3: PENYALURAN BANTUAN
             GameObject realisasi = CreatePortalPanel(terminal, "TabPanel_Realisasi");
             AddPortalTable(
                 realisasi.transform,
                 skin,
-                new[] { "NO. SP2D", "POSKO / PENERIMA", "NILAI CAIR", "STATUS" },
+                new[] { "TANGGAL", "PENERIMA / POSKO PENYALURAN", "DANA DISALURKAN", "STATUS" },
                 new[]
                 {
-                    new[] { "041/SP2D/VII/2025", "Posko Logistik Palangka Raya", "Rp 120.000.000", "TERSALURKAN" },
-                    new[] { "044/SP2D/VII/2025", "Dinas Kesehatan (Masker N95)", "Rp 85.000.000", "TERSALURKAN" },
-                    new[] { "047/KUIT-BTT/2025", "CV Cahaya Logistik (Selisih +8%)", "Rp 480.000.000", "MENUNGGU PPK" },
-                    new[] { "048/ND-BTT/2025", "Komandan Lapangan Damkar Sektor A", "Rp 120.000.000", "MENUNGGU PPK" }
+                    new[] { "16 Nov 2026", "Posko Induk Pengungsian Palangka Raya", "Rp 420.000.000", "TERSALURKAN" },
+                    new[] { "15 Nov 2026", "Layanan Kesehatan & Oksigen Medis Anak", "Rp 310.000.000", "TERSALURKAN" },
+                    new[] { "14 Nov 2026", "Dapur Umum & Paket Pangan Jabiren Raya", "Rp 295.000.000", "TERSALURKAN" },
+                    new[] { "13 Nov 2026", "Dukungan Logistik Relawan Pemadam Gambut", "Rp 259.750.000", "PROSES DISTRIBUSI" }
                 },
-                new[] { AppGreenText, AppGreenText, AppWarnText, AppAccent },
-                new[] { AppGreenBg, AppGreenBg, AppWarnBg, new Color(0.859f, 0.918f, 0.996f, 1f) },
-                "Dana yang telah disalurkan mencapai Rp 205.000.000 dari Pagu Tahap 1. Setiap kuitansi wajib diperiksa kesesuaian harga pasar sebelum ditandatangani."
+                new[] { AppGreenText, AppGreenText, AppGreenText, AppAccent },
+                new[] { AppGreenBg, AppGreenBg, AppGreenBg, new Color(0.859f, 0.918f, 0.996f, 1f) },
+                "Total penyaluran bantuan darurat mencapai Rp 1.284.750.000 (64% dari target Rp 2.000.000.000). Seluruh bukti serah terima diverifikasi secara berkala."
             );
             realisasi.SetActive(false);
 
-            // Tab 4: PENGAJUAN
+            // Tab 4: LAPORAN PENGGUNAAN DANA
             GameObject pengajuan = CreatePortalPanel(terminal, "TabPanel_Pengajuan");
             AddPortalTable(
                 pengajuan.transform,
                 skin,
-                new[] { "NO. BERKAS", "PENGUSUL & PERIHAL", "NILAI AJUAN", "TINDAKAN" },
+                new[] { "NO. DOKUMEN", "URAIAN LAPORAN & AUDIT", "NILAI TERCATAT", "VERIFIKASI" },
                 new[]
                 {
-                    new[] { "047/KUIT-BTT", "CV Cahaya Logistik \u2014 Perlengkapan Posko", "Rp 480.000.000", "MEJA KERJA" },
-                    new[] { "048/ND-BTT", "Damkar Sektor A \u2014 Selang & Pompa Gambut", "Rp 120.000.000", "MEJA KERJA" }
+                    new[] { "LAP-01/XI/2026", "Rekapitulasi Penerimaan Donasi Publik Tahap I", "Rp 1.284.750.000", "TERVERIFIKASI" },
+                    new[] { "047/KUIT-BTT", "Kuitansi CV Cahaya Logistik \u2014 Perlengkapan Posko", "Rp 480.000.000", "MEJA KERJA PPK" },
+                    new[] { "048/ND-BTT", "Nota Dinas Damkar Sektor A \u2014 Pompa Gambut", "Rp 120.000.000", "MEJA KERJA PPK" }
                 },
-                new[] { AppAccent, AppAccent },
-                new[] { new Color(0.859f, 0.918f, 0.996f, 1f), new Color(0.859f, 0.918f, 0.996f, 1f) },
-                "Catatan: Berkas fisik pengajuan berada di atas meja kerja Anda. Tutup monitor (Esc / Tab), lalu periksa tumpukan map berkas untuk memberikan cap Setuju atau Tolak."
+                new[] { AppGreenText, AppAccent, AppAccent },
+                new[] { AppGreenBg, new Color(0.859f, 0.918f, 0.996f, 1f), new Color(0.859f, 0.918f, 0.996f, 1f) },
+                "Catatan: Berkas fisik kuitansi dan nota dinas berada di atas meja kerja Anda. Tutup monitor (Esc / Tab), lalu periksa berkas untuk memberikan cap Setuju atau Tolak."
             );
             pengajuan.SetActive(false);
         }
 
         private static GameObject CreatePortalPanel(Transform terminal, string name)
         {
-            GameObject panel = AddImage(terminal, name, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(34f, -342f), new Vector2(1432f, 428f), AppPanel);
+            GameObject panel = AddImage(terminal, name, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(34f, -322f), new Vector2(1432f, 424f), AppPanel);
             Outline outline = panel.AddComponent<Outline>();
             outline.effectColor = AppGrid;
             outline.effectDistance = new Vector2(1f, -1f);
@@ -888,29 +951,29 @@ namespace FiveDaysOfHaze.Editor
             float[] colX = { 24f, 260f, 790f, 1084f };
             float[] colW = { 220f, 510f, 260f, 320f };
 
-            AddImage(parent, "Head", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 40f), AppTableHead);
+            AddImage(parent, "Head", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 42f), new Color(0.812f, 0.886f, 0.973f, 1f));
             for (var c = 0; c < headers.Length; c++)
             {
                 TextAnchor align = c == 2 ? TextAnchor.MiddleRight : c == 3 ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
-                AddPortalText(parent, "H_" + c, headers[c], new Vector2(colX[c], 0f), new Vector2(colW[c], 40f), skin.SansBold, 12, AppText, align);
+                AddPortalText(parent, "H_" + c, headers[c], new Vector2(colX[c], 0f), new Vector2(colW[c], 42f), skin.SansBold, 13, AppText, align);
             }
 
             for (var r = 0; r < rows.Length; r++)
             {
-                float y = -40f - r * 52f;
-                AddImage(parent, "Row_" + r, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(0f, 52f), r % 2 == 0 ? AppRowA : AppRowB);
-                AddImage(parent, "Line_" + r, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y - 51f), new Vector2(0f, 1f), AppGrid);
+                float y = -42f - r * 54f;
+                AddImage(parent, "Row_" + r, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(0f, 54f), r % 2 == 0 ? AppRowA : AppRowB);
+                AddImage(parent, "Line_" + r, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y - 53f), new Vector2(0f, 1f), AppGrid);
 
                 for (var c = 0; c < 3; c++)
                 {
                     TextAnchor align = c == 2 ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
-                    Font f = (c == 0 || c == 2) ? skin.MonoBold : skin.Sans;
-                    int sz = c == 1 ? 15 : 14;
-                    AddPortalText(parent, "C_" + r + "_" + c, rows[r][c], new Vector2(colX[c], y), new Vector2(colW[c], 52f), f, sz, AppText, align);
+                    Font f = (c == 0 || c == 2) ? skin.SansBold : skin.Sans;
+                    int sz = 15;
+                    AddPortalText(parent, "C_" + r + "_" + c, rows[r][c], new Vector2(colX[c], y), new Vector2(colW[c], 54f), f, sz, AppText, align);
                 }
 
-                AddImage(parent, "Pill_" + r, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(colX[3] + 60f, y - 12f), new Vector2(200f, 28f), badgeBg[r], skin.PanelSmall, Image.Type.Sliced);
-                AddPortalText(parent, "Status_" + r, rows[r][3], new Vector2(colX[3] + 60f, y - 12f), new Vector2(200f, 28f), skin.SansBold, 11, badgeText[r], TextAnchor.MiddleCenter);
+                AddImage(parent, "Pill_" + r, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(colX[3] + 60f, y - 13f), new Vector2(200f, 28f), badgeBg[r], skin.PanelSmall, Image.Type.Sliced);
+                AddPortalText(parent, "Status_" + r, rows[r][3], new Vector2(colX[3] + 60f, y - 13f), new Vector2(200f, 28f), skin.SansBold, 11, badgeText[r], TextAnchor.MiddleCenter);
             }
 
             GameObject noteBg = AddImage(parent, "NoteBox", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -318f), new Vector2(1384f, 84f), AppRowB, skin.PanelSmall, Image.Type.Sliced);
@@ -1430,7 +1493,7 @@ namespace FiveDaysOfHaze.Editor
                 AddImage(win.transform, "TitleIcon", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(10f, -6f), new Vector2(22f, 22f), Color.white, skin.XpIconSipd, Image.Type.Simple);
             }
 
-            AddPortalText(win.transform, "TitleText", "SIPD Kalteng \u2014 Sistem Informasi Pemerintah Daerah - Microsoft Internet Explorer", new Vector2(40f, 0f), new Vector2(1240f, 34f), skin.SansBold, 14, Color.white, TextAnchor.MiddleLeft);
+            AddPortalText(win.transform, "TitleText", "Donasi Karhutla - Pemerintah Provinsi Kalimantan Tengah - Microsoft Internet Explorer", new Vector2(40f, 0f), new Vector2(1240f, 34f), skin.SansBold, 14, Color.white, TextAnchor.MiddleLeft);
 
             // Tombol Minimize (_) klasik XP
             GameObject minGo = AddImage(win.transform, "Btn_Sipd_Min", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-42f, -4f), new Vector2(26f, 26f), new Color(0.140f, 0.420f, 0.870f, 1f), skin.PanelSmall, Image.Type.Sliced);
@@ -1459,7 +1522,7 @@ namespace FiveDaysOfHaze.Editor
             Outline urlOutline = urlBox.AddComponent<Outline>();
             urlOutline.effectColor = new Color(0.50f, 0.62f, 0.74f, 1f);
             urlOutline.effectDistance = new Vector2(1f, -1f);
-            AddPortalText(urlBox.transform, "UrlText", "http://sipd.kalteng.go.id/bpbd/btt-karhutla", new Vector2(10f, 0f), new Vector2(1000f, 22f), skin.Sans, 12, Ink, TextAnchor.MiddleLeft);
+            AddPortalText(urlBox.transform, "UrlText", "https://donasi.kalteng.go.id/karhutla", new Vector2(10f, 0f), new Vector2(1000f, 22f), skin.Sans, 12, Ink, TextAnchor.MiddleLeft);
 
             // Tempatkan Monitor_Terminal di dalam viewport browser XP
             terminal.SetParent(win.transform, false);
@@ -1762,7 +1825,11 @@ namespace FiveDaysOfHaze.Editor
             tbOutline.effectDistance = new Vector2(1f, -1f);
             Button tbBtn = taskBtnGo.AddComponent<Button>();
             tbBtn.targetGraphic = taskBtnGo.GetComponent<Image>();
-            AddPortalText(taskBtnGo.transform, "Label", "SIPD Kalteng \u2014 Modul BTT", new Vector2(14f, 0f), new Vector2(236f, 30f), skin.SansBold, 13, Color.white, TextAnchor.MiddleLeft);
+            if (skin.XpIconSipd != null)
+            {
+                AddImage(taskBtnGo.transform, "Icon", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(18f, 18f), Color.white, skin.XpIconSipd, Image.Type.Simple);
+            }
+            AddPortalText(taskBtnGo.transform, "Label", "Donasi Karhutla - Pemerint...", new Vector2(32f, 0f), new Vector2(220f, 30f), skin.SansBold, 13, Color.white, TextAnchor.MiddleLeft);
             taskBtnGo.SetActive(false);
 
             // System Tray Biru Terang + Jam Live
@@ -1875,6 +1942,7 @@ namespace FiveDaysOfHaze.Editor
         private static void AddTabBars(GameObject canvas)
         {
             string[] tabs = { "Tab_ALOKASI", "Tab_HOTSPOT", "Tab_REALISASI", "Tab_PENGAJUAN" };
+            Color goldUnderline = new Color(0.96f, 0.65f, 0.14f, 1f);
             for (var i = 0; i < tabs.Length; i++)
             {
                 Transform tab = FindDeep(canvas.transform, tabs[i]);
@@ -1884,7 +1952,7 @@ namespace FiveDaysOfHaze.Editor
                 }
 
                 RemoveChild(tab, "Active_Bar");
-                GameObject bar = AddImage(tab, "Active_Bar", Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 3f), Color.white);
+                GameObject bar = AddImage(tab, "Active_Bar", Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 3f), goldUnderline);
                 bar.SetActive(i == 0);
             }
         }
@@ -2230,12 +2298,27 @@ namespace FiveDaysOfHaze.Editor
             GenerateGovLogoSipd();
             GenerateIndonesianFlag();
             GenerateGovKpiIcon();
+            GeneratePortalHeroBanner();
+            GenerateGovCoinsIcon();
+            GenerateGovTargetIcon();
+            GenerateGovDocBlueIcon();
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             ConfigureXpSprite(GeneratedFolder + "/GovSeal_Garuda.png");
             ConfigureXpSprite(GeneratedFolder + "/GovStamp_Circle.png");
             ConfigureXpSprite(GeneratedFolder + "/GovLogo_Sipd.png");
             ConfigureXpSprite(GeneratedFolder + "/IdFlag.png");
             ConfigureXpSprite(GeneratedFolder + "/GovIcon_Kpi.png");
+            ConfigureXpSprite(GeneratedFolder + "/GovIcon_Coins.png");
+            ConfigureXpSprite(GeneratedFolder + "/GovIcon_Target.png");
+            ConfigureXpSprite(GeneratedFolder + "/GovIcon_DocBlue.png");
+            ConfigureXpSprite(GeneratedFolder + "/PortalHero_Bg.png");
+
+            TextureImporter heroImp = AssetImporter.GetAtPath(GeneratedFolder + "/PortalHero_Bg.png") as TextureImporter;
+            if (heroImp != null)
+            {
+                heroImp.maxTextureSize = 2048;
+                heroImp.SaveAndReimport();
+            }
         }
 
         private static void GenerateGovCrest()
@@ -2361,12 +2444,9 @@ namespace FiveDaysOfHaze.Editor
             const int s = 128;
             Texture2D tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
             Color[] px = new Color[s * s];
-            Color[] bars =
-            {
-                new Color(0.08f, 0.54f, 0.92f, 1f),
-                new Color(0.45f, 0.78f, 0.22f, 1f),
-                new Color(0.95f, 0.62f, 0.12f, 1f)
-            };
+            Color blueRibbon = new Color(0.12f, 0.48f, 0.88f, 1f);
+            Color blueLight = new Color(0.24f, 0.62f, 0.96f, 1f);
+            Color goldRibbon = new Color(0.95f, 0.68f, 0.14f, 1f);
 
             for (var y = 0; y < s; y++)
             {
@@ -2376,16 +2456,41 @@ namespace FiveDaysOfHaze.Editor
                     float ny = y / (float)s;
                     Color c = Color.clear;
 
-                    for (var b = 0; b < 3; b++)
+                    // Pita atas emas melengkung + titik aksen biru kanan atas (persis logo S di Pict 1)
+                    float topDx = (nx - 0.46f) / 0.34f;
+                    float topDy = (ny - 0.68f) / 0.22f;
+                    float topR = Mathf.Sqrt(topDx * topDx + topDy * topDy);
+                    if (topR > 0.48f && topR < 0.95f && ny > 0.56f && nx < 0.74f)
                     {
-                        float skewX = nx - (ny - 0.5f) * 0.35f;
-                        float cx = 0.28f + b * 0.22f;
-                        float minY = 0.16f + b * 0.12f;
-                        float maxY = 0.62f + b * 0.12f;
-                        if (Mathf.Abs(skewX - cx) < 0.085f && ny > minY && ny < maxY)
-                        {
-                            c = bars[b];
-                        }
+                        c = goldRibbon;
+                    }
+
+                    // Titik aksen biru kanan atas
+                    float dotDist = Vector2.Distance(new Vector2(nx, ny), new Vector2(0.75f, 0.80f));
+                    if (dotDist < 0.085f)
+                    {
+                        c = blueLight;
+                    }
+
+                    // Pita tengah-bawah biru membentuk huruf S / angka 5
+                    float botDx = (nx - 0.50f) / 0.36f;
+                    float botDy = (ny - 0.40f) / 0.28f;
+                    float botR = Mathf.Sqrt(botDx * botDx + botDy * botDy);
+                    if (botR > 0.46f && botR < 0.98f && (ny < 0.62f || nx < 0.48f))
+                    {
+                        c = nx > 0.52f && ny < 0.46f ? goldRibbon : Color.Lerp(blueRibbon, blueLight, ny);
+                    }
+
+                    // Sabuk horizontal tengah penghubung S
+                    if (ny > 0.45f && ny < 0.61f && nx > 0.20f && nx < 0.78f)
+                    {
+                        c = Color.Lerp(blueRibbon, blueLight, nx);
+                    }
+
+                    // Pita bawah kiri biru
+                    if (ny > 0.14f && ny < 0.30f && nx > 0.16f && nx < 0.62f)
+                    {
+                        c = blueRibbon;
                     }
 
                     px[y * s + x] = c;
@@ -2435,7 +2540,6 @@ namespace FiveDaysOfHaze.Editor
                     float ny = y / (float)s;
                     Color c = Color.clear;
 
-                    // Tiga batang grafik naik + garis dasar (gaya ikon indikator BPS)
                     bool baseLine = ny > 0.18f && ny < 0.25f && nx > 0.16f && nx < 0.84f;
                     bool b1 = nx > 0.22f && nx < 0.36f && ny > 0.25f && ny < 0.50f;
                     bool b2 = nx > 0.43f && nx < 0.57f && ny > 0.25f && ny < 0.66f;
@@ -2451,6 +2555,238 @@ namespace FiveDaysOfHaze.Editor
             tex.SetPixels(px);
             tex.Apply();
             File.WriteAllBytes(GeneratedFolder + "/GovIcon_Kpi.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static void GeneratePortalHeroBanner()
+        {
+            const int w = 1024;
+            const int h = 164;
+            Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            Color[] px = new Color[w * h];
+
+            Color deepLeft = new Color(0.039f, 0.165f, 0.396f, 1f);
+            Color midBlue = new Color(0.055f, 0.227f, 0.525f, 1f);
+            Color waveBlueA = new Color(0.075f, 0.278f, 0.612f, 1f);
+            Color waveBlueB = new Color(0.098f, 0.333f, 0.698f, 1f);
+            Color mapSilhouette = new Color(0.20f, 0.48f, 0.86f, 1f);
+
+            // Poligon siluet Provinsi Kalimantan Tengah di sisi kanan hero (nx: 0.74..0.93, ny: 0.14..0.88)
+            Vector2[] kaltengPoly =
+            {
+                new Vector2(0.742f, 0.24f),
+                new Vector2(0.768f, 0.18f),
+                new Vector2(0.795f, 0.23f),
+                new Vector2(0.835f, 0.15f),
+                new Vector2(0.878f, 0.16f),
+                new Vector2(0.900f, 0.26f),
+                new Vector2(0.918f, 0.38f),
+                new Vector2(0.910f, 0.50f),
+                new Vector2(0.932f, 0.62f),
+                new Vector2(0.908f, 0.75f),
+                new Vector2(0.886f, 0.88f),
+                new Vector2(0.858f, 0.84f),
+                new Vector2(0.840f, 0.72f),
+                new Vector2(0.816f, 0.68f),
+                new Vector2(0.798f, 0.54f),
+                new Vector2(0.772f, 0.46f),
+                new Vector2(0.752f, 0.36f)
+            };
+
+            for (var y = 0; y < h; y++)
+            {
+                float ny = y / (float)h;
+                for (var x = 0; x < w; x++)
+                {
+                    float nx = x / (float)w;
+                    Color c = Color.Lerp(deepLeft, midBlue, Mathf.Clamp01(nx * 0.85f + ny * 0.25f));
+
+                    // Kurva gelombang diagonal lembut seperti template Pict 1
+                    float wave1 = 0.18f + 0.55f * Mathf.Pow(Mathf.Clamp01((nx - 0.32f) / 0.55f), 1.4f);
+                    if (ny < wave1)
+                    {
+                        c = Color.Lerp(c, waveBlueA, 0.65f);
+                    }
+
+                    float wave2 = -0.05f + 0.72f * Mathf.Pow(Mathf.Clamp01((nx - 0.48f) / 0.50f), 1.6f);
+                    if (ny < wave2)
+                    {
+                        c = Color.Lerp(c, waveBlueB, 0.55f);
+                    }
+
+                    // Siluet peta Kalimantan Tengah di kanan
+                    if (nx > 0.72f && nx < 0.95f && ny > 0.14f && ny < 0.90f)
+                    {
+                        if (IsPointInPolygon(new Vector2(nx, ny), kaltengPoly))
+                        {
+                            c = Color.Lerp(c, mapSilhouette, 0.34f);
+                        }
+                    }
+
+                    px[y * w + x] = c;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/PortalHero_Bg.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static bool IsPointInPolygon(Vector2 pt, Vector2[] poly)
+        {
+            bool inside = false;
+            for (int i = 0, j = poly.Length - 1; i < poly.Length; j = i++)
+            {
+                if (((poly[i].y > pt.y) != (poly[j].y > pt.y)) &&
+                    (pt.x < (poly[j].x - poly[i].x) * (pt.y - poly[i].y) / (poly[j].y - poly[i].y + 0.00001f) + poly[i].x))
+                {
+                    inside = !inside;
+                }
+            }
+
+            return inside;
+        }
+
+        private static void GenerateGovCoinsIcon()
+        {
+            const int s = 128;
+            Texture2D tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+            Color[] px = new Color[s * s];
+            Color circleBlue = new Color(0.067f, 0.267f, 0.576f, 1f);
+
+            for (var y = 0; y < s; y++)
+            {
+                for (var x = 0; x < s; x++)
+                {
+                    float nx = (x + 0.5f) / s * 2f - 1f;
+                    float ny = (y + 0.5f) / s * 2f - 1f;
+                    float r = Mathf.Sqrt(nx * nx + ny * ny);
+                    if (r > 0.94f)
+                    {
+                        px[y * s + x] = Color.clear;
+                        continue;
+                    }
+
+                    Color c = circleBlue;
+
+                    // Tiga tumpukan koin putih (elips atas + 3 silinder koin bertumpuk)
+                    float cdx = nx / 0.44f;
+                    float topDom = Mathf.Sqrt(cdx * cdx + ((ny - 0.28f) / 0.16f) * ((ny - 0.28f) / 0.16f));
+                    bool inCoinTop = topDom < 1f;
+
+                    bool inStack = Mathf.Abs(nx) < 0.44f && ny > -0.44f && ny < 0.28f;
+                    float bandY = (ny + 0.44f) / 0.24f;
+                    bool isGap = inStack && Mathf.Abs(bandY - Mathf.Round(bandY)) < 0.14f;
+
+                    if ((inCoinTop || inStack) && !isGap)
+                    {
+                        c = Color.white;
+                    }
+
+                    px[y * s + x] = c;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/GovIcon_Coins.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static void GenerateGovTargetIcon()
+        {
+            const int s = 128;
+            Texture2D tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+            Color[] px = new Color[s * s];
+            Color circleBlue = new Color(0.067f, 0.267f, 0.576f, 1f);
+
+            for (var y = 0; y < s; y++)
+            {
+                for (var x = 0; x < s; x++)
+                {
+                    float nx = (x + 0.5f) / s * 2f - 1f;
+                    float ny = (y + 0.5f) / s * 2f - 1f;
+                    float r = Mathf.Sqrt(nx * nx + ny * ny);
+                    if (r > 0.94f)
+                    {
+                        px[y * s + x] = Color.clear;
+                        continue;
+                    }
+
+                    Color c = circleBlue;
+
+                    // Dua cincin putih target + titik tengah + anak panah diagonal kanan atas
+                    bool ringOuter = r > 0.52f && r < 0.64f;
+                    bool ringInner = r > 0.25f && r < 0.36f;
+                    bool bullseye = r < 0.12f;
+                    bool arrowShaft = nx > 0.0f && ny > 0.0f && Mathf.Abs(nx - ny) < 0.075f && r < 0.78f;
+
+                    if (ringOuter || ringInner || bullseye || arrowShaft)
+                    {
+                        c = Color.white;
+                    }
+
+                    px[y * s + x] = c;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/GovIcon_Target.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static void GenerateGovDocBlueIcon()
+        {
+            const int w = 128;
+            const int h = 156;
+            Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            Color[] px = new Color[w * h];
+            Color docBlue = new Color(0.118f, 0.510f, 0.910f, 1f);
+            Color foldLight = new Color(0.600f, 0.800f, 0.980f, 1f);
+
+            for (var y = 0; y < h; y++)
+            {
+                for (var x = 0; x < w; x++)
+                {
+                    float nx = x / (float)w;
+                    float ny = y / (float)h;
+                    if (nx < 0.10f || nx > 0.90f || ny < 0.06f || ny > 0.94f)
+                    {
+                        px[y * w + x] = Color.clear;
+                        continue;
+                    }
+
+                    // Potongan sudut kanan atas dokumen
+                    if (nx + ny > 1.56f)
+                    {
+                        px[y * w + x] = Color.clear;
+                        continue;
+                    }
+
+                    Color c = docBlue;
+                    if (nx > 0.62f && ny > 0.66f)
+                    {
+                        c = foldLight;
+                    }
+
+                    // Tiga garis teks putih horizontal di tengah dokumen
+                    bool line1 = ny > 0.52f && ny < 0.59f && nx > 0.24f && nx < 0.76f;
+                    bool line2 = ny > 0.37f && ny < 0.44f && nx > 0.24f && nx < 0.76f;
+                    bool line3 = ny > 0.22f && ny < 0.29f && nx > 0.24f && nx < 0.62f;
+                    if (line1 || line2 || line3)
+                    {
+                        c = Color.white;
+                    }
+
+                    px[y * w + x] = c;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/GovIcon_DocBlue.png", tex.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(tex);
         }
 

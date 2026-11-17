@@ -14,10 +14,10 @@ namespace FiveDaysOfHaze.UI
 
         private static readonly string[] Titles =
         {
-            "RENCANA ALOKASI BELANJA TIDAK TERDUGA (BTT)",
-            "PETA SEBARAN TITIK PANAS (HOTSPOT) KALTENG",
-            "REALISASI & SERAPAN DANA DARURAT",
-            "PENGAJUAN PROPOSAL BELANJA MENDESAK"
+            "Bersama Pulihkan Kalimantan Tengah",
+            "Informasi Sebaran Titik Panas Karhutla",
+            "Penyaluran Bantuan & Alokasi Dana Darurat",
+            "Laporan Penggunaan Dana & Pengajuan"
         };
 
         private static readonly string[] SecondaryPanelNames =
@@ -29,9 +29,9 @@ namespace FiveDaysOfHaze.UI
         };
 
         private static readonly Color ActiveColor = Color.white;
-        private static readonly Color IdleColor = new Color(0.760f, 0.850f, 0.960f);
-        private static readonly Color ActiveTabBackground = new Color(1f, 1f, 1f, 0.10f);
-        private static readonly Color IdleTabBackground = new Color(1f, 1f, 1f, 0.01f);
+        private static readonly Color IdleColor = new Color(0.840f, 0.900f, 0.980f);
+        private static readonly Color ActiveTabBackground = new Color(1f, 1f, 1f, 0.005f);
+        private static readonly Color IdleTabBackground = new Color(1f, 1f, 1f, 0.005f);
 
         private int activeTab;
         private string status = string.Empty;
@@ -111,16 +111,7 @@ namespace FiveDaysOfHaze.UI
         public void SetStatus(string text)
         {
             text ??= string.Empty;
-            if (status == text)
-            {
-                return;
-            }
-
             status = text;
-            if (contentSub != null)
-            {
-                contentSub.text = status;
-            }
         }
 
         public void SetClock(int hour, int minute)
@@ -331,6 +322,13 @@ namespace FiveDaysOfHaze.UI
                         secondaryPanels[i] = found.gameObject;
                     }
                 }
+
+                BindButton(terminal, "Hero_DonateBtn", () => Select(2));
+                Transform summaryTf = terminal.Find("Summary_Panel");
+                if (summaryTf != null)
+                {
+                    BindButton(summaryTf, "Info_ReportLinkBtn", () => Select(3));
+                }
             }
 
             Transform desktop = transform.Find("XP_Desktop_Root");
@@ -451,11 +449,6 @@ namespace FiveDaysOfHaze.UI
             if (contentTitle != null)
             {
                 contentTitle.text = Titles[index];
-            }
-
-            if (contentSub != null && !string.IsNullOrEmpty(status))
-            {
-                contentSub.text = status;
             }
 
             if (alokasiPanels != null)
