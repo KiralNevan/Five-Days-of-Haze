@@ -10,8 +10,6 @@ namespace FiveDaysOfHaze.Player
     {
         [SerializeField] private InputActionAsset inputActions;
         [SerializeField] private Transform cameraPivot;
-        [SerializeField] private float moveSpeed = 3.2f;
-        [SerializeField] private float sprintSpeed = 5f;
         [SerializeField] private float lookSensitivity = 0.12f;
         [SerializeField] private float gravity = -20f;
         [SerializeField] private float groundCheckDistance = 0.2f;
@@ -25,12 +23,8 @@ namespace FiveDaysOfHaze.Player
         [SerializeField] private Text interactPromptText;
 
         private Rigidbody body;
-        private InputAction moveAction;
         private InputAction lookAction;
         private InputAction interactAction;
-        private InputAction sprintAction;
-        private Vector2 moveInput;
-        private bool sprintHeld;
         private float pitch;
         private bool overlayOpen;
 
@@ -55,9 +49,7 @@ namespace FiveDaysOfHaze.Player
                 InputActionMap deskMap = inputActions.FindActionMap("Desk", false);
                 if (playerMap != null)
                 {
-                    moveAction = playerMap.FindAction("Move", false);
                     lookAction = playerMap.FindAction("Look", false);
-                    sprintAction = playerMap.FindAction("Sprint", false);
                 }
                 if (deskMap != null)
                 {
@@ -72,9 +64,7 @@ namespace FiveDaysOfHaze.Player
 
         private void OnEnable()
         {
-            moveAction?.Enable();
             lookAction?.Enable();
-            sprintAction?.Enable();
             if (interactAction != null)
             {
                 interactAction.Enable();
@@ -89,9 +79,7 @@ namespace FiveDaysOfHaze.Player
                 interactAction.performed -= OnInteractPerformed;
                 interactAction.Disable();
             }
-            moveAction?.Disable();
             lookAction?.Disable();
-            sprintAction?.Disable();
         }
 
         private void Start()
@@ -129,15 +117,11 @@ namespace FiveDaysOfHaze.Player
 
             if (overlayOpen)
             {
-                moveInput = Vector2.zero;
-                sprintHeld = false;
                 return;
             }
 
             if (Cursor.lockState != CursorLockMode.Locked)
             {
-                moveInput = Vector2.zero;
-                sprintHeld = false;
                 if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
                 {
                     LockCursor();
@@ -146,8 +130,6 @@ namespace FiveDaysOfHaze.Player
             }
 
             UpdateLook();
-            moveInput = moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
-            sprintHeld = sprintAction != null && sprintAction.IsPressed();
             UpdatePrompt();
         }
 
@@ -183,22 +165,8 @@ namespace FiveDaysOfHaze.Player
             }
 
             Vector3 velocity = body.linearVelocity;
-            if (!overlayOpen && Cursor.lockState == CursorLockMode.Locked)
-            {
-                Vector3 move = transform.right * moveInput.x + transform.forward * moveInput.y;
-                if (move.sqrMagnitude > 1f)
-                {
-                    move.Normalize();
-                }
-                float speed = sprintHeld ? sprintSpeed : moveSpeed;
-                velocity.x = move.x * speed;
-                velocity.z = move.z * speed;
-            }
-            else
-            {
-                velocity.x = 0f;
-                velocity.z = 0f;
-            }
+            velocity.x = 0f;
+            velocity.z = 0f;
 
             if (CheckGrounded())
             {
@@ -315,8 +283,6 @@ namespace FiveDaysOfHaze.Player
                 return;
             }
             overlayOpen = true;
-            moveInput = Vector2.zero;
-            sprintHeld = false;
             canvas.SetActive(true);
             if (interactPrompt != null)
             {
