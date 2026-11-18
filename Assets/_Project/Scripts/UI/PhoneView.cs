@@ -2,6 +2,7 @@ using System;
 using System.Text;
 using FiveDaysOfHaze.Phone;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace FiveDaysOfHaze.UI
@@ -44,6 +45,55 @@ namespace FiveDaysOfHaze.UI
                     var index = i;
                     choiceButtons[i].onClick.AddListener(() => ChoiceRequested?.Invoke(index));
                 }
+            }
+        }
+
+        private void Update()
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard == null)
+            {
+                return;
+            }
+
+            if (!gameObject.activeInHierarchy)
+            {
+                return;
+            }
+
+            for (var i = 0; i < 3; i++)
+            {
+                if (!IsChoiceActive(i))
+                {
+                    continue;
+                }
+
+                if (DigitPressed(keyboard, i))
+                {
+                    ChoiceRequested?.Invoke(i);
+                    return;
+                }
+            }
+        }
+
+        private bool IsChoiceActive(int index)
+        {
+            var button = GetAt(choiceButtons, index);
+            return button != null && button.gameObject.activeSelf;
+        }
+
+        private static bool DigitPressed(Keyboard keyboard, int index)
+        {
+            switch (index)
+            {
+                case 0:
+                    return keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame;
+                case 1:
+                    return keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame;
+                case 2:
+                    return keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame;
+                default:
+                    return false;
             }
         }
 
