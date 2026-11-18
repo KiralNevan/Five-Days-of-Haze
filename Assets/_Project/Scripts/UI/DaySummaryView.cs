@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using FiveDaysOfHaze.Player;
 
 namespace FiveDaysOfHaze.UI
 {
@@ -44,6 +45,8 @@ namespace FiveDaysOfHaze.UI
             {
                 root.SetActive(true);
             }
+
+            FindPlayer()?.SetModalOverlay(true);
         }
 
         public void Hide()
@@ -52,6 +55,13 @@ namespace FiveDaysOfHaze.UI
             {
                 root.SetActive(false);
             }
+
+            FindPlayer()?.SetModalOverlay(false);
+        }
+
+        private static FirstPersonController FindPlayer()
+        {
+            return Object.FindFirstObjectByType<FirstPersonController>();
         }
     }
 }

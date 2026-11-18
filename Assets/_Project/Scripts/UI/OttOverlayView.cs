@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using FiveDaysOfHaze.Player;
 
 namespace FiveDaysOfHaze.UI
 {
@@ -40,6 +41,8 @@ namespace FiveDaysOfHaze.UI
             {
                 root.SetActive(true);
             }
+
+            Object.FindFirstObjectByType<FirstPersonController>()?.SetModalOverlay(true);
         }
 
         private void ReloadDay()
