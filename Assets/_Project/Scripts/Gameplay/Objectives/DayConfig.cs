@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using FiveDaysOfHaze.Documents;
+using FiveDaysOfHaze.Phone;
 using UnityEngine;
 
 namespace FiveDaysOfHaze.Gameplay
@@ -14,6 +16,8 @@ namespace FiveDaysOfHaze.Gameplay
         [SerializeField] private ObjectiveDefinition[] objectives = Array.Empty<ObjectiveDefinition>();
         [SerializeField] private int reportOpenMinute = 930;
         [SerializeField] private MeetingDefinition meeting;
+        [SerializeField] private DocumentDefinition[] documents = Array.Empty<DocumentDefinition>();
+        [SerializeField] private PhoneCallDefinition[] calls = Array.Empty<PhoneCallDefinition>();
 
         public int Day => day;
 
@@ -29,6 +33,10 @@ namespace FiveDaysOfHaze.Gameplay
 
         public MeetingDefinition Meeting => meeting;
 
+        public IReadOnlyList<DocumentDefinition> Documents => documents;
+
+        public IReadOnlyList<PhoneCallDefinition> Calls => calls;
+
         public void Configure(
             int value,
             string daySubtitle,
@@ -36,7 +44,9 @@ namespace FiveDaysOfHaze.Gameplay
             string quality,
             ObjectiveDefinition[] definitions,
             int reportMinute = 930,
-            MeetingDefinition dayMeeting = null)
+            MeetingDefinition dayMeeting = null,
+            DocumentDefinition[] dayDocuments = null,
+            PhoneCallDefinition[] dayCalls = null)
         {
             day = value;
             subtitle = daySubtitle;
@@ -45,6 +55,8 @@ namespace FiveDaysOfHaze.Gameplay
             objectives = definitions ?? Array.Empty<ObjectiveDefinition>();
             reportOpenMinute = reportMinute;
             meeting = dayMeeting;
+            documents = dayDocuments ?? Array.Empty<DocumentDefinition>();
+            calls = dayCalls ?? Array.Empty<PhoneCallDefinition>();
         }
     }
 }

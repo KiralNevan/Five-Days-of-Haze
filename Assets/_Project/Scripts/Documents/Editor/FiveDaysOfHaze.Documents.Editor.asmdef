@@ -5,7 +5,9 @@
         "FiveDaysOfHaze.Core",
         "FiveDaysOfHaze.Meters",
         "FiveDaysOfHaze.Documents",
-        "FiveDaysOfHaze.Phone"
+        "FiveDaysOfHaze.Phone",
+        "FiveDaysOfHaze.Gameplay",
+        "FiveDaysOfHaze.Investigation"
     ],
     "includePlatforms": [
         "Editor"

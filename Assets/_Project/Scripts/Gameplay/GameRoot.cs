@@ -1,6 +1,7 @@
 using System;
 using FiveDaysOfHaze.Budgeting;
 using FiveDaysOfHaze.Core;
+using FiveDaysOfHaze.Investigation;
 using FiveDaysOfHaze.Meters;
 using UnityEngine;
 
@@ -13,7 +14,9 @@ namespace FiveDaysOfHaze.Gameplay
         [SerializeField] private GameConfig gameConfig;
         [SerializeField] private BudgetConfig budgetConfig;
         [SerializeField] private DayConfig[] dayConfigs = Array.Empty<DayConfig>();
+        [SerializeField] private InvestigationDefinition investigationDefinition;
         [SerializeField] private bool autoStart = true;
+        [SerializeField] private bool disableSaveFile;
         [SerializeField] private int startDay = 1;
 
         public static GameRoot Instance { get; private set; }
@@ -37,14 +40,15 @@ namespace FiveDaysOfHaze.Gameplay
 
             var config = gameConfig != null ? gameConfig : ScriptableObject.CreateInstance<GameConfig>();
             var rules = meterRules != null ? meterRules : ScriptableObject.CreateInstance<MeterRuleCatalog>();
-            Session = new GameSession(rules, config, budgetConfig);
+            Session = new GameSession(rules, config, budgetConfig, investigationDefinition);
+            Session.Bus.Subscribe<DayEnded>(OnDayEnded);
         }
 
         private void Start()
         {
             if (autoStart)
             {
-                Session.StartNewGame(startDay, ResolveDay(startDay));
+                LoadOrStart();
             }
         }
 
@@ -58,6 +62,11 @@ namespace FiveDaysOfHaze.Gameplay
 
         private void OnDestroy()
         {
+            if (Session != null)
+            {
+                Session.Bus.Unsubscribe<DayEnded>(OnDayEnded);
+            }
+
             if (Instance == this)
             {
                 Instance = null;
@@ -70,6 +79,133 @@ namespace FiveDaysOfHaze.Gameplay
         public void StartNewGame(int day = 1)
         {
             Session?.StartNewGame(day, ResolveDay(day));
+            SaveDayStart();
+        }
+
+        public bool ContinueToNextDay()
+        {
+            if (Session == null || !Session.Clock.IsShiftEnded || Session.Clock.Day >= 5)
+            {
+                return false;
+            }
+
+            var next = Session.Clock.Day + 1;
+            var config = ResolveDay(next);
+            if (config == null)
+            {
+                return false;
+            }
+
+            Session.StartDay(next, config);
+            SaveDayStart();
+            return true;
+        }
+
+        public bool AdvanceDay()
+        {
+            if (Session == null)
+            {
+                return false;
+            }
+
+            if (Session.Clock.Day >= 5)
+            {
+                Session.ResolveEnding();
+                return false;
+            }
+
+            var next = Session.Clock.Day + 1;
+            var config = ResolveDay(next);
+            if (config == null)
+            {
+                return false;
+            }
+
+            Session.StartDay(next, config);
+            SaveDayStart();
+            return true;
+        }
+
+        public EndingKind TriggerEnding(EndingKind kind)
+        {
+            Session?.TriggerEnding(kind);
+            SaveProgress();
+            return kind;
+        }
+
+        public void ResetCampaign()
+        {
+            Session?.Save.Delete();
+            Session?.StartNewGame(1, ResolveDay(1));
+            SaveDayStart();
+        }
+
+        public void SaveProgress()
+        {
+            if (Session == null || disableSaveFile)
+            {
+                return;
+            }
+
+            var data = Session.CaptureSave();
+            if (!data.ended && data.day < 5)
+            {
+                data.day++;
+            }
+
+            Session.Save.Save(data);
+        }
+
+        private void LoadOrStart()
+        {
+            if (!disableSaveFile && Session.Save.TryLoad(out var data))
+            {
+                var config = ResolveDay(data.day);
+                if (config == null)
+                {
+                    Session.StartNewGame(startDay, ResolveDay(startDay));
+                    SaveDayStart();
+                    return;
+                }
+
+                Session.ApplySave(data);
+                if (data.ended)
+                {
+                    Session.TriggerEnding((EndingKind)data.endingKind);
+                    return;
+                }
+
+                Session.StartDay(data.day, config);
+                return;
+            }
+
+            Session.StartNewGame(startDay, ResolveDay(startDay));
+            SaveDayStart();
+        }
+
+        private void SaveDayStart()
+        {
+            if (disableSaveFile || Session == null)
+            {
+                return;
+            }
+
+            Session.Save.Save(Session.CaptureSave());
+        }
+
+        private void OnDayEnded(DayEnded evt)
+        {
+            if (Session == null)
+            {
+                return;
+            }
+
+            if (evt.Day >= 5)
+            {
+                Session.ResolveEnding();
+            }
+
+            SaveProgress();
         }
 
         private DayConfig ResolveDay(int day)

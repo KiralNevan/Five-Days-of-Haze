@@ -61,6 +61,35 @@ namespace FiveDaysOfHaze.Core
             PersonalMoney = Math.Max(0L, PersonalMoney + amount);
         }
 
+        public void Restore(long personalMoney, IEnumerable<string> flags, IEnumerable<string> processedDocuments)
+        {
+            PersonalMoney = Math.Max(0L, personalMoney);
+            _flags.Clear();
+            _processedDocuments.Clear();
+
+            if (flags != null)
+            {
+                foreach (var flag in flags)
+                {
+                    if (!string.IsNullOrEmpty(flag))
+                    {
+                        _flags.Add(flag);
+                    }
+                }
+            }
+
+            if (processedDocuments != null)
+            {
+                foreach (var documentId in processedDocuments)
+                {
+                    if (!string.IsNullOrEmpty(documentId))
+                    {
+                        _processedDocuments.Add(documentId);
+                    }
+                }
+            }
+        }
+
         public void Reset()
         {
             Day = 0;

@@ -6,6 +6,10 @@ namespace FiveDaysOfHaze.Gameplay
 {
     public sealed class DemoControls : MonoBehaviour
     {
+        private static readonly float[] MeterPresets = { 0f, 50f, 95f };
+        private int meterPresetIndex;
+        private int endingIndex;
+
         private void Update()
         {
             var keyboard = Keyboard.current;
@@ -14,14 +18,9 @@ namespace FiveDaysOfHaze.Gameplay
                 return;
             }
 
-            var session = GameRoot.Instance != null ? GameRoot.Instance.Session : null;
+            var root = GameRoot.Instance;
+            var session = root != null ? root.Session : null;
             if (session == null)
-            {
-                return;
-            }
-
-            var clock = session.Clock;
-            if (!clock.IsRunning)
             {
                 return;
             }
@@ -31,22 +30,46 @@ namespace FiveDaysOfHaze.Gameplay
                 return;
             }
 
-            if (keyboard.f8Key.wasPressedThisFrame)
+            var control = keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed;
+
+            if (keyboard.f6Key.wasPressedThisFrame)
             {
-                clock.SetMinuteOfDay((int)clock.MinuteOfDay + 15);
-            }
-            else if (keyboard.f9Key.wasPressedThisFrame)
-            {
-                clock.SetMinuteOfDay((int)clock.MinuteOfDay + 60);
+                root.AdvanceDay();
             }
             else if (keyboard.f7Key.wasPressedThisFrame)
             {
-                session.Meters.Set(MeterType.Suspicion, 95f, "demo.suspicion");
+                CycleMeters(session);
             }
-            else if (keyboard.f6Key.wasPressedThisFrame)
+            else if (keyboard.f8Key.wasPressedThisFrame)
             {
-                session.Meters.Set(MeterType.Corruption, 50f, "demo.corruption");
+                CycleEnding(root);
             }
+            else if (keyboard.f9Key.wasPressedThisFrame)
+            {
+                if (control)
+                {
+                    root.ResetCampaign();
+                }
+                else if (session.Clock.IsRunning)
+                {
+                    session.Clock.SetMinuteOfDay((int)session.Clock.MinuteOfDay + 60);
+                }
+            }
+        }
+
+        private void CycleMeters(GameSession session)
+        {
+            meterPresetIndex = (meterPresetIndex + 1) % MeterPresets.Length;
+            var value = MeterPresets[meterPresetIndex];
+            session.Meters.Set(MeterType.Corruption, value, "demo.corruption");
+            session.Meters.Set(MeterType.Suspicion, value, "demo.suspicion");
+        }
+
+        private void CycleEnding(GameRoot root)
+        {
+            var kind = (EndingKind)(endingIndex % 4);
+            endingIndex++;
+            root.TriggerEnding(kind);
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
