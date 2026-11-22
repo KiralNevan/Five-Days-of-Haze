@@ -12,21 +12,22 @@ namespace FiveDaysOfHaze.UI
 {
     public sealed class SipdRevampView : MonoBehaviour
     {
-        private static readonly Color Paper = new Color(0.968f, 0.958f, 0.925f, 1f);
-        private static readonly Color Card = new Color(0.985f, 0.979f, 0.957f, 1f);
-        private static readonly Color Ink = new Color(0.075f, 0.095f, 0.130f, 1f);
-        private static readonly Color InkSoft = new Color(0.210f, 0.240f, 0.285f, 1f);
-        private static readonly Color Muted = new Color(0.360f, 0.400f, 0.460f, 1f);
-        private static readonly Color Navy = new Color(0.059f, 0.153f, 0.267f, 1f);
-        private static readonly Color NavyButton = new Color(0.086f, 0.227f, 0.388f, 1f);
-        private static readonly Color Gold = new Color(0.760f, 0.630f, 0.380f, 1f);
-        private static readonly Color Line = new Color(0.820f, 0.840f, 0.875f, 1f);
-        private static readonly Color Good = new Color(0.180f, 0.500f, 0.320f, 1f);
-        private static readonly Color Warning = new Color(0.820f, 0.500f, 0.140f, 1f);
-        private static readonly Color Danger = new Color(0.760f, 0.220f, 0.160f, 1f);
-        private static readonly Color FieldColor = new Color(0.940f, 0.965f, 1f, 1f);
-        private static readonly Color ErrorFieldColor = new Color(1f, 0.900f, 0.880f, 1f);
-        private static readonly Color PlaceholderColor = new Color(0.480f, 0.530f, 0.600f, 1f);
+        private static readonly Color Paper = new Color(0.957f, 0.973f, 0.992f, 1f);
+        private static readonly Color Card = Color.white;
+        private static readonly Color Ink = new Color(0.055f, 0.095f, 0.175f, 1f);
+        private static readonly Color InkSoft = new Color(0.180f, 0.230f, 0.310f, 1f);
+        private static readonly Color Muted = new Color(0.380f, 0.440f, 0.530f, 1f);
+        private static readonly Color Navy = new Color(0.043f, 0.169f, 0.392f, 1f);
+        private static readonly Color NavyButton = new Color(0.118f, 0.510f, 0.910f, 1f);
+        private static readonly Color SubHeaderBg = new Color(0.812f, 0.886f, 0.973f, 1f);
+        private static readonly Color Gold = new Color(0.961f, 0.651f, 0.137f, 1f);
+        private static readonly Color Line = new Color(0.804f, 0.847f, 0.910f, 1f);
+        private static readonly Color Good = new Color(0.120f, 0.500f, 0.300f, 1f);
+        private static readonly Color Warning = new Color(0.760f, 0.440f, 0.080f, 1f);
+        private static readonly Color Danger = new Color(0.760f, 0.200f, 0.160f, 1f);
+        private static readonly Color FieldColor = new Color(0.965f, 0.980f, 0.998f, 1f);
+        private static readonly Color ErrorFieldColor = new Color(1f, 0.910f, 0.895f, 1f);
+        private static readonly Color PlaceholderColor = new Color(0.480f, 0.540f, 0.620f, 1f);
 
         private static readonly Color[] HeatColors =
         {
@@ -258,16 +259,16 @@ namespace FiveDaysOfHaze.UI
                 switch (label.name)
                 {
                     case "Tab_Label_ALOKASI":
-                        label.text = "Alokasi Anggaran";
+                        label.text = "ALOKASI ANGGARAN";
                         break;
                     case "Tab_Label_HOTSPOT":
-                        label.text = "Sebaran Hotspot";
+                        label.text = "SEBARAN HOTSPOT";
                         break;
                     case "Tab_Label_REALISASI":
-                        label.text = "Arsip Harian";
+                        label.text = "ARSIP HARIAN";
                         break;
                     case "Tab_Label_PENGAJUAN":
-                        label.text = "Laporan Harian";
+                        label.text = "LAPORAN HARIAN";
                         break;
                 }
             }
@@ -384,89 +385,103 @@ namespace FiveDaysOfHaze.UI
             Clear(table);
             Clear(summary);
 
-            var header = NewPanel(table, "Budget_Header", Navy);
-            TopLeft(header.rectTransform, 12f, -8f, 1032f, 34f);
-            var headerPos = NewText(header.transform, "Header_Pos", "POS ANGGARAN", 10, Color.white, TextAnchor.MiddleLeft, true);
-            TopLeft(headerPos.rectTransform, 16f, -6f, 360f, 22f);
-            var headerAmount = NewText(header.transform, "Header_Amount", "ALOKASI", 10, Color.white, TextAnchor.MiddleRight, true);
-            TopLeft(headerAmount.rectTransform, 640f, -6f, 150f, 22f);
-            var headerShare = NewText(header.transform, "Header_Share", "PANGSA", 10, Color.white, TextAnchor.MiddleRight, true);
-            TopLeft(headerShare.rectTransform, 800f, -6f, 70f, 22f);
-            var headerStatus = NewText(header.transform, "Header_Status", "STATUS", 10, Color.white, TextAnchor.MiddleRight, true);
-            TopLeft(headerStatus.rectTransform, 880f, -6f, 136f, 22f);
+            // Banner atas Navy gelap + sub-header biru muda ala Pict 1 / BPS Portal
+            var topBanner = NewImage(table, "Budget_TopBanner", Navy, null);
+            TopLeft(topBanner.rectTransform, 0f, 0f, 1056f, 40f);
+            topBanner.raycastTarget = false;
+            var bannerTitle = NewText(topBanner.transform, "Banner_Title", "ALOKASI POS ANGGARAN DARURAT", 14, Color.white, TextAnchor.MiddleLeft, true);
+            TopLeft(bannerTitle.rectTransform, 18f, 0f, 520f, 40f);
+
+            var header = NewImage(table, "Budget_Header", SubHeaderBg, null);
+            TopLeft(header.rectTransform, 0f, -40f, 1056f, 34f);
+            header.raycastTarget = false;
+            var headerPos = NewText(header.transform, "Header_Pos", "POS ANGGARAN", 11, Ink, TextAnchor.MiddleLeft, true);
+            TopLeft(headerPos.rectTransform, 18f, 0f, 360f, 34f);
+            var headerAmount = NewText(header.transform, "Header_Amount", "ALOKASI", 11, Ink, TextAnchor.MiddleRight, true);
+            TopLeft(headerAmount.rectTransform, 640f, 0f, 150f, 34f);
+            var headerShare = NewText(header.transform, "Header_Share", "PANGSA", 11, Ink, TextAnchor.MiddleRight, true);
+            TopLeft(headerShare.rectTransform, 800f, 0f, 70f, 34f);
+            var headerStatus = NewText(header.transform, "Header_Status", "STATUS", 11, Ink, TextAnchor.MiddleRight, true);
+            TopLeft(headerStatus.rectTransform, 880f, 0f, 156f, 34f);
 
             for (var i = 0; i < 4; i++)
             {
                 CreateAllocationRow(table, i);
             }
 
-            _allocationRemaining = NewText(table, "Budget_Remaining", string.Empty, 11, InkSoft, TextAnchor.MiddleLeft, true);
-            TopLeft(_allocationRemaining.rectTransform, 16f, -386f, 620f, 18f);
+            _allocationRemaining = NewText(table, "Budget_Remaining", string.Empty, 12, InkSoft, TextAnchor.MiddleLeft, true);
+            TopLeft(_allocationRemaining.rectTransform, 18f, -402f, 560f, 22f);
 
-            var hint = NewText(table, "Budget_Hint", "Geser slider untuk menyusun komposisi. Total tidak boleh melebihi total anggaran.", 10, Muted, TextAnchor.MiddleRight, false);
-            TopLeft(hint.rectTransform, 640f, -386f, 380f, 18f);
+            var hint = NewText(table, "Budget_Hint", "Geser slider untuk menyusun komposisi. Total tidak boleh melebihi total anggaran.", 11, Muted, TextAnchor.MiddleRight, false);
+            TopLeft(hint.rectTransform, 580f, -402f, 456f, 22f);
 
-            var title = NewText(summary, "Allocation_Title", "RINGKASAN ALOKASI", 14, Navy, TextAnchor.UpperLeft, true);
-            TopLeft(title.rectTransform, 18f, -12f, 322f, 22f);
+            var sumBanner = NewImage(summary, "Summary_TopBanner", Navy, null);
+            TopLeft(sumBanner.rectTransform, 0f, 0f, 358f, 40f);
+            sumBanner.raycastTarget = false;
+            var title = NewText(sumBanner.transform, "Allocation_Title", "RINGKASAN ALOKASI", 14, Color.white, TextAnchor.MiddleLeft, true);
+            TopLeft(title.rectTransform, 16f, 0f, 326f, 40f);
 
             var pieFrame = NewRect(summary, "Allocation_Pie");
-            TopLeft(pieFrame, 18f, -44f, 120f, 120f);
+            TopLeft(pieFrame, 18f, -48f, 110f, 110f);
             var pieGo = new GameObject("Allocation_PieGraphic", typeof(RectTransform), typeof(CanvasRenderer), typeof(PieChartGraphic));
             pieGo.transform.SetParent(pieFrame, false);
             _allocationPie = pieGo.GetComponent<PieChartGraphic>();
             _allocationPie.raycastTarget = false;
-            Stretch((RectTransform)pieGo.transform, 6f, 6f, 6f, 6f);
+            Stretch((RectTransform)pieGo.transform, 4f, 4f, 4f, 4f);
 
             var legend = NewText(
                 summary,
                 "Allocation_Legend",
-                "<color=#D95433>■</color> Damkar\n<color=#1A73BF>■</color> Water Bombing\n<color=#339E61>■</color> Logistik\n<color=#737F94>■</color> Lain-lain\n<color=#C2A261>■</color> Potongan",
-                10,
+                "<color=#D95433>■</color> Damkar\n<color=#1A73BF>■</color> Water Bombing\n<color=#339E61>■</color> Logistik\n<color=#737F94>■</color> Lain-lain\n<color=#F5A623>■</color> Potongan",
+                11,
                 InkSoft,
                 TextAnchor.UpperLeft,
                 false);
-            TopLeft(legend.rectTransform, 150f, -44f, 190f, 120f);
-            legend.lineSpacing = 1.25f;
+            TopLeft(legend.rectTransform, 142f, -48f, 198f, 114f);
+            legend.lineSpacing = 1.2f;
 
             var line = NewImage(summary, "Allocation_Line", Line, null);
-            TopLeft(line.rectTransform, 18f, -174f, 322f, 1f);
+            TopLeft(line.rectTransform, 18f, -168f, 322f, 1f);
             line.raycastTarget = false;
 
             var totalLabel = NewText(summary, "Alloc_TotalLabel", "TOTAL ANGGARAN", 10, Muted, TextAnchor.MiddleLeft, true);
-            TopLeft(totalLabel.rectTransform, 18f, -186f, 170f, 18f);
-            _allocationTotalValue = NewText(summary, "Alloc_TotalValue", string.Empty, 13, Ink, TextAnchor.MiddleRight, true);
-            TopLeft(_allocationTotalValue.rectTransform, 190f, -186f, 150f, 18f);
+            TopLeft(totalLabel.rectTransform, 18f, -178f, 170f, 18f);
+            _allocationTotalValue = NewText(summary, "Alloc_TotalValue", string.Empty, 14, Navy, TextAnchor.MiddleRight, true);
+            TopLeft(_allocationTotalValue.rectTransform, 190f, -178f, 150f, 18f);
 
             var allocatedLabel = NewText(summary, "Alloc_AllocatedLabel", "TOTAL DIALOKASIKAN", 10, Muted, TextAnchor.MiddleLeft, true);
-            TopLeft(allocatedLabel.rectTransform, 18f, -210f, 170f, 18f);
-            _allocationAllocatedValue = NewText(summary, "Alloc_AllocatedValue", string.Empty, 13, Ink, TextAnchor.MiddleRight, true);
-            TopLeft(_allocationAllocatedValue.rectTransform, 190f, -210f, 150f, 18f);
+            TopLeft(allocatedLabel.rectTransform, 18f, -202f, 170f, 18f);
+            _allocationAllocatedValue = NewText(summary, "Alloc_AllocatedValue", string.Empty, 14, Ink, TextAnchor.MiddleRight, true);
+            TopLeft(_allocationAllocatedValue.rectTransform, 190f, -202f, 150f, 18f);
 
             var skimLabel = NewText(summary, "Alloc_SkimLabel", "POTONGAN (SKIM)", 10, Muted, TextAnchor.MiddleLeft, true);
-            TopLeft(skimLabel.rectTransform, 18f, -234f, 170f, 18f);
-            _allocationSkimValue = NewText(summary, "Alloc_SkimValue", string.Empty, 13, Danger, TextAnchor.MiddleRight, true);
-            TopLeft(_allocationSkimValue.rectTransform, 190f, -234f, 150f, 18f);
+            TopLeft(skimLabel.rectTransform, 18f, -224f, 170f, 18f);
+            _allocationSkimValue = NewText(summary, "Alloc_SkimValue", string.Empty, 14, Danger, TextAnchor.MiddleRight, true);
+            TopLeft(_allocationSkimValue.rectTransform, 190f, -224f, 150f, 18f);
 
             _allocationSkimSlider = NewAllocationSlider(summary, "Summary_SkimSlider", Gold, OnSkimChanged);
-            TopLeft((RectTransform)_allocationSkimSlider.transform, 18f, -256f, 322f, 16f);
+            TopLeft((RectTransform)_allocationSkimSlider.transform, 18f, -252f, 322f, 16f);
 
             var effectiveLabel = NewText(summary, "Alloc_EffectiveLabel", "ANGGARAN EFEKTIF", 10, Muted, TextAnchor.MiddleLeft, true);
-            TopLeft(effectiveLabel.rectTransform, 18f, -282f, 170f, 18f);
-            _allocationEffectiveValue = NewText(summary, "Alloc_EffectiveValue", string.Empty, 13, Good, TextAnchor.MiddleRight, true);
-            TopLeft(_allocationEffectiveValue.rectTransform, 190f, -282f, 150f, 18f);
+            TopLeft(effectiveLabel.rectTransform, 18f, -276f, 170f, 18f);
+            _allocationEffectiveValue = NewText(summary, "Alloc_EffectiveValue", string.Empty, 14, Good, TextAnchor.MiddleRight, true);
+            TopLeft(_allocationEffectiveValue.rectTransform, 190f, -276f, 150f, 18f);
 
-            var warnPanel = NewPanel(summary, "Allocation_WarningPanel", new Color(0.985f, 0.945f, 0.870f, 1f));
-            TopLeft(warnPanel.rectTransform, 18f, -306f, 322f, 56f);
-            _allocationWarning = NewText(warnPanel.transform, "Allocation_Warning", string.Empty, 10, InkSoft, TextAnchor.UpperLeft, false);
-            Stretch(_allocationWarning.rectTransform, 10f, 7f, 10f, 7f);
+            var warnPanel = NewPanel(summary, "Allocation_WarningPanel", new Color(0.945f, 0.969f, 0.996f, 1f));
+            TopLeft(warnPanel.rectTransform, 18f, -300f, 322f, 54f);
+            var warnOutline = warnPanel.gameObject.AddComponent<Outline>();
+            warnOutline.effectColor = Line;
+            warnOutline.effectDistance = new Vector2(1f, -1f);
+            _allocationWarning = NewText(warnPanel.transform, "Allocation_Warning", string.Empty, 11, InkSoft, TextAnchor.UpperLeft, false);
+            Stretch(_allocationWarning.rectTransform, 10f, 6f, 10f, 6f);
             _allocationWarning.lineSpacing = 1.1f;
 
             _allocationCommit = NewButton(summary.transform, "Alloc_Commit", "SAHKAN ALOKASI", NavyButton, Color.white, CommitAllocation);
-            TopLeft((RectTransform)_allocationCommit.transform, 18f, -374f, 322f, 36f);
+            TopLeft((RectTransform)_allocationCommit.transform, 18f, -364f, 322f, 38f);
             _allocationCommitLabel = _allocationCommit.GetComponentInChildren<Text>();
 
-            _allocationStatus = NewText(summary, "Alloc_Status", string.Empty, 10, Warning, TextAnchor.MiddleCenter, true);
-            TopLeft(_allocationStatus.rectTransform, 18f, -412f, 322f, 14f);
+            _allocationStatus = NewText(summary, "Alloc_Status", string.Empty, 11, Warning, TextAnchor.MiddleCenter, true);
+            TopLeft(_allocationStatus.rectTransform, 18f, -410f, 322f, 18f);
 
             RefreshAllocation();
         }
@@ -474,26 +489,29 @@ namespace FiveDaysOfHaze.UI
         private void CreateAllocationRow(RectTransform table, int index)
         {
             var row = NewPanel(table, "Budget_Row_" + index, index % 2 == 0 ? Card : Paper);
-            TopLeft(row.rectTransform, 12f, -50f - index * 82f, 1032f, 74f);
+            TopLeft(row.rectTransform, 0f, -74f - index * 80f, 1056f, 78f);
+            var rowLine = NewImage(row.transform, "Budget_Row_Line", Line, null);
+            TopLeft(rowLine.rectTransform, 0f, -77f, 1056f, 1f);
+            rowLine.raycastTarget = false;
 
             var accent = NewImage(row.transform, "Budget_Accent", AllocationColors[index], null);
-            TopLeft(accent.rectTransform, 0f, -8f, 4f, 58f);
+            TopLeft(accent.rectTransform, 0f, -10f, 4f, 58f);
             accent.raycastTarget = false;
 
-            var label = NewText(row.transform, "Budget_Label", AllocationNames[index], 14, Ink, TextAnchor.UpperLeft, true);
-            TopLeft(label.rectTransform, 16f, -8f, 380f, 22f);
+            var label = NewText(row.transform, "Budget_Label", AllocationNames[index], 15, Ink, TextAnchor.UpperLeft, true);
+            TopLeft(label.rectTransform, 18f, -8f, 380f, 22f);
 
-            var description = NewText(row.transform, "Budget_Description", AllocationDescriptions[index], 10, Muted, TextAnchor.UpperLeft, false);
-            TopLeft(description.rectTransform, 16f, -31f, 380f, 18f);
+            var description = NewText(row.transform, "Budget_Description", AllocationDescriptions[index], 11, Muted, TextAnchor.UpperLeft, false);
+            TopLeft(description.rectTransform, 18f, -31f, 380f, 18f);
 
-            _allocationValues[index] = NewText(row.transform, "Budget_Value", string.Empty, 14, Ink, TextAnchor.MiddleRight, true);
+            _allocationValues[index] = NewText(row.transform, "Budget_Value", string.Empty, 15, Navy, TextAnchor.MiddleRight, true);
             TopLeft(_allocationValues[index].rectTransform, 640f, -8f, 150f, 24f);
 
-            _allocationShares[index] = NewText(row.transform, "Budget_Share", string.Empty, 12, InkSoft, TextAnchor.MiddleRight, true);
+            _allocationShares[index] = NewText(row.transform, "Budget_Share", string.Empty, 13, InkSoft, TextAnchor.MiddleRight, true);
             TopLeft(_allocationShares[index].rectTransform, 800f, -8f, 70f, 24f);
 
-            _allocationStatuses[index] = NewText(row.transform, "Budget_Status", string.Empty, 10, Good, TextAnchor.MiddleRight, true);
-            TopLeft(_allocationStatuses[index].rectTransform, 880f, -8f, 136f, 24f);
+            _allocationStatuses[index] = NewText(row.transform, "Budget_Status", string.Empty, 11, Good, TextAnchor.MiddleRight, true);
+            TopLeft(_allocationStatuses[index].rectTransform, 880f, -8f, 156f, 24f);
 
             var category = index;
             _allocationSliders[index] = NewAllocationSlider(
@@ -501,7 +519,7 @@ namespace FiveDaysOfHaze.UI
                 "Budget_Slider_" + index,
                 AllocationColors[index],
                 value => OnAllocationChanged(category, value));
-            TopLeft((RectTransform)_allocationSliders[index].transform, 16f, -48f, 1000f, 18f);
+            TopLeft((RectTransform)_allocationSliders[index].transform, 18f, -50f, 1018f, 18f);
         }
 
         private Slider NewAllocationSlider(Transform parent, string name, Color fillColor, UnityEngine.Events.UnityAction<float> onChanged)
@@ -779,7 +797,7 @@ namespace FiveDaysOfHaze.UI
                 return;
             }
 
-            SetChildText(card, "Title", title);
+            SetChildText(card, "Title", title != null ? title.ToUpperInvariant() : string.Empty);
             SetChildText(card, "Value", value);
             SetChildText(card, "Sub", sub);
         }
@@ -833,11 +851,12 @@ namespace FiveDaysOfHaze.UI
             var root = NewRect(panel, "Hotspot_Content");
             Stretch(root, 12f, 12f, 12f, 12f);
 
-            var mapCard = NewPanel(root, "Hotspot_MapCard", new Color(0.930f, 0.952f, 0.985f, 1f));
-            TopLeft(mapCard.rectTransform, 0f, 0f, 780f, 400f);
+            var mapCard = NewPanel(root, "Hotspot_MapCard", Paper);
+            TopLeft(mapCard.rectTransform, 0f, 0f, 780f, 418f);
+            AddCardOutline(mapCard.gameObject);
 
             var mapFrame = NewRect(mapCard.transform, "Map_Frame");
-            TopLeft(mapFrame, 10f, -10f, 380f, 380f);
+            TopLeft(mapFrame, 12f, -12f, 380f, 394f);
 
             var mapTexture = BuildMapTexture(512, _regions);
             var mapSprite = Sprite.Create(mapTexture, new Rect(0f, 0f, mapTexture.width, mapTexture.height), new Vector2(0.5f, 0.5f), 100f);
@@ -852,7 +871,7 @@ namespace FiveDaysOfHaze.UI
             mapTitle.raycastTarget = false;
 
             var mapNote = NewText(mapFrame, "Map_Note", "Sumber: satelit simulasi  •  09:45 WIB", 10, Muted, TextAnchor.LowerLeft, false);
-            TopLeft(mapNote.rectTransform, 12f, -352f, 350f, 20f);
+            TopLeft(mapNote.rectTransform, 12f, -366f, 350f, 20f);
 
             for (var i = 0; i < _regions.Count; i++)
             {
@@ -860,13 +879,14 @@ namespace FiveDaysOfHaze.UI
             }
 
             var legend = NewRect(mapCard.transform, "Hotspot_Legend");
-            TopLeft(legend, 404f, -10f, 360f, 380f);
+            TopLeft(legend, 404f, -12f, 360f, 394f);
             var legendText = NewText(legend, "Legend_Text", BuildLegendText(), 12, InkSoft, TextAnchor.UpperLeft, false);
             Stretch(legendText.rectTransform, 8f, 8f, 8f, 8f);
             legendText.lineSpacing = 1.15f;
 
             var detailCard = NewPanel(root, "Hotspot_DetailCard", Card);
-            TopLeft(detailCard.rectTransform, 792f, 0f, 612f, 400f);
+            TopLeft(detailCard.rectTransform, 792f, 0f, 616f, 418f);
+            AddCardOutline(detailCard.gameObject);
 
             var detailTitle = NewText(detailCard.transform, "Detail_Title", "DETAIL WILAYAH", 12, Navy, TextAnchor.UpperLeft, true);
             TopLeft(detailTitle.rectTransform, 16f, -10f, 300f, 22f);
@@ -878,29 +898,29 @@ namespace FiveDaysOfHaze.UI
             TopLeft(_hotspotStatus.rectTransform, 16f, -64f, 570f, 20f);
 
             _hotspotDetail = NewText(detailCard.transform, "Region_Detail", string.Empty, 13, InkSoft, TextAnchor.UpperLeft, false);
-            TopLeft(_hotspotDetail.rectTransform, 16f, -90f, 570f, 92f);
+            TopLeft(_hotspotDetail.rectTransform, 16f, -90f, 570f, 108f);
             _hotspotDetail.lineSpacing = 1.15f;
 
             _priorityButton = NewButton(detailCard.transform, "Priority_Button", "JADIKAN PRIORITAS", NavyButton, Color.white, TogglePriority);
-            TopLeft((RectTransform)_priorityButton.transform, 16f, -188f, 250f, 34f);
+            TopLeft((RectTransform)_priorityButton.transform, 16f, -206f, 250f, 34f);
             _priorityLabel = _priorityButton.GetComponentInChildren<Text>();
 
             _priorityText = NewText(detailCard.transform, "Priority_Text", string.Empty, 12, InkSoft, TextAnchor.UpperLeft, false);
-            TopLeft(_priorityText.rectTransform, 16f, -230f, 570f, 70f);
+            TopLeft(_priorityText.rectTransform, 16f, -248f, 570f, 62f);
 
             var predictionTitle = NewText(detailCard.transform, "Prediction_Title", "PREDIKSI 24 JAM", 12, Navy, TextAnchor.UpperLeft, true);
-            TopLeft(predictionTitle.rectTransform, 16f, -304f, 250f, 20f);
+            TopLeft(predictionTitle.rectTransform, 16f, -314f, 250f, 20f);
 
             _predictionText = NewText(detailCard.transform, "Prediction_Text", string.Empty, 12, InkSoft, TextAnchor.UpperLeft, false);
-            TopLeft(_predictionText.rectTransform, 16f, -326f, 380f, 48f);
+            TopLeft(_predictionText.rectTransform, 16f, -336f, 380f, 48f);
             _predictionText.lineSpacing = 1.1f;
 
             _predictionButton = NewButton(detailCard.transform, "Prediction_Button", "KUNCI PREDIKSI", Card, Navy, TogglePrediction);
-            TopLeft((RectTransform)_predictionButton.transform, 406f, -326f, 190f, 32f);
+            TopLeft((RectTransform)_predictionButton.transform, 406f, -336f, 190f, 32f);
             _predictionLabel = _predictionButton.GetComponentInChildren<Text>();
 
             _hotspotNotice = NewText(detailCard.transform, "Hotspot_Notice", "Klik titik pada peta untuk melihat detail wilayah.", 10, Muted, TextAnchor.UpperLeft, false);
-            TopLeft(_hotspotNotice.rectTransform, 16f, -376f, 570f, 18f);
+            TopLeft(_hotspotNotice.rectTransform, 16f, -390f, 570f, 18f);
 
             if (_regions.Count > 1)
             {
@@ -1162,13 +1182,17 @@ namespace FiveDaysOfHaze.UI
             Stretch(root, 12f, 12f, 12f, 12f);
 
             var left = NewPanel(root, "Archive_Left", Card);
-            TopLeft(left.rectTransform, 0f, 0f, 300f, 400f);
+            TopLeft(left.rectTransform, 0f, 0f, 300f, 418f);
+            AddCardOutline(left.gameObject);
 
-            var leftTitle = NewText(left.transform, "Archive_LeftTitle", "LAPORAN BAWAHAN", 13, Navy, TextAnchor.UpperLeft, true);
-            TopLeft(leftTitle.rectTransform, 14f, -10f, 270f, 20f);
+            var leftBanner = NewImage(left.transform, "Archive_LeftBanner", Navy, null);
+            TopLeft(leftBanner.rectTransform, 0f, 0f, 300f, 34f);
+            leftBanner.raycastTarget = false;
+            var leftTitle = NewText(leftBanner.transform, "Archive_LeftTitle", "LAPORAN BAWAHAN", 13, Color.white, TextAnchor.MiddleLeft, true);
+            TopLeft(leftTitle.rectTransform, 14f, 0f, 272f, 34f);
 
             var dayRoot = NewRect(left.transform, "Archive_Days");
-            TopLeft(dayRoot, 14f, -34f, 272f, 30f);
+            TopLeft(dayRoot, 14f, -44f, 272f, 30f);
 
             for (var i = 0; i < _archiveDays.Count; i++)
             {
@@ -1188,10 +1212,11 @@ namespace FiveDaysOfHaze.UI
             }
 
             _reportListRoot = NewRect(left.transform, "Archive_ReportList");
-            TopLeft(_reportListRoot, 14f, -72f, 272f, 316f);
+            TopLeft(_reportListRoot, 14f, -82f, 272f, 324f);
 
             var right = NewPanel(root, "Archive_Right", Card);
-            TopLeft(right.rectTransform, 312f, 0f, 1092f, 400f);
+            TopLeft(right.rectTransform, 312f, 0f, 1096f, 418f);
+            AddCardOutline(right.gameObject);
 
             _archiveTitle = NewText(right.transform, "Archive_Title", string.Empty, 20, Ink, TextAnchor.UpperLeft, true);
             TopLeft(_archiveTitle.rectTransform, 16f, -8f, 1050f, 28f);
@@ -1394,13 +1419,14 @@ namespace FiveDaysOfHaze.UI
             Stretch(root, 12f, 12f, 12f, 12f);
 
             var left = NewPanel(root, "Report_Left", Card);
-            TopLeft(left.rectTransform, 0f, 0f, 860f, 400f);
+            TopLeft(left.rectTransform, 0f, 0f, 860f, 418f);
+            AddCardOutline(left.gameObject);
 
             var title = NewText(left.transform, "Report_Title", "LAPORAN HARIAN KE PIMPINAN", 16, Navy, TextAnchor.UpperLeft, true);
-            TopLeft(title.rectTransform, 18f, -8f, 500f, 24f);
+            TopLeft(title.rectTransform, 18f, -10f, 500f, 24f);
 
             var subtitle = NewText(left.transform, "Report_Subtitle", "Isi manual sesuai fakta lapangan. Fakta lapangan ada di panel kanan.", 11, Muted, TextAnchor.UpperLeft, false);
-            TopLeft(subtitle.rectTransform, 18f, -32f, 820f, 18f);
+            TopLeft(subtitle.rectTransform, 18f, -34f, 820f, 18f);
 
             for (var i = 0; i < _claims.Count; i++)
             {
@@ -1408,20 +1434,24 @@ namespace FiveDaysOfHaze.UI
             }
 
             _reportSubmit = NewButton(left.transform, "Report_Submit", "KIRIM LAPORAN", NavyButton, Color.white, SubmitReport);
-            TopLeft((RectTransform)_reportSubmit.transform, 18f, -352f, 240f, 36f);
+            TopLeft((RectTransform)_reportSubmit.transform, 18f, -360f, 240f, 38f);
             _reportSubmitLabel = _reportSubmit.GetComponentInChildren<Text>();
 
             _reportStatus = NewText(left.transform, "Report_Status", "Belum dikirim. Lengkapi 6 isian manual.", 11, Muted, TextAnchor.MiddleLeft, false);
-            TopLeft(_reportStatus.rectTransform, 274f, -352f, 568f, 36f);
+            TopLeft(_reportStatus.rectTransform, 274f, -360f, 568f, 38f);
 
-            var right = NewPanel(root, "Report_Right", new Color(0.930f, 0.952f, 0.985f, 1f));
-            TopLeft(right.rectTransform, 872f, 0f, 532f, 400f);
+            var right = NewPanel(root, "Report_Right", Paper);
+            TopLeft(right.rectTransform, 872f, 0f, 536f, 418f);
+            AddCardOutline(right.gameObject);
 
-            var factTitle = NewText(right.transform, "Fact_Title", "FAKTA LAPANGAN", 12, Navy, TextAnchor.UpperLeft, true);
-            TopLeft(factTitle.rectTransform, 18f, -12f, 300f, 20f);
+            var factBanner = NewImage(right.transform, "Fact_Banner", Navy, null);
+            TopLeft(factBanner.rectTransform, 0f, 0f, 536f, 34f);
+            factBanner.raycastTarget = false;
+            var factTitle = NewText(factBanner.transform, "Fact_Title", "FAKTA LAPANGAN", 13, Color.white, TextAnchor.MiddleLeft, true);
+            TopLeft(factTitle.rectTransform, 18f, 0f, 300f, 34f);
 
             var facts = NewText(right.transform, "Fact_Body", SipdDemoData.FactsText, 13, InkSoft, TextAnchor.UpperLeft, false);
-            TopLeft(facts.rectTransform, 18f, -38f, 496f, 150f);
+            TopLeft(facts.rectTransform, 18f, -44f, 498f, 150f);
             facts.lineSpacing = 1.2f;
 
             var noteTitle = NewText(right.transform, "Report_NoteTitle", "CATATAN PIMPINAN", 12, Navy, TextAnchor.UpperLeft, true);
@@ -1851,6 +1881,18 @@ namespace FiveDaysOfHaze.UI
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
             return (RectTransform)go.transform;
+        }
+
+        private static void AddCardOutline(GameObject go)
+        {
+            if (go == null)
+            {
+                return;
+            }
+
+            var outline = go.AddComponent<Outline>();
+            outline.effectColor = Line;
+            outline.effectDistance = new Vector2(1f, -1f);
         }
 
         private Image NewPanel(Transform parent, string name, Color color)

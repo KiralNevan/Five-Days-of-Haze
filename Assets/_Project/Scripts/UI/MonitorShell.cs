@@ -17,10 +17,10 @@ namespace FiveDaysOfHaze.UI
 
         private static readonly string[] Titles =
         {
-            "ALOKASI ANGGARAN PENANGANAN KARHUTLA",
-            "PETA SEBARAN TITIK PANAS (HOTSPOT) KALTENG",
-            "ARSIP LAPORAN BAWAHAN",
-            "LAPORAN HARIAN KE PIMPINAN"
+            "Alokasi Anggaran Penanganan Karhutla",
+            "Sebaran Titik Panas (Hotspot) Kalteng",
+            "Arsip Laporan & Realisasi Bawahan",
+            "Laporan Harian ke Pimpinan"
         };
 
         private static readonly string[] SecondaryPanelNames =
@@ -40,9 +40,9 @@ namespace FiveDaysOfHaze.UI
         };
 
         private static readonly Color ActiveColor = Color.white;
-        private static readonly Color IdleColor = new Color(0.760f, 0.850f, 0.960f);
-        private static readonly Color ActiveTabBackground = new Color(1f, 1f, 1f, 0.10f);
-        private static readonly Color IdleTabBackground = new Color(1f, 1f, 1f, 0.01f);
+        private static readonly Color IdleColor = new Color(0.860f, 0.915f, 0.985f);
+        private static readonly Color ActiveTabBackground = Color.clear;
+        private static readonly Color IdleTabBackground = Color.clear;
 
         private int activeTab;
         private string status = string.Empty;

@@ -491,10 +491,9 @@ namespace FiveDaysOfHaze.Editor
 
             BuildXpDesktop(canvas, skin);
 
-            Color govNavy = new Color(0.024f, 0.157f, 0.388f, 1f);
-            Color govHero = new Color(0.055f, 0.247f, 0.545f, 1f);
-            Color govHeroBand = new Color(0.082f, 0.329f, 0.686f, 0.45f);
-            Color govPageBg = new Color(0.953f, 0.965f, 0.984f, 1f);
+            Color govNavy = new Color(0.031f, 0.137f, 0.337f, 1f);
+            Color govHero = new Color(0.055f, 0.227f, 0.518f, 1f);
+            Color govPageBg = new Color(0.957f, 0.969f, 0.988f, 1f);
 
             SetImage(canvas, "Monitor_Terminal", govPageBg);
             AddWindowFrame(canvas, skin);
@@ -506,111 +505,104 @@ namespace FiveDaysOfHaze.Editor
                 RemoveChild(terminalTf, "Hero_SearchPill");
                 RemoveChild(terminalTf, "Gov_Logo");
                 RemoveChild(terminalTf, "Gov_Flag");
+                RemoveChild(terminalTf, "Header_VertLine");
+                RemoveChild(terminalTf, "Header_SubTitle");
+                RemoveChild(terminalTf, "Kpi_WideBg");
                 for (var k = 0; k < 5; k++)
                 {
                     RemoveChild(terminalTf, "Kpi_Card_" + k);
                 }
             }
 
-            // 1. Top Navbar Kerajaan/Pemerintah (#062863) ala Website Resmi RI / BPS
+            // 1. Top Deep-Navy Header Bar (#082356) persis Pict 1 / BPS Template
             SetImage(canvas, "Terminal_Top", AppGrid);
             SetImage(canvas, "Terminal_Bottom", AppGrid);
             SetImage(canvas, "Terminal_Left", AppGrid);
             SetImage(canvas, "Terminal_Right", AppGrid);
-            SetRect(canvas, "Terminal_Header", Vector2.zero, new Vector2(1500f, 58f));
+            SetRect(canvas, "Terminal_Header", Vector2.zero, new Vector2(1500f, 64f));
             SetImage(canvas, "Terminal_Header", govNavy);
 
-            // Hero Biru Gradien di bawah Navbar (indeks sebelum Content_Title / Content_Sub)
+            Sprite heroSprite = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/PortalHero_Bg.png");
+
             if (terminalTf != null)
             {
-                GameObject hero = AddImage(terminalTf, "Portal_Hero", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -58f), new Vector2(1500f, 178f), govHero);
+                GameObject hero = AddImage(terminalTf, "Portal_Hero", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -64f), new Vector2(1500f, 136f), heroSprite != null ? Color.white : govHero, heroSprite, Image.Type.Simple);
                 Transform headerTf = FindDeep(terminalTf, "Terminal_Header");
                 if (headerTf != null)
                 {
                     hero.transform.SetSiblingIndex(headerTf.GetSiblingIndex() + 1);
                 }
 
-                AddImage(hero.transform, "Hero_Wave", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 76f), govHeroBand);
+                // Garis emas tipis di bagian bawah Hero Banner sesuai template Pict 1
+                AddImage(hero.transform, "Hero_GoldRule", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 3f), new Color(0.851f, 0.655f, 0.149f, 1f));
 
                 if (skin.GovLogoSipd != null)
                 {
-                    AddImage(terminalTf, "Gov_Logo", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -11f), new Vector2(36f, 36f), Color.white, skin.GovLogoSipd, Image.Type.Simple);
+                    AddImage(terminalTf, "Gov_Logo", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -10f), new Vector2(44f, 44f), Color.white, skin.GovLogoSipd, Image.Type.Simple);
                 }
 
-                if (skin.IdFlag != null)
-                {
-                    GameObject flag = AddImage(terminalTf, "Gov_Flag", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(1432f, -18f), new Vector2(34f, 22f), Color.white, skin.IdFlag, Image.Type.Simple);
-                    Outline flagOut = flag.AddComponent<Outline>();
-                    flagOut.effectColor = new Color(1f, 1f, 1f, 0.35f);
-                    flagOut.effectDistance = new Vector2(1f, -1f);
-                }
+                // Garis pemisah vertikal putih di samping logo
+                AddImage(terminalTf, "Header_VertLine", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(96f, -13f), new Vector2(1.5f, 38f), new Color(1f, 1f, 1f, 0.45f));
+
+                // Subjudul baris kedua pada header kiri
+                AddPortalText(terminalTf, "Header_SubTitle", "PORTAL SIPD PENANGANAN KARHUTLA", new Vector2(112f, -34f), new Vector2(480f, 20f), skin.Sans, 12, new Color(0.78f, 0.87f, 0.98f, 1f), TextAnchor.MiddleLeft);
             }
 
-            SetTextRect(canvas, "Terminal_Title", new Vector2(76f, -3f), new Vector2(360f, 52f));
-            SetText(canvas, "Terminal_Title", "BPBD KALIMANTAN TENGAH", Color.white);
-            StyleText(canvas, "Terminal_Title", skin.SansBold, 17, Color.white, TextAnchor.MiddleLeft, 1f, true, 13, 17);
+            SetTextRect(canvas, "Terminal_Title", new Vector2(112f, -10f), new Vector2(520f, 24f));
+            SetText(canvas, "Terminal_Title", "PEMERINTAH PROVINSI KALIMANTAN TENGAH", Color.white);
+            StyleText(canvas, "Terminal_Title", skin.SansBold, 16, Color.white, TextAnchor.MiddleLeft, 1f, true, 13, 16);
 
-            SetRect(canvas, "Online_Dot", new Vector2(1240f, -25f), new Vector2(8f, 8f));
-            SetImage(canvas, "Online_Dot", new Color(0.290f, 0.870f, 0.500f, 1f), skin.Circle, Image.Type.Simple);
-            SetRect(canvas, "Online_Label", new Vector2(1256f, -3f), new Vector2(168f, 52f));
-            SetText(canvas, "Online_Label", "PPK-BTT  \u2022  ONLINE", new Color(0.86f, 0.92f, 1f, 1f));
-            StyleText(canvas, "Online_Label", skin.SansBold, 12, new Color(0.86f, 0.92f, 1f, 1f), TextAnchor.MiddleLeft, 1f, true, 10, 12);
+            // Sembunyikan indikator lama (Online_Dot & Online_Label) agar kanan atas bersih seperti template Pict 1
+            SetRect(canvas, "Online_Dot", new Vector2(1490f, -2f), Vector2.zero);
+            SetImage(canvas, "Online_Dot", Color.clear);
+            SetRect(canvas, "Online_Label", new Vector2(1490f, -2f), Vector2.zero);
+            SetText(canvas, "Online_Label", string.Empty, Color.clear);
             AddHeaderRule(canvas);
 
-            // 2. Link Navigasi Horizontal di atas Navbar (gaya BPS: Beranda / Alokasi BTT / Titik Panas / Realisasi / Pengajuan)
+            // 2. Link Navigasi Horizontal Uppercase tanpa background kotak + garis bawah kuning-emas (#F5A623)
             string[] tabNames = { "Tab_ALOKASI", "Tab_HOTSPOT", "Tab_REALISASI", "Tab_PENGAJUAN" };
             string[] tabLblNames = { "Tab_Label_ALOKASI", "Tab_Label_HOTSPOT", "Tab_Label_REALISASI", "Tab_Label_PENGAJUAN" };
-            string[] tabTexts = { "Alokasi BTT", "Sebaran Hotspot", "Realisasi Dana", "Pengajuan" };
+            string[] tabTexts = { "ALOKASI ANGGARAN", "SEBARAN HOTSPOT", "ARSIP HARIAN", "LAPORAN HARIAN" };
+            float[] tabX = { 716f, 916f, 1112f, 1274f };
+            float[] tabW = { 184f, 180f, 146f, 174f };
 
             for (var i = 0; i < tabNames.Length; i++)
             {
-                float x = 448f + i * 182f;
-                SetRect(canvas, tabNames[i], new Vector2(x, -8f), new Vector2(172f, 42f));
-                SetPanel(canvas, tabNames[i], i == 0 ? new Color(1f, 1f, 1f, 0.10f) : new Color(1f, 1f, 1f, 0.01f), skin.PanelSmall, Image.Type.Sliced);
-                SetTextRect(canvas, tabLblNames[i], new Vector2(x, -8f), new Vector2(172f, 42f));
-                SetText(canvas, tabLblNames[i], tabTexts[i], i == 0 ? Color.white : new Color(0.76f, 0.85f, 0.96f, 1f));
-                StyleText(canvas, tabLblNames[i], skin.SansBold, 14, i == 0 ? Color.white : new Color(0.76f, 0.85f, 0.96f, 1f), TextAnchor.MiddleCenter, 1f, true, 11, 14);
+                SetRect(canvas, tabNames[i], new Vector2(tabX[i], -10f), new Vector2(tabW[i], 44f));
+                SetPanel(canvas, tabNames[i], Color.clear, null, Image.Type.Simple);
+                Transform tabTf = FindDeep(canvas.transform, tabNames[i]);
+                if (tabTf != null)
+                {
+                    ClearEffects(tabTf.gameObject);
+                }
+                SetTextRect(canvas, tabLblNames[i], new Vector2(tabX[i], -10f), new Vector2(tabW[i], 44f));
+                SetText(canvas, tabLblNames[i], tabTexts[i], i == 0 ? Color.white : new Color(0.86f, 0.915f, 0.985f, 1f));
+                StyleText(canvas, tabLblNames[i], skin.SansBold, 13, i == 0 ? Color.white : new Color(0.86f, 0.915f, 0.985f, 1f), TextAnchor.MiddleCenter, 1f, true, 11, 13);
             }
 
             AddTabBars(canvas);
-            SetRect(canvas, "Tab_Line", new Vector2(0f, -58f), new Vector2(1500f, 1f));
+            SetRect(canvas, "Tab_Line", new Vector2(0f, -63f), new Vector2(1500f, 1f));
             SetImage(canvas, "Tab_Line", new Color(1f, 1f, 1f, 0.14f));
 
-            // 3. Tagline Hero Terpusat + Pill Status/Pencarian Putih ala Website Pemerintah
-            SetTextRect(canvas, "Content_Title", new Vector2(120f, -72f), new Vector2(1260f, 40f));
-            SetText(canvas, "Content_Title", "RENCANA ALOKASI BELANJA TIDAK TERDUGA (BTT)", Color.white);
-            StyleText(canvas, "Content_Title", skin.SansBold, 25, Color.white, TextAnchor.MiddleCenter, 1f, true, 16, 26);
+            // 3. Hero Banner Kiri: Judul Besar Sans-Serif & Subjudul Status Live (tanpa pill putih)
+            SetTextRect(canvas, "Content_Title", new Vector2(52f, -80f), new Vector2(960f, 44f));
+            SetText(canvas, "Content_Title", "Alokasi Anggaran Penanganan Karhutla", Color.white);
+            StyleText(canvas, "Content_Title", skin.SansBold, 31, Color.white, TextAnchor.MiddleLeft, 1f, true, 20, 32);
 
-            if (terminalTf != null)
-            {
-                GameObject pill = AddImage(terminalTf, "Hero_SearchPill", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(330f, -124f), new Vector2(840f, 38f), Color.white, skin.PanelSmall, Image.Type.Sliced);
-                Shadow pShadow = pill.AddComponent<Shadow>();
-                pShadow.effectColor = new Color(0f, 0.06f, 0.18f, 0.28f);
-                pShadow.effectDistance = new Vector2(0f, -2f);
-                Transform subTf = FindDeep(terminalTf, "Content_Sub");
-                if (subTf != null)
-                {
-                    pill.transform.SetSiblingIndex(subTf.GetSiblingIndex());
-                }
+            SetTextRect(canvas, "Content_Sub", new Vector2(52f, -132f), new Vector2(920f, 40f));
+            SetText(canvas, "Content_Sub", "Hari 1  \u2022  09:00 WIB  \u2022  Anggaran Tahap 1: Rp 310.000.000", new Color(0.92f, 0.96f, 1f, 1f));
+            StyleText(canvas, "Content_Sub", skin.Sans, 15, new Color(0.92f, 0.96f, 1f, 1f), TextAnchor.MiddleLeft, 1.15f, true, 12, 16);
 
-                GameObject pillBadge = AddImage(pill.transform, "SearchBtn", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-4f, 0f), new Vector2(118f, 30f), new Color(0.039f, 0.557f, 0.851f, 1f), skin.PanelSmall, Image.Type.Sliced);
-                AddPortalText(pillBadge.transform, "Txt", "SIPD ONLINE", Vector2.zero, new Vector2(118f, 30f), skin.SansBold, 11, Color.white, TextAnchor.MiddleCenter);
-            }
-
-            SetTextRect(canvas, "Content_Sub", new Vector2(352f, -124f), new Vector2(680f, 38f));
-            SetText(canvas, "Content_Sub", "Hari 1  \u2022  09:00 WIB  \u2022  Anggaran Tahap 1: Rp 310.000.000", AppTextSub);
-            StyleText(canvas, "Content_Sub", skin.Sans, 14, AppTextSub, TextAnchor.MiddleLeft, 1f, true, 11, 14);
-
-            // 4. Lima Kartu KPI Putih Mengapung di Bawah Hero (persis layout 5 kartu BPS)
+            // 4. Bar Ringkasan KPI Putih Lebar ala Pict 1 / BPS (diisi live oleh SipdRevampView.RefreshKpi)
             if (terminalTf != null)
             {
                 BuildHeroKpiCards(terminalTf, skin);
             }
 
-            // 5. Area Kerja Bawah (Tabel Anggaran + Rekapitulasi Anggaran)
-            SetRect(canvas, "Table_Panel", new Vector2(34f, -342f), new Vector2(1056f, 428f));
-            SetImage(canvas, "Table_Panel", AppPanel);
-            AddBoxOutline(canvas, "Table_Panel", AppGrid);
+            // 5. Area Kerja Bawah (Tabel Anggaran + Rekapitulasi Anggaran — diisi live oleh SipdRevampView)
+            SetRect(canvas, "Table_Panel", new Vector2(34f, -320f), new Vector2(1056f, 448f));
+            SetImage(canvas, "Table_Panel", Color.white);
+            AddBoxOutline(canvas, "Table_Panel", new Color(0.80f, 0.85f, 0.91f, 1f));
 
             SetImage(canvas, "Table_Head", AppTableHead);
             SetText(canvas, "H_KODE", "KODE", AppText);
@@ -710,9 +702,9 @@ namespace FiveDaysOfHaze.Editor
             StyleText(canvas, "Log_Foot", skin.SansBold, 11, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 9, 11);
 
             // Panel Rekapitulasi Kanan
-            SetRect(canvas, "Summary_Panel", new Vector2(1108f, -342f), new Vector2(358f, 428f));
-            SetImage(canvas, "Summary_Panel", AppPanel);
-            AddBoxOutline(canvas, "Summary_Panel", AppGrid);
+            SetRect(canvas, "Summary_Panel", new Vector2(1108f, -320f), new Vector2(358f, 448f));
+            SetImage(canvas, "Summary_Panel", Color.white);
+            AddBoxOutline(canvas, "Summary_Panel", new Color(0.80f, 0.85f, 0.91f, 1f));
             SetImage(canvas, "Summary_Line", AppGrid);
 
             SetText(canvas, "Summary_Title", "ALOKASI ANGGARAN BTT", AppText);
@@ -766,17 +758,20 @@ namespace FiveDaysOfHaze.Editor
             StyleText(canvas, "Summary_Warn2", skin.Sans, 11, AppWarnText, TextAnchor.UpperLeft, 1.12f, true, 9, 11);
             StyleText(canvas, "Summary_Foot", skin.Sans, 9, AppTextMuted, TextAnchor.MiddleLeft, 1f, true, 8, 9);
 
-            SetRect(canvas, "Terminal_BottomBar", new Vector2(0f, -782f), new Vector2(1500f, 38f));
-            SetImage(canvas, "Terminal_BottomBar", AppTableHead);
-            SetTextRect(canvas, "Terminal_BottomText", new Vector2(34f, -782f), new Vector2(1200f, 38f));
-            SetText(canvas, "Terminal_BottomText", "PORTAL RESMI BPBD KALIMANTAN TENGAH  \u2022  F1\u2013F4: GANTI MENU  \u2022  TAB / ESC: KEMBALI KE MEJA KERJA", AppTextSub);
-            StyleText(canvas, "Terminal_BottomText", skin.SansBold, 11, AppTextSub, TextAnchor.MiddleLeft, 1f, true, 9, 11);
+            SetRect(canvas, "Terminal_BottomBar", new Vector2(0f, -778f), new Vector2(1500f, 42f));
+            SetImage(canvas, "Terminal_BottomBar", govNavy);
+            SetTextRect(canvas, "Terminal_BottomText", new Vector2(150f, -778f), new Vector2(1200f, 42f));
+            SetText(canvas, "Terminal_BottomText", "Portal resmi pengelolaan anggaran darurat \u2022 Pemerintah Provinsi Kalimantan Tengah", Color.white);
+            StyleText(canvas, "Terminal_BottomText", skin.SansBold, 14, Color.white, TextAnchor.MiddleCenter, 1f, true, 11, 14);
             SetText(canvas, "Terminal_Cursor", string.Empty, Color.clear);
 
             Transform bottom = FindDeep(canvas.transform, "Terminal_BottomBar");
             if (bottom != null)
             {
                 RemoveChild(bottom, "Cursor_Block");
+                RemoveChild(bottom, "Simulasi_Badge");
+                GameObject simBadge = AddImage(bottom, "Simulasi_Badge", new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-24f, 0f), new Vector2(118f, 26f), new Color(0.55f, 0.62f, 0.72f, 0.55f), skin.PanelSmall, Image.Type.Sliced);
+                AddPortalText(simBadge.transform, "Label", "F1\u2013F4 MENU", Vector2.zero, new Vector2(118f, 26f), skin.SansBold, 11, new Color(0.94f, 0.97f, 1f, 1f), TextAnchor.MiddleCenter);
             }
 
             BuildBudgetControls(canvas, skin);
@@ -990,34 +985,54 @@ namespace FiveDaysOfHaze.Editor
         {
             string[] titles =
             {
-                "Anggaran Tahap 1",
-                "Alokasi Damkar",
-                "Realisasi Posko",
-                "Titik Panas Aktif",
-                "Berkas Menunggu"
+                "TOTAL ANGGARAN",
+                "ALOKASI DAMKAR",
+                "ANGGARAN EFEKTIF",
+                "TITIK PANAS",
+                "BERKAS HARI INI"
             };
-            string[] values = { "Rp 310 Jt", "Rp 60 Jt", "Rp 205 Jt", "12 Titik", "2 Berkas" };
-            string[] subs = { "APBD Kalteng", "19% dari anggaran", "2 Posko Aktif", "PM2.5 Sedang", "Perlu Cap PPK" };
+            string[] values = { "Rp 310 Jt", "Rp 60 Jt", "Rp 310 Jt", "12 Titik", "4 Berkas" };
+            string[] subs = { "APBD Kalteng", "Fokus Pulang Pisau", "Setelah potongan", "1 kritis", "0 diproses" };
+
+            Sprite coinsSprite = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/GovIcon_Coins.png");
+            Sprite targetSprite = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/GovIcon_Target.png");
+            Sprite docSprite = AssetDatabase.LoadAssetAtPath<Sprite>(GeneratedFolder + "/GovIcon_DocBlue.png");
+            Sprite[] icons = { coinsSprite, targetSprite, coinsSprite, targetSprite, docSprite };
+
+            Color borderCol = new Color(0.80f, 0.85f, 0.91f, 1f);
+            Color dividerCol = new Color(0.84f, 0.88f, 0.94f, 1f);
+            Color valueNavy = new Color(0.043f, 0.165f, 0.388f, 1f);
+            Color labelInk = new Color(0.18f, 0.24f, 0.34f, 1f);
+
+            // Satu kartu putih lebar menyatu tepat di bawah Hero Banner (persis gaya Pict 1 / BPS Portal)
+            GameObject wideBg = AddImage(terminalTf, "Kpi_WideBg", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(34f, -212f), new Vector2(1432f, 96f), Color.white, skin.PanelSmall, Image.Type.Sliced);
+            Outline wOut = wideBg.AddComponent<Outline>();
+            wOut.effectColor = borderCol;
+            wOut.effectDistance = new Vector2(1f, -1f);
+            Shadow wShad = wideBg.AddComponent<Shadow>();
+            wShad.effectColor = new Color(0.04f, 0.12f, 0.28f, 0.08f);
+            wShad.effectDistance = new Vector2(0f, -3f);
 
             for (var i = 0; i < 5; i++)
             {
-                float x = 34f + i * 290f;
-                GameObject card = AddImage(terminalTf, "Kpi_Card_" + i, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, -182f), new Vector2(272f, 142f), Color.white, skin.PanelSmall, Image.Type.Sliced);
-                Outline cOut = card.AddComponent<Outline>();
-                cOut.effectColor = new Color(0.84f, 0.88f, 0.94f, 1f);
-                cOut.effectDistance = new Vector2(1f, -1f);
-                Shadow cShad = card.AddComponent<Shadow>();
-                cShad.effectColor = new Color(0.04f, 0.12f, 0.28f, 0.12f);
-                cShad.effectDistance = new Vector2(0f, -4f);
+                float x = 34f + i * 286.4f;
+                GameObject card = AddImage(terminalTf, "Kpi_Card_" + i, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, -212f), new Vector2(286f, 96f), Color.clear);
 
-                if (skin.GovIconKpi != null)
+                if (i > 0)
                 {
-                    AddImage(card.transform, "Icon", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(36f, 36f), Color.white, skin.GovIconKpi, Image.Type.Simple);
+                    AddImage(card.transform, "SepLeft", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -14f), new Vector2(1f, 68f), dividerCol);
                 }
 
-                AddPortalText(card.transform, "Title", titles[i], new Vector2(12f, -48f), new Vector2(248f, 34f), skin.SansBold, 13, new Color(0.035f, 0.250f, 0.560f, 1f), TextAnchor.MiddleCenter);
-                AddPortalText(card.transform, "Value", values[i], new Vector2(12f, -84f), new Vector2(248f, 30f), skin.MonoBold, 21, Ink, TextAnchor.MiddleCenter);
-                AddPortalText(card.transform, "Sub", subs[i], new Vector2(12f, -116f), new Vector2(248f, 18f), skin.Sans, 11, AppTextMuted, TextAnchor.MiddleCenter);
+                Sprite icon = icons[i] != null ? icons[i] : skin.GovIconKpi;
+                if (icon != null)
+                {
+                    AddImage(card.transform, "Icon", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -26f), new Vector2(42f, 42f), Color.white, icon, Image.Type.Simple);
+                }
+
+                AddImage(card.transform, "IconDivider", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(72f, -20f), new Vector2(1f, 56f), dividerCol);
+                AddPortalText(card.transform, "Title", titles[i], new Vector2(84f, -14f), new Vector2(192f, 18f), skin.SansBold, 11, labelInk, TextAnchor.MiddleLeft);
+                AddPortalText(card.transform, "Value", values[i], new Vector2(84f, -34f), new Vector2(192f, 30f), skin.SansBold, 21, valueNavy, TextAnchor.MiddleLeft);
+                AddPortalText(card.transform, "Sub", subs[i], new Vector2(84f, -66f), new Vector2(192f, 16f), skin.Sans, 11, AppTextMuted, TextAnchor.MiddleLeft);
             }
         }
 
@@ -1091,9 +1106,9 @@ namespace FiveDaysOfHaze.Editor
 
         private static GameObject CreatePortalPanel(Transform terminal, string name)
         {
-            GameObject panel = AddImage(terminal, name, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(34f, -342f), new Vector2(1432f, 428f), AppPanel);
+            GameObject panel = AddImage(terminal, name, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(34f, -320f), new Vector2(1432f, 448f), Color.white);
             Outline outline = panel.AddComponent<Outline>();
-            outline.effectColor = AppGrid;
+            outline.effectColor = new Color(0.80f, 0.85f, 0.91f, 1f);
             outline.effectDistance = new Vector2(1f, -1f);
             return panel;
         }
@@ -1119,7 +1134,7 @@ namespace FiveDaysOfHaze.Editor
                 for (var c = 0; c < 3; c++)
                 {
                     TextAnchor align = c == 2 ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
-                    Font f = (c == 0 || c == 2) ? skin.MonoBold : skin.Sans;
+                    Font f = (c == 0 || c == 2) ? skin.SansBold : skin.Sans;
                     int sz = c == 1 ? 15 : 14;
                     AddPortalText(parent, "C_" + r + "_" + c, rows[r][c], new Vector2(colX[c], y), new Vector2(colW[c], 52f), f, sz, AppText, align);
                 }
@@ -1657,7 +1672,7 @@ namespace FiveDaysOfHaze.Editor
                 AddImage(win.transform, "TitleIcon", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(10f, -6f), new Vector2(22f, 22f), Color.white, skin.XpIconSipd, Image.Type.Simple);
             }
 
-            AddPortalText(win.transform, "TitleText", "SIPD Kalteng \u2014 Sistem Informasi Pemerintah Daerah - Microsoft Internet Explorer", new Vector2(40f, 0f), new Vector2(1240f, 34f), skin.SansBold, 14, Color.white, TextAnchor.MiddleLeft);
+            AddPortalText(win.transform, "TitleText", "Portal SIPD Karhutla - Pemerintah Provinsi Kalimantan Tengah - Microsoft Internet Explorer", new Vector2(40f, 0f), new Vector2(1240f, 34f), skin.SansBold, 14, Color.white, TextAnchor.MiddleLeft);
 
             // Tombol Minimize (_) klasik XP
             GameObject minGo = AddImage(win.transform, "Btn_Sipd_Min", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-42f, -4f), new Vector2(26f, 26f), new Color(0.140f, 0.420f, 0.870f, 1f), skin.PanelSmall, Image.Type.Sliced);
@@ -1686,7 +1701,7 @@ namespace FiveDaysOfHaze.Editor
             Outline urlOutline = urlBox.AddComponent<Outline>();
             urlOutline.effectColor = new Color(0.50f, 0.62f, 0.74f, 1f);
             urlOutline.effectDistance = new Vector2(1f, -1f);
-            AddPortalText(urlBox.transform, "UrlText", "http://sipd.kalteng.go.id/bpbd/btt-karhutla", new Vector2(10f, 0f), new Vector2(1000f, 22f), skin.Sans, 12, Ink, TextAnchor.MiddleLeft);
+            AddPortalText(urlBox.transform, "UrlText", "https://sipd.kalteng.go.id/karhutla", new Vector2(10f, 0f), new Vector2(1000f, 22f), skin.Sans, 12, Ink, TextAnchor.MiddleLeft);
 
             // Tempatkan Monitor_Terminal di dalam viewport browser XP
             terminal.SetParent(win.transform, false);
@@ -1989,7 +2004,11 @@ namespace FiveDaysOfHaze.Editor
             tbOutline.effectDistance = new Vector2(1f, -1f);
             Button tbBtn = taskBtnGo.AddComponent<Button>();
             tbBtn.targetGraphic = taskBtnGo.GetComponent<Image>();
-            AddPortalText(taskBtnGo.transform, "Label", "SIPD Kalteng \u2014 Modul BTT", new Vector2(14f, 0f), new Vector2(236f, 30f), skin.SansBold, 13, Color.white, TextAnchor.MiddleLeft);
+            if (skin.XpIconSipd != null)
+            {
+                AddImage(taskBtnGo.transform, "Icon", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(18f, 18f), Color.white, skin.XpIconSipd, Image.Type.Simple);
+            }
+            AddPortalText(taskBtnGo.transform, "Label", "Portal SIPD - Pemerint...", new Vector2(32f, 0f), new Vector2(220f, 30f), skin.SansBold, 13, Color.white, TextAnchor.MiddleLeft);
             taskBtnGo.SetActive(false);
 
             // System Tray Biru Terang + Jam Live
@@ -2102,6 +2121,7 @@ namespace FiveDaysOfHaze.Editor
         private static void AddTabBars(GameObject canvas)
         {
             string[] tabs = { "Tab_ALOKASI", "Tab_HOTSPOT", "Tab_REALISASI", "Tab_PENGAJUAN" };
+            Color goldUnderline = new Color(0.96f, 0.65f, 0.14f, 1f);
             for (var i = 0; i < tabs.Length; i++)
             {
                 Transform tab = FindDeep(canvas.transform, tabs[i]);
@@ -2111,7 +2131,7 @@ namespace FiveDaysOfHaze.Editor
                 }
 
                 RemoveChild(tab, "Active_Bar");
-                GameObject bar = AddImage(tab, "Active_Bar", Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 3f), Color.white);
+                GameObject bar = AddImage(tab, "Active_Bar", Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 3f), goldUnderline);
                 bar.SetActive(i == 0);
             }
         }
@@ -2485,12 +2505,27 @@ namespace FiveDaysOfHaze.Editor
             GenerateGovLogoSipd();
             GenerateIndonesianFlag();
             GenerateGovKpiIcon();
+            GeneratePortalHeroBanner();
+            GenerateGovCoinsIcon();
+            GenerateGovTargetIcon();
+            GenerateGovDocBlueIcon();
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             ConfigureXpSprite(GeneratedFolder + "/GovSeal_Garuda.png");
             ConfigureXpSprite(GeneratedFolder + "/GovStamp_Circle.png");
             ConfigureXpSprite(GeneratedFolder + "/GovLogo_Sipd.png");
             ConfigureXpSprite(GeneratedFolder + "/IdFlag.png");
             ConfigureXpSprite(GeneratedFolder + "/GovIcon_Kpi.png");
+            ConfigureXpSprite(GeneratedFolder + "/GovIcon_Coins.png");
+            ConfigureXpSprite(GeneratedFolder + "/GovIcon_Target.png");
+            ConfigureXpSprite(GeneratedFolder + "/GovIcon_DocBlue.png");
+            ConfigureXpSprite(GeneratedFolder + "/PortalHero_Bg.png");
+
+            TextureImporter heroImp = AssetImporter.GetAtPath(GeneratedFolder + "/PortalHero_Bg.png") as TextureImporter;
+            if (heroImp != null)
+            {
+                heroImp.maxTextureSize = 2048;
+                heroImp.SaveAndReimport();
+            }
         }
 
         private static void GenerateGovCrest()
@@ -2616,12 +2651,9 @@ namespace FiveDaysOfHaze.Editor
             const int s = 128;
             Texture2D tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
             Color[] px = new Color[s * s];
-            Color[] bars =
-            {
-                new Color(0.08f, 0.54f, 0.92f, 1f),
-                new Color(0.45f, 0.78f, 0.22f, 1f),
-                new Color(0.95f, 0.62f, 0.12f, 1f)
-            };
+            Color blueRibbon = new Color(0.12f, 0.48f, 0.88f, 1f);
+            Color blueLight = new Color(0.24f, 0.62f, 0.96f, 1f);
+            Color goldRibbon = new Color(0.95f, 0.68f, 0.14f, 1f);
 
             for (var y = 0; y < s; y++)
             {
@@ -2631,16 +2663,37 @@ namespace FiveDaysOfHaze.Editor
                     float ny = y / (float)s;
                     Color c = Color.clear;
 
-                    for (var b = 0; b < 3; b++)
+                    // Pita atas emas melengkung + titik aksen biru kanan atas (gaya emblem BPS / portal kalteng)
+                    float topDx = (nx - 0.46f) / 0.34f;
+                    float topDy = (ny - 0.68f) / 0.22f;
+                    float topR = Mathf.Sqrt(topDx * topDx + topDy * topDy);
+                    if (topR > 0.48f && topR < 0.95f && ny > 0.56f && nx < 0.74f)
                     {
-                        float skewX = nx - (ny - 0.5f) * 0.35f;
-                        float cx = 0.28f + b * 0.22f;
-                        float minY = 0.16f + b * 0.12f;
-                        float maxY = 0.62f + b * 0.12f;
-                        if (Mathf.Abs(skewX - cx) < 0.085f && ny > minY && ny < maxY)
-                        {
-                            c = bars[b];
-                        }
+                        c = goldRibbon;
+                    }
+
+                    float dotDist = Vector2.Distance(new Vector2(nx, ny), new Vector2(0.75f, 0.80f));
+                    if (dotDist < 0.085f)
+                    {
+                        c = blueLight;
+                    }
+
+                    float botDx = (nx - 0.50f) / 0.36f;
+                    float botDy = (ny - 0.40f) / 0.28f;
+                    float botR = Mathf.Sqrt(botDx * botDx + botDy * botDy);
+                    if (botR > 0.46f && botR < 0.98f && (ny < 0.62f || nx < 0.48f))
+                    {
+                        c = nx > 0.52f && ny < 0.46f ? goldRibbon : Color.Lerp(blueRibbon, blueLight, ny);
+                    }
+
+                    if (ny > 0.45f && ny < 0.61f && nx > 0.20f && nx < 0.78f)
+                    {
+                        c = Color.Lerp(blueRibbon, blueLight, nx);
+                    }
+
+                    if (ny > 0.14f && ny < 0.30f && nx > 0.16f && nx < 0.62f)
+                    {
+                        c = blueRibbon;
                     }
 
                     px[y * s + x] = c;
@@ -2650,6 +2703,222 @@ namespace FiveDaysOfHaze.Editor
             tex.SetPixels(px);
             tex.Apply();
             File.WriteAllBytes(GeneratedFolder + "/GovLogo_Sipd.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static void GeneratePortalHeroBanner()
+        {
+            const int w = 1024;
+            const int h = 164;
+            Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            Color[] px = new Color[w * h];
+
+            Color deepLeft = new Color(0.039f, 0.165f, 0.396f, 1f);
+            Color midBlue = new Color(0.055f, 0.227f, 0.525f, 1f);
+            Color waveBlueA = new Color(0.075f, 0.278f, 0.612f, 1f);
+            Color waveBlueB = new Color(0.098f, 0.333f, 0.698f, 1f);
+            Color mapSilhouette = new Color(0.20f, 0.48f, 0.86f, 1f);
+
+            Vector2[] kaltengPoly =
+            {
+                new Vector2(0.742f, 0.24f),
+                new Vector2(0.768f, 0.18f),
+                new Vector2(0.795f, 0.23f),
+                new Vector2(0.835f, 0.15f),
+                new Vector2(0.878f, 0.16f),
+                new Vector2(0.900f, 0.26f),
+                new Vector2(0.918f, 0.38f),
+                new Vector2(0.910f, 0.50f),
+                new Vector2(0.932f, 0.62f),
+                new Vector2(0.908f, 0.75f),
+                new Vector2(0.886f, 0.88f),
+                new Vector2(0.858f, 0.84f),
+                new Vector2(0.840f, 0.72f),
+                new Vector2(0.816f, 0.68f),
+                new Vector2(0.798f, 0.54f),
+                new Vector2(0.772f, 0.46f),
+                new Vector2(0.752f, 0.36f)
+            };
+
+            for (var y = 0; y < h; y++)
+            {
+                float ny = y / (float)h;
+                for (var x = 0; x < w; x++)
+                {
+                    float nx = x / (float)w;
+                    Color c = Color.Lerp(deepLeft, midBlue, Mathf.Clamp01(nx * 0.85f + ny * 0.25f));
+
+                    float wave1 = 0.18f + 0.55f * Mathf.Pow(Mathf.Clamp01((nx - 0.32f) / 0.55f), 1.4f);
+                    if (ny < wave1)
+                    {
+                        c = Color.Lerp(c, waveBlueA, 0.65f);
+                    }
+
+                    float wave2 = -0.05f + 0.72f * Mathf.Pow(Mathf.Clamp01((nx - 0.48f) / 0.50f), 1.6f);
+                    if (ny < wave2)
+                    {
+                        c = Color.Lerp(c, waveBlueB, 0.55f);
+                    }
+
+                    if (nx > 0.72f && nx < 0.95f && ny > 0.14f && ny < 0.90f)
+                    {
+                        if (IsPointInPolygon(new Vector2(nx, ny), kaltengPoly))
+                        {
+                            c = Color.Lerp(c, mapSilhouette, 0.34f);
+                        }
+                    }
+
+                    px[y * w + x] = c;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/PortalHero_Bg.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static bool IsPointInPolygon(Vector2 pt, Vector2[] poly)
+        {
+            bool inside = false;
+            for (int i = 0, j = poly.Length - 1; i < poly.Length; j = i++)
+            {
+                if (((poly[i].y > pt.y) != (poly[j].y > pt.y)) &&
+                    (pt.x < (poly[j].x - poly[i].x) * (pt.y - poly[i].y) / (poly[j].y - poly[i].y + 0.00001f) + poly[i].x))
+                {
+                    inside = !inside;
+                }
+            }
+
+            return inside;
+        }
+
+        private static void GenerateGovCoinsIcon()
+        {
+            const int s = 128;
+            Texture2D tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+            Color[] px = new Color[s * s];
+            Color circleBlue = new Color(0.067f, 0.267f, 0.576f, 1f);
+
+            for (var y = 0; y < s; y++)
+            {
+                for (var x = 0; x < s; x++)
+                {
+                    float nx = (x + 0.5f) / s * 2f - 1f;
+                    float ny = (y + 0.5f) / s * 2f - 1f;
+                    float r = Mathf.Sqrt(nx * nx + ny * ny);
+                    if (r > 0.94f)
+                    {
+                        px[y * s + x] = Color.clear;
+                        continue;
+                    }
+
+                    Color c = circleBlue;
+                    float cdx = nx / 0.44f;
+                    float topDom = Mathf.Sqrt(cdx * cdx + ((ny - 0.28f) / 0.16f) * ((ny - 0.28f) / 0.16f));
+                    bool inCoinTop = topDom < 1f;
+                    bool inStack = Mathf.Abs(nx) < 0.44f && ny > -0.44f && ny < 0.28f;
+                    float bandY = (ny + 0.44f) / 0.24f;
+                    bool isGap = inStack && Mathf.Abs(bandY - Mathf.Round(bandY)) < 0.14f;
+
+                    if ((inCoinTop || inStack) && !isGap)
+                    {
+                        c = Color.white;
+                    }
+
+                    px[y * s + x] = c;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/GovIcon_Coins.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static void GenerateGovTargetIcon()
+        {
+            const int s = 128;
+            Texture2D tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+            Color[] px = new Color[s * s];
+            Color circleBlue = new Color(0.067f, 0.267f, 0.576f, 1f);
+
+            for (var y = 0; y < s; y++)
+            {
+                for (var x = 0; x < s; x++)
+                {
+                    float nx = (x + 0.5f) / s * 2f - 1f;
+                    float ny = (y + 0.5f) / s * 2f - 1f;
+                    float r = Mathf.Sqrt(nx * nx + ny * ny);
+                    if (r > 0.94f)
+                    {
+                        px[y * s + x] = Color.clear;
+                        continue;
+                    }
+
+                    Color c = circleBlue;
+                    bool ringOuter = r > 0.52f && r < 0.64f;
+                    bool ringInner = r > 0.25f && r < 0.36f;
+                    bool bullseye = r < 0.12f;
+                    bool arrowShaft = nx > 0.0f && ny > 0.0f && Mathf.Abs(nx - ny) < 0.075f && r < 0.78f;
+
+                    if (ringOuter || ringInner || bullseye || arrowShaft)
+                    {
+                        c = Color.white;
+                    }
+
+                    px[y * s + x] = c;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/GovIcon_Target.png", tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static void GenerateGovDocBlueIcon()
+        {
+            const int w = 128;
+            const int h = 156;
+            Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            Color[] px = new Color[w * h];
+            Color docBlue = new Color(0.118f, 0.510f, 0.910f, 1f);
+            Color foldLight = new Color(0.600f, 0.800f, 0.980f, 1f);
+
+            for (var y = 0; y < h; y++)
+            {
+                for (var x = 0; x < w; x++)
+                {
+                    float nx = x / (float)w;
+                    float ny = y / (float)h;
+                    if (nx < 0.10f || nx > 0.90f || ny < 0.06f || ny > 0.94f || nx + ny > 1.56f)
+                    {
+                        px[y * w + x] = Color.clear;
+                        continue;
+                    }
+
+                    Color c = docBlue;
+                    if (nx > 0.62f && ny > 0.66f)
+                    {
+                        c = foldLight;
+                    }
+
+                    bool line1 = ny > 0.52f && ny < 0.59f && nx > 0.24f && nx < 0.76f;
+                    bool line2 = ny > 0.37f && ny < 0.44f && nx > 0.24f && nx < 0.76f;
+                    bool line3 = ny > 0.22f && ny < 0.29f && nx > 0.24f && nx < 0.62f;
+                    if (line1 || line2 || line3)
+                    {
+                        c = Color.white;
+                    }
+
+                    px[y * w + x] = c;
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.Apply();
+            File.WriteAllBytes(GeneratedFolder + "/GovIcon_DocBlue.png", tex.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(tex);
         }
 
