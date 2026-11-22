@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a59fe670cc36db44b246bcad95fcfce, type: 3}
+  m_Name: SO_Day_02
+  m_EditorClassIdentifier: FiveDaysOfHaze.Gameplay::FiveDaysOfHaze.Gameplay.DayConfig
+  day: 2
+  subtitle: 'Hari kedua: tekanan dari atas dan jejak kuitansi'
+  hotspotCount: 18
+  airQuality: Sedang
+  objectives:
+  - id: O2-01
+    title: Baca arsip dan sahkan anggaran hari ini
+    kind: 6
+    targetId: 
+    targetAmount: 0
+    targetCount: 1
+    optional: 0
+    hidden: 0
+    missedRuleId: objective.missed.briefing
+    scheduledMinute: 540
+    order: 1
+  - id: O2-02
+    title: Periksa berkas baru di meja
+    kind: 7
+    targetId: doc.memo_d2
+    targetAmount: 0
+    targetCount: 1
+    optional: 0
+    hidden: 0
+    missedRuleId: objective.missed.proposal
+    scheduledMinute: 600
+    order: 2
+  - id: O2-03
+    title: Ikuti rapat koordinasi
+    kind: 8
+    targetId: meeting.rapat_d2
+    targetAmount: 0
+    targetCount: 1
+    optional: 0
+    hidden: 0
+    missedRuleId: objective.missed.meeting
+    scheduledMinute: 660
+    order: 3
+  - id: O2-04
+    title: Pantau sebaran titik panas
+    kind: 0
+    targetId: hotspot
+    targetAmount: 0
+    targetCount: 1
+    optional: 0
+    hidden: 0
+    missedRuleId: objective.missed.hotspot
+    scheduledMinute: 720
+    order: 4
+  - id: O2-05
+    title: Kirim laporan harian
+    kind: 9
+    targetId: 
+    targetAmount: 0
+    targetCount: 1
+    optional: 0
+    hidden: 0
+    missedRuleId: objective.missed.report
+    scheduledMinute: 930
+    order: 5
+  reportOpenMinute: 930
+  meeting: {fileID: 0}
+  documents: []
+  calls: []

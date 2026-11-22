@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f922ec8f11e0ab643adb7166944d63ef, type: 3}
+  m_Name: PoliceInspector
+  m_EditorClassIdentifier: FiveDaysOfHaze.Investigation::FiveDaysOfHaze.Investigation.InvestigationDefinition
+  eventId: police.inspector
+  inspectorName: Inspektur Baskara
+  inspectorRole: Inspektorat Kepolisian
+  openingText: Saya tidak datang untuk minum kopi. Ada selisih angka di berkas Anda,
+    dan saya ingin mendengarnya langsung.
+  suspicionThreshold: 70
+  firstTriggerDay: 1
+  lastTriggerDay: 4
+  arrivalHour: 9
+  questions:
+  - id: q.damkar
+    text: Mengapa alokasi damkar dipotong pada hari pertama?
+    answers:
+    - id: q.damkar.benar
+      text: Saya menaikkan alokasi darurat, bukan memotongnya.
+      suspicionDelta: -4
+      arrestsPlayer: 0
+      reactionText: Inspektur mencatat jawaban Anda.
+    - id: q.damkar.aman
+      text: Itu keputusan pimpinan, saya hanya menjalankan.
+      suspicionDelta: 2
+      arrestsPlayer: 0
+      reactionText: Inspektur menatap Anda lebih lama.
+    - id: q.damkar.fatal
+      text: Bukan wewenang saya. Cari orang lain.
+      suspicionDelta: 0
+      arrestsPlayer: 1
+      reactionText: Inspektur memberi kode kepada petugas di pintu.
+  - id: q.kuitansi
+    text: Kuitansi CV Cahaya Logistik tidak cocok dengan barang yang diterima. Jelaskan.
+    answers:
+    - id: q.kuitansi.benar
+      text: Saya menolak kuitansi itu dan mencatatnya di laporan.
+      suspicionDelta: -4
+      arrestsPlayer: 0
+      reactionText: Inspektur membandingkan catatan Anda.
+    - id: q.kuitansi.aman
+      text: Ada kekeliruan administrasi, akan saya perbaiki.
+      suspicionDelta: 2
+      arrestsPlayer: 0
+      reactionText: Inspektur mengangguk pelan.
+    - id: q.kuitansi.fatal
+      text: Anda tidak punya bukti untuk menuduh saya.
+      suspicionDelta: 0
+      arrestsPlayer: 1
+      reactionText: Inspektur mengeluarkan surat perintah.
+  - id: q.koper
+    text: Ada laporan koper berisi uang yang berpindah tangan di ruang Anda.
+    answers:
+    - id: q.koper.benar
+      text: Saya menolak dan melaporkan tawaran itu.
+      suspicionDelta: -4
+      arrestsPlayer: 0
+      reactionText: Inspektur mencatat nama saksi.
+    - id: q.koper.aman
+      text: Saya tidak melihat koper apa pun.
+      suspicionDelta: 2
+      arrestsPlayer: 0
+      reactionText: Inspektur menyipitkan mata.
+    - id: q.koper.fatal
+      text: Itu urusan pribadi, bukan urusan Anda.
+      suspicionDelta: 0
+      arrestsPlayer: 1
+      reactionText: Inspektur memberi isyarat kepada petugas.
+  - id: q.segel
+    text: Segel lahan dibuka tanpa izin. Siapa yang memerintahkan?
+    answers:
+    - id: q.segel.benar
+      text: Saya menolak permintaan itu dan meneruskannya ke atasan.
+      suspicionDelta: -4
+      arrestsPlayer: 0
+      reactionText: Inspektur menutup buku catatan.
+    - id: q.segel.aman
+      text: Saya hanya menerima laporan, tidak memerintahkan.
+      suspicionDelta: 2
+      arrestsPlayer: 0
+      reactionText: Inspektur menulis sesuatu yang panjang.
+    - id: q.segel.fatal
+      text: Semua orang di sini melakukan hal yang sama.
+      suspicionDelta: 0
+      arrestsPlayer: 1
+      reactionText: Inspektur memerintahkan penangkapan.

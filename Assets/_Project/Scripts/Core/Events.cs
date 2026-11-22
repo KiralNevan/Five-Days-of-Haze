@@ -149,4 +149,99 @@ namespace FiveDaysOfHaze.Core
             Value = value;
         }
     }
+
+    public readonly struct InstantBusted
+    {
+        public readonly int Day;
+        public readonly float Suspicion;
+
+        public InstantBusted(int day, float suspicion)
+        {
+            Day = day;
+            Suspicion = suspicion;
+        }
+    }
+
+    public readonly struct PlayerArrested
+    {
+        public readonly string Reason;
+
+        public PlayerArrested(string reason)
+        {
+            Reason = reason;
+        }
+    }
+
+    public readonly struct InspectorScheduled
+    {
+        public readonly int TriggerDay;
+        public readonly int ArrivalDay;
+
+        public InspectorScheduled(int triggerDay, int arrivalDay)
+        {
+            TriggerDay = triggerDay;
+            ArrivalDay = arrivalDay;
+        }
+    }
+
+    public readonly struct InspectorArrived
+    {
+        public readonly int Day;
+        public readonly string DefinitionId;
+
+        public InspectorArrived(int day, string definitionId)
+        {
+            Day = day;
+            DefinitionId = definitionId;
+        }
+    }
+
+    public readonly struct InspectorQuestionAsked
+    {
+        public readonly string QuestionId;
+        public readonly int Index;
+        public readonly int Total;
+
+        public InspectorQuestionAsked(string questionId, int index, int total)
+        {
+            QuestionId = questionId;
+            Index = index;
+            Total = total;
+        }
+    }
+
+    public readonly struct InspectorAnswerEvaluated
+    {
+        public readonly string QuestionId;
+        public readonly string AnswerId;
+        public readonly float SuspicionDelta;
+        public readonly bool ArrestsPlayer;
+        public readonly float NewSuspicion;
+
+        public InspectorAnswerEvaluated(
+            string questionId,
+            string answerId,
+            float suspicionDelta,
+            bool arrestsPlayer,
+            float newSuspicion)
+        {
+            QuestionId = questionId;
+            AnswerId = answerId;
+            SuspicionDelta = suspicionDelta;
+            ArrestsPlayer = arrestsPlayer;
+            NewSuspicion = newSuspicion;
+        }
+    }
+
+    public readonly struct InvestigationFinished
+    {
+        public readonly int Day;
+        public readonly int QuestionsAnswered;
+
+        public InvestigationFinished(int day, int questionsAnswered)
+        {
+            Day = day;
+            QuestionsAnswered = questionsAnswered;
+        }
+    }
 }

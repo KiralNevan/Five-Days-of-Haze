@@ -5,6 +5,9 @@
         "FiveDaysOfHaze.Core",
         "FiveDaysOfHaze.Meters",
         "FiveDaysOfHaze.Budgeting",
+        "FiveDaysOfHaze.Documents",
+        "FiveDaysOfHaze.Phone",
+        "FiveDaysOfHaze.Investigation",
         "Unity.InputSystem"
     ],
     "includePlatforms": [],

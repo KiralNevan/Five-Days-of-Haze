@@ -8,6 +8,7 @@
         "FiveDaysOfHaze.Gameplay",
         "FiveDaysOfHaze.Documents",
         "FiveDaysOfHaze.Phone",
+        "FiveDaysOfHaze.Investigation",
         "FiveDaysOfHaze.UI",
         "FiveDaysOfHaze.Audio",
         "FiveDaysOfHaze.Player",
