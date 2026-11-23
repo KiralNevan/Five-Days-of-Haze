@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10107530aa11e28429e58a098b60032b, type: 3}
+  m_Name: SO_Document_Scapegoat_D3
+  m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.DocumentDefinition
+  id: doc.kambing_hitam_d3
+  title: Berita Acara Pelimpahan Kasus CV Cahaya
+  type: 0
+  bodyText: 'Dari: Biro Pengawasan Pengadaan.
+
+    Perihal: Opsi melimpahkan seluruh
+    temuan selisih harga kepada CV Cahaya Logistik agar berkas pemeriksaan di dinas
+    segera ditutup.'
+  amountRupiah: 0
+  approveRuleId: doc.kambing_hitam_d3.approve
+  rejectRuleId: doc.kambing_hitam_d3.reject
+  consequenceOnApprove: CV Cahaya Logistik ditetapkan sebagai pihak bertanggung jawab
+    tunggal. Sorotan sementara bergeser.
+  consequenceOnReject: Pelimpahan sepihak ditolak. Pemeriksaan tetap mengarah ke
+    struktur pengadaan pusat.
+  availableMinute: 870
+  approveFlagId: KambingHitam
+  rejectFlagId: VendorSelamat

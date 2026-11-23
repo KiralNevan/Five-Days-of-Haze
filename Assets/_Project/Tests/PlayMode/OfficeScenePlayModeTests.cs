@@ -3,6 +3,7 @@ using System.Reflection;
 using FiveDaysOfHaze.Core;
 using FiveDaysOfHaze.Meters;
 using FiveDaysOfHaze.Phone;
+using FiveDaysOfHaze.Player;
 using FiveDaysOfHaze.UI;
 using NUnit.Framework;
 using UnityEngine;
@@ -84,6 +85,34 @@ namespace FiveDaysOfHaze.Tests.PlayMode
             Assert.IsTrue(office.ShowNextDocument(), "The second document was not available.");
             Assert.IsTrue(office.RejectCurrentDocument(), "Rejecting the second document failed.");
             Assert.Greater(office.Session.Meters.Suspicion, afterApprove, "Rejecting the emergency oxygen request should raise suspicion.");
+        }
+
+        [UnityTest]
+        public IEnumerator OfficeScene_PlayerPosture_StartsSeatedAndReturnsToSeat()
+        {
+            SceneManager.LoadScene(SceneName);
+            yield return null;
+            yield return null;
+
+            var player = Object.FindFirstObjectByType<FirstPersonController>();
+            Assert.IsNotNull(player, "FirstPersonController is missing from the Office scene.");
+            Assert.IsTrue(player.IsSeated, "The player should start seated.");
+            var camera = player.transform.Find("Main Camera");
+            Assert.IsNotNull(camera, "The player camera is missing.");
+            var seatPosition = player.transform.position;
+            var sitHeight = camera.localPosition.y;
+
+            player.Stand();
+            yield return new WaitForSeconds(0.5f);
+            Assert.IsFalse(player.IsSeated, "Stand() should leave the player standing.");
+            Assert.Greater(camera.localPosition.y, sitHeight + 0.05f, "The camera should rise when standing.");
+
+            player.transform.position = seatPosition + new Vector3(0.6f, 0f, 0f);
+            player.Sit();
+            yield return new WaitForSeconds(0.5f);
+            Assert.IsTrue(player.IsSeated, "Sit() should seat the player near the desk.");
+            Assert.Less(Vector3.Distance(player.transform.position, seatPosition), 0.05f, "Sitting should return the player to the seat.");
+            Assert.AreEqual(sitHeight, camera.localPosition.y, 0.02f, "The camera should return to seated height.");
         }
 
         [UnityTest]

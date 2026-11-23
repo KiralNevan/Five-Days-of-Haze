@@ -9,6 +9,7 @@
         "FiveDaysOfHaze.Documents",
         "FiveDaysOfHaze.Phone",
         "FiveDaysOfHaze.Investigation",
+        "FiveDaysOfHaze.Interaction",
         "FiveDaysOfHaze.Player",
         "Unity.InputSystem",
         "UnityEngine.UI",

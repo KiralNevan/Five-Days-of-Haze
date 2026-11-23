@@ -40,5 +40,6 @@ MonoBehaviour:
     ruleId: call.budi_d1.report
     responseText: Percakapan ini akan saya laporkan ke pengawas internal.
     flagId: 
-  missedRuleId: 
+  missedRuleId: call.budi_d1.missed
   ringJitterMinutes: 3
+  ringTimeoutMinutes: 0

@@ -101,10 +101,65 @@ namespace FiveDaysOfHaze.Tests
             Assert.IsNull(_docs.Current);
         }
 
-        private static DocumentDefinition MakeDoc(string id, string approveRule, string rejectRule)
+        [Test]
+        public void RequireDelivery_BlocksOpenUntilDelivered()
+        {
+            _docs.RequireDelivery = true;
+            _docs.LoadDay(new[] { MakeDoc("doc-01", "doc.approve", "doc.reject") });
+
+            Assert.IsFalse(_docs.IsDelivered("doc-01"));
+            Assert.IsFalse(_docs.OpenNext());
+            Assert.IsNull(_docs.Current);
+        }
+
+        [Test]
+        public void Deliver_PublishesDocumentDeliveredAndUnlocksDocument()
+        {
+            DocumentDelivered? delivered = null;
+            _bus.Subscribe<DocumentDelivered>(e => delivered = e);
+
+            _docs.RequireDelivery = true;
+            _docs.LoadDay(new[] { MakeDoc("doc-01", "doc.approve", "doc.reject") });
+            _docs.Deliver("doc-01");
+
+            Assert.IsTrue(_docs.IsDelivered("doc-01"));
+            Assert.IsNotNull(delivered);
+            Assert.AreEqual("doc-01", delivered.Value.DocumentId);
+            Assert.IsTrue(_docs.OpenNext());
+            Assert.IsNotNull(_docs.Current);
+            Assert.AreEqual("doc-01", _docs.Current.Id);
+        }
+
+        [Test]
+        public void Stamp_PublishesApproveAndRejectStoryFlags()
+        {
+            var flags = new List<FlagChanged>();
+            _bus.Subscribe<FlagChanged>(e => flags.Add(e));
+
+            _docs.LoadDay(new[]
+            {
+                MakeDoc("doc-a", "doc.approve", "doc.reject", "flag.a.yes", "flag.a.no"),
+                MakeDoc("doc-b", "doc.approve", "doc.reject", "flag.b.yes", "flag.b.no")
+            });
+
+            Assert.IsTrue(_docs.OpenNext());
+            _docs.Stamp(true);
+            Assert.IsTrue(_docs.OpenNext());
+            _docs.Stamp(false);
+
+            Assert.AreEqual(2, flags.Count);
+            Assert.AreEqual("flag.a.yes", flags[0].FlagId);
+            Assert.IsTrue(flags[0].Value);
+            Assert.AreEqual("flag.b.no", flags[1].FlagId);
+            Assert.IsTrue(flags[1].Value);
+        }
+
+        private static DocumentDefinition MakeDoc(
+            string id, string approveRule, string rejectRule,
+            string flagApprove = null, string flagReject = null)
         {
             var def = ScriptableObject.CreateInstance<DocumentDefinition>();
-            def.Configure(id, id, DocumentType.Memo, "", 0, approveRule, rejectRule, "", "");
+            def.Configure(id, id, DocumentType.Memo, "", 0, approveRule, rejectRule, "", "", 0, flagApprove, flagReject);
             return def;
         }
     }

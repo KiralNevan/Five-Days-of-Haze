@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a2b3c4d5e6f708192a3b4c5d6e7f809, type: 3}
+  m_Name: SO_Meeting_Rapat_D2
+  m_EditorClassIdentifier: FiveDaysOfHaze.Gameplay::FiveDaysOfHaze.Gameplay.MeetingDefinition
+  id: meeting.rapat_d2
+  day: 2
+  startMinute: 660
+  title: RAPAT EVALUASI KABUT HARI KEDUA
+  location: Ruang 304 / Konferensi Darurat
+  contextText: Sekolah di dua kabupaten mulai diliburkan dan 18 titik panas menyala.
+    Tekanan untuk mencabut segel lahan dan memakai armada tambahan semakin kuat.
+  participants:
+  - Pak Surya - Kepala Dinas
+  - Bu Ratna - Bendahara
+  - Dedi - Damkar
+  - dr. Sari - RS Darurat
+  agenda:
+  - Evaluasi penyebaran asap hari ke-2
+  - Sikap atas permohonan pembukaan segel lahan
+  - Penambahan bantuan masker & evakuasi warga
+  choices:
+  - id: fokus_warga
+    label: Prioritaskan masker warga & tolak pencabutan segel
+    detail: Fokus anggaran ditahan untuk keselamatan warga serta penegakan segel.
+    ruleId: meeting.rapat_d2.focus
+    responseText: Mayoritas peserta mendukung langkah tegas melindungi warga dan
+      menjaga segel.
+    flagId: MeetingFocus_D2
+  - id: kompromi_vendor
+    label: Longgarkan evaluasi armada demi percepatan
+    detail: Mengizinkan vendor masuk tanpa pemeriksaan ketat kelayakan unit.
+    ruleId: meeting.rapat_d2.cover
+    responseText: Bu Ratna mencatat risiko kelayakan unit dalam notulen rapat.
+    flagId: MeetingCover_D2
+  - id: tunda_keputusan
+    label: Tunda keputusan sampai siang
+    detail: Menunggu laporan lengkap sebelum mengubah alokasi.
+    ruleId: meeting.rapat_d2.delay
+    responseText: Rapat ditutup tanpa ketetapan baru sambil menunggu data lapangan.
+    flagId: MeetingDelay_D2
+  closingText: Notulen rapat hari kedua disimpan ke arsip SIPD.
+  missedRuleId: objective.missed.meeting

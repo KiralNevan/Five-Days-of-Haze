@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a2b3c4d5e6f708192a3b4c5d6e7f809, type: 3}
+  m_Name: SO_Meeting_Rapat_D4
+  m_EditorClassIdentifier: FiveDaysOfHaze.Gameplay::FiveDaysOfHaze.Gameplay.MeetingDefinition
+  id: meeting.rapat_d4
+  day: 4
+  startMinute: 660
+  title: RAPAT KLARIFIKASI AUDIT & INVESTIGASI
+  location: Ruang 304 / Ruang Rapat Khusus
+  contextText: Kualitas udara Sangat Buruk (34 titik panas). Media menyoroti selisih
+    kas dan tim pemeriksa BPK menuntut seluruh bundel berkas hari 1-3.
+  participants:
+  - Pak Hendra - Tim Audit BPK
+  - Bu Ratna - Bendahara
+  - Pak Surya - Kepala Dinas
+  - Maya Putri - Media (telekonferensi)
+  agenda:
+  - Transparansi berkas pengadaan hari 1-3
+  - Langkah darurat pemadaman hari ke-4
+  - Klarifikasi selisih kas posko
+  choices:
+  - id: buka_arsip
+    label: Buka seluruh berkas asli ke BPK & media
+    detail: Menginstruksikan keterbukaan penuh arsip sejak hari pertama.
+    ruleId: meeting.rapat_d4.audit_open
+    responseText: Tim audit mencatat sikap kooperatif dan mengurangi ketegangan pemeriksaan.
+    flagId: MeetingOpen_D4
+  - id: batasi_akses
+    label: Batasi akses arsip hanya ringkasan internal
+    detail: Menahan lampiran kuitansi asli untuk pemeriksaan tertutup.
+    ruleId: meeting.rapat_d4.restrict
+    responseText: Auditor memperketat pengawasan karena bundel asli belum dibuka.
+    flagId: MeetingRestrict_D4
+  - id: tunda_audit
+    label: Minta waktu rekonsiliasi 24 jam
+    detail: Menunda penyerahan berkas sampai besok pagi.
+    ruleId: meeting.rapat_d4.delay
+    responseText: Rapat ditutup dengan tenggat akhir penyerahan sebelum hari kelima
+      berakhir.
+    flagId: MeetingDelay_D4
+  closingText: Berita acara rapat hari keempat diteruskan ke Inspektorat Daerah.
+  missedRuleId: objective.missed.meeting

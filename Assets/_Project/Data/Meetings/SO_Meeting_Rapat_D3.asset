@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a2b3c4d5e6f708192a3b4c5d6e7f809, type: 3}
+  m_Name: SO_Meeting_Rapat_D3
+  m_EditorClassIdentifier: FiveDaysOfHaze.Gameplay::FiveDaysOfHaze.Gameplay.MeetingDefinition
+  id: meeting.rapat_d3
+  day: 3
+  startMinute: 660
+  title: RAPAT DARURAT PUNCAK KRISIS
+  location: Ruang 304 / Sambungan Crisis Center
+  contextText: Kualitas udara masuk kategori Buruk dengan 26 titik panas aktif. Tim
+    audit BPK meminta kejelasan selisih klaim sorti water bombing.
+  participants:
+  - Pak Surya - Kepala Dinas
+  - Pak Hendra - Tim Audit BPK
+  - dr. Sari - RS Darurat
+  - Dedi - Damkar
+  agenda:
+  - Status darurat oksigen RS & posko pengungsian
+  - Pemeriksaan klaim sorti udara Sektor C
+  - Pengamanan distribusi logistik gambut
+  choices:
+  - id: prioritas_medis
+    label: Utamakan oksigen RS & verifikasi ketat sorti udara
+    detail: Menolak klaim tanpa radar dan mengarahkan dana ke RS serta posko.
+    ruleId: meeting.rapat_d3.prioritize_health
+    responseText: dr. Sari dan tim audit menyambut baik langkah verifikasi ketat
+      dan bantuan RS.
+    flagId: MeetingHealth_D3
+  - id: bagi_pos
+    label: Bagi anggaran merata antara RS dan vendor
+    detail: Menjaga stabilitas hubungan pengadaan tanpa audit lapangan.
+    ruleId: meeting.rapat_d3.split
+    responseText: Tim audit mencatat perlunya verifikasi lanjutan atas bukti serah
+      terima.
+    flagId: MeetingSplit_D3
+  - id: loloskan_vendor
+    label: Setujui percepatan kontrak vendor udara
+    detail: Meloloskan pembayaran klaim udara untuk menutup kekurangan operasional.
+    ruleId: meeting.rapat_d3.vendor
+    responseText: Pak Hendra menandai pos udara sebagai prioritas pemeriksaan dokumen.
+    flagId: MeetingVendor_D3
+  closingText: Notulen rapat darurat hari ketiga dicatat. Jam kerja dilanjutkan.
+  missedRuleId: objective.missed.meeting

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ecfe840ad2bdf4a8b9dc6d2aa8b45b, type: 3}
+  m_Name: SO_Call_Dedi_D5
+  m_EditorClassIdentifier: FiveDaysOfHaze.Phone::FiveDaysOfHaze.Phone.PhoneCallDefinition
+  id: call.dedi_d5
+  day: 5
+  ringHour: 9
+  ringMinute: 30
+  callerName: Pak Dedi
+  callerRole: Komandan Lapangan Damkar
+  openingLine: Pagi terakhir pekan ini Pak Arya. Ada 41 titik panas terdata, namun
+    kalau pasokan pompa dan air masuk sebelum siang, kita masih bisa tekan api sebelum
+    hujan sore.
+  dialogLines:
+  - Semua tergantung keputusan pengesahan anggaran Bapak pagi ini.
+  choices:
+  - id: release
+    label: Cairkan dukungan penuh ke lapangan
+    ruleId: call.dedi_d5.release
+    responseText: Laksanakan pemadaman total hari ini Pak Dedi, dana akhir saya sahkan.
+    flagId: 
+  - id: hold
+    label: Tahan dana untuk likuidasi kas
+    ruleId: call.dedi_d5.hold
+    responseText: Dana ditahan dulu agar neraca penutupan hari kelima tidak defisit.
+    flagId: 
+  missedRuleId: call.dedi_d5.missed
+  ringJitterMinutes: 3
+  ringTimeoutMinutes: 30

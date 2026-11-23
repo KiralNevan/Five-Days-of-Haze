@@ -6,6 +6,7 @@ using FiveDaysOfHaze.Core;
 using FiveDaysOfHaze.Documents;
 using FiveDaysOfHaze.Gameplay;
 using FiveDaysOfHaze.Investigation;
+using FiveDaysOfHaze.Interaction;
 using FiveDaysOfHaze.Meters;
 using FiveDaysOfHaze.Phone;
 using FiveDaysOfHaze.Player;
@@ -21,6 +22,7 @@ namespace FiveDaysOfHaze.UI
         [SerializeField] private GameRoot gameRoot;
         [SerializeField] private DocumentDefinition[] documents = Array.Empty<DocumentDefinition>();
         [SerializeField] private PhoneCallDefinition[] calls = Array.Empty<PhoneCallDefinition>();
+        [SerializeField] private EndingDefinition[] endings = Array.Empty<EndingDefinition>();
         [SerializeField] private OfficeHud hud;
         [SerializeField] private DocumentView documentView;
         [SerializeField] private PhoneView phoneView;
@@ -61,6 +63,7 @@ namespace FiveDaysOfHaze.UI
         private int inspectorResultAnswered;
         private int inspectorResultTotal;
         private bool ottShown;
+        private int loadedDay = -1;
 
         public GameSession Session => session;
 
@@ -93,7 +96,9 @@ namespace FiveDaysOfHaze.UI
             phoneController = gameObject.AddComponent<PhoneDeskController>();
             phoneController.Initialize(session.Bus, phone);
 
+            session.Bus.Subscribe<DayStarted>(OnDayStarted);
             session.Bus.Subscribe<DayEnded>(OnDayEnded);
+            session.Bus.Subscribe<EndingResolved>(OnEndingResolved);
             session.Bus.Subscribe<BudgetCommitted>(OnBudgetCommitted);
             session.Bus.Subscribe<BudgetChanged>(OnBudgetChanged);
             session.Bus.Subscribe<MeterMaxed>(OnMeterMaxed);
@@ -102,7 +107,14 @@ namespace FiveDaysOfHaze.UI
             monitorShell?.BindBus(session.Bus);
             sipdRevamp = SipdRevampView.Attach(monitorShell, session, overlaySkin, documentSystem);
 
+            var deskItems = FindObjectsByType<DeskInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (var i = 0; i < deskItems.Length; i++)
+            {
+                deskItems[i].Initialize(session.Bus);
+            }
+
             summaryView = DaySummaryView.Attach(transform, overlaySkin);
+            summaryView.Closed += OnSummaryClosed;
             ottView = OttOverlayView.Attach(transform, overlaySkin);
             meetingView = MeetingView.Attach(transform, overlaySkin);
             meetingView.ChoiceRequested += OnMeetingChoice;
@@ -136,16 +148,10 @@ namespace FiveDaysOfHaze.UI
 
         private void Start()
         {
-            documentSystem.LoadDay(documents);
-            phone.LoadDay(calls);
-            if (session.Objectives.Config != null)
+            if (loadedDay <= 0)
             {
-                session.Meetings.LoadDay(session.Objectives.Config.Meeting);
+                LoadCurrentDayContent();
             }
-
-            documentTotal = documents != null ? documents.Length : 0;
-            Refresh();
-            sipdRevamp?.RefreshAll();
         }
 
         private void Update()
@@ -165,7 +171,9 @@ namespace FiveDaysOfHaze.UI
         {
             if (session != null)
             {
+                session.Bus.Unsubscribe<DayStarted>(OnDayStarted);
                 session.Bus.Unsubscribe<DayEnded>(OnDayEnded);
+                session.Bus.Unsubscribe<EndingResolved>(OnEndingResolved);
                 session.Bus.Unsubscribe<BudgetCommitted>(OnBudgetCommitted);
                 session.Bus.Unsubscribe<BudgetChanged>(OnBudgetChanged);
                 session.Bus.Unsubscribe<MeterMaxed>(OnMeterMaxed);
@@ -181,6 +189,11 @@ namespace FiveDaysOfHaze.UI
                 inspectorView.AnswerRequested -= OnInspectorAnswer;
                 inspectorView.ContinueRequested -= OnInspectorContinue;
                 inspectorView.CloseRequested -= OnInspectorClose;
+            }
+
+            if (summaryView != null)
+            {
+                summaryView.Closed -= OnSummaryClosed;
             }
 
             if (meetingView != null)
@@ -947,6 +960,67 @@ namespace FiveDaysOfHaze.UI
             module?.AssignDefaultActions();
         }
 
+        private void OnDayStarted(DayStarted evt)
+        {
+            LoadCurrentDayContent();
+        }
+
+        private void LoadCurrentDayContent()
+        {
+            if (session == null)
+            {
+                return;
+            }
+
+            loadedDay = session.Clock.Day;
+            var config = session.Objectives.Config;
+
+            // Keep scene-wired Day 1 call order ([Budi, Dedi, Atasan]) when present so jumping straight to 15:13 rings Budi first.
+            var preferSceneDay1Content = loadedDay <= 1;
+
+            if ((!preferSceneDay1Content || documents == null || documents.Length == 0)
+                && config != null && config.Documents != null && config.Documents.Count > 0)
+            {
+                documentSystem.LoadDay(config.Documents);
+                documentTotal = config.Documents.Count;
+            }
+            else
+            {
+                documentSystem.LoadDay(documents);
+                documentTotal = documents != null ? documents.Length : 0;
+            }
+
+            if ((!preferSceneDay1Content || calls == null || calls.Length == 0)
+                && config != null && config.Calls != null && config.Calls.Count > 0)
+            {
+                phone.LoadDay(config.Calls);
+            }
+            else
+            {
+                phone.LoadDay(calls);
+            }
+
+            if (config != null)
+            {
+                session.Meetings.LoadDay(config.Meeting);
+            }
+
+            documentOpen = false;
+            phoneOpen = false;
+            lastObjectiveVersion = int.MinValue;
+            CloseOverlay();
+            Refresh();
+            sipdRevamp?.RefreshAll();
+        }
+
+        private void OnSummaryClosed()
+        {
+            if (session != null && !session.CurrentEnding.HasValue && session.Clock.IsShiftEnded && session.Clock.Day < 5 && !ottShown)
+            {
+                gameRoot?.ContinueToNextDay();
+            }
+        }
+
         private void OnDayEnded(DayEnded evt)
         {
             if (phone != null && phone.State == PhoneState.Ringing)
@@ -954,7 +1028,108 @@ namespace FiveDaysOfHaze.UI
                 phone.DismissMissed();
             }
 
-            summaryView?.Show("RINGKASAN HARI " + evt.Day, BuildSummary(evt.Day));
+            if (evt.Day >= 5 && session != null && session.CurrentEnding.HasValue)
+            {
+                return;
+            }
+
+            var buttonLabel = evt.Day < 5 ? "Lanjut ke Hari Berikutnya" : "Tutup Ringkasan";
+            summaryView?.Show("RINGKASAN HARI " + evt.Day, BuildSummary(evt.Day), buttonLabel);
+        }
+
+        private void OnEndingResolved(EndingResolved evt)
+        {
+            if (ottShown)
+            {
+                return;
+            }
+
+            var definition = FindEnding(evt.Kind);
+            var title = definition != null && !string.IsNullOrEmpty(definition.Title)
+                ? definition.Title
+                : DefaultEndingTitle(evt.Kind);
+
+            var builder = new StringBuilder();
+            builder.AppendLine(definition != null && !string.IsNullOrEmpty(definition.Description)
+                ? definition.Description
+                : title);
+            AppendEpilogueVariants(builder);
+            builder.AppendLine();
+            builder.AppendLine("Korupsi Akhir: " + Mathf.RoundToInt(evt.Corruption) + "%");
+            if (session != null)
+            {
+                builder.AppendLine("Kecurigaan Akhir: " + Mathf.RoundToInt(session.Meters.Suspicion) + "%");
+            }
+            builder.Append("Status Karhutla: " + (evt.ApiTertangani ? "Terkendali" : "Tidak Terkendali"));
+
+            summaryView?.Show("ENDING - " + title.ToUpperInvariant(), builder.ToString(), "Tutup");
+        }
+
+        private EndingDefinition FindEnding(EndingKind kind)
+        {
+            if (endings == null)
+            {
+                return null;
+            }
+
+            for (var i = 0; i < endings.Length; i++)
+            {
+                if (endings[i] != null && endings[i].Kind == kind)
+                {
+                    return endings[i];
+                }
+            }
+
+            return null;
+        }
+
+        private void AppendEpilogueVariants(StringBuilder builder)
+        {
+            if (session?.State == null)
+            {
+                return;
+            }
+
+            var state = session.State;
+            var addedHeader = false;
+
+            void AddNote(string flagId, string note)
+            {
+                if (!state.HasFlag(flagId))
+                {
+                    return;
+                }
+
+                if (!addedHeader)
+                {
+                    builder.AppendLine();
+                    builder.AppendLine("Catatan Epilog:");
+                    addedHeader = true;
+                }
+
+                builder.AppendLine("- " + note);
+            }
+
+            AddNote("MayaSekutu", "Maya Putri menerbitkan laporan khusus yang memposisikan Arya sebagai pelapor.");
+            AddNote("RatnaSekutu", "Bu Ratna hadir sebagai saksi yang membela integritas administrasi Anda.");
+            AddNote("KambingHitam", "CV Cahaya Logistik dijadikan terdakwa utama meski jejak lama mulai terendus.");
+            AddNote("RSDiabaikan", "Daftar korban ISPA yang kekurangan oksigen dicatat dalam laporan kemanusiaan.");
+            AddNote("PelarianDisiapkan", "Tiket sekali jalan di bandara menanti untuk pelarian malam ini.");
+        }
+
+        private static string DefaultEndingTitle(EndingKind kind)
+        {
+            switch (kind)
+            {
+                case EndingKind.Happy:
+                    return "Sang Penjaga Rimba";
+                case EndingKind.NegeriDalamKabut:
+                    return "Negeri dalam Kabut";
+                case EndingKind.Bad:
+                    return "Tanggung & Rugi";
+                default:
+                    return "Wealthy but Paranoid";
+            }
         }
 
         private void OnMeterMaxed(MeterMaxed evt)
@@ -1016,7 +1191,9 @@ namespace FiveDaysOfHaze.UI
             builder.AppendLine("Anggaran tersalur: " + FormatRupiah(session.Budget.TotalAllocated) + " dari " + FormatRupiah(session.Budget.TotalBudget));
             builder.AppendLine("Dana efektif: " + FormatRupiah(session.Budget.EffectiveTotal) + " (potongan " + Mathf.RoundToInt(session.Budget.SkimPercent) + "%)");
             builder.AppendLine();
-            builder.Append("Hari " + day + " selesai pukul 17:00. Demo Day 1 berakhir di sini.");
+            builder.Append(day < 5
+                ? "Hari " + day + " selesai pukul 17:00. Tekan tombol di bawah untuk melanjutkan ke hari berikutnya."
+                : "Hari 5 selesai pukul 17:00. Evaluasi akhir masa krisis telah dicatat.");
             return builder.ToString();
         }
 

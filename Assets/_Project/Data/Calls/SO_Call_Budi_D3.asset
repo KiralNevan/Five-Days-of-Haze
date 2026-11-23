@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ecfe840ad2bdf4a8b9dc6d2aa8b45b, type: 3}
+  m_Name: SO_Call_Budi_D3
+  m_EditorClassIdentifier: FiveDaysOfHaze.Phone::FiveDaysOfHaze.Phone.PhoneCallDefinition
+  id: call.budi_d3
+  day: 3
+  ringHour: 15
+  ringMinute: 10
+  callerName: Budi Santoso
+  callerRole: PT Mega Sawit Nusantara
+  openingLine: Pak Arya, waktu kita sempit. Kuitansi water bombing Rp 1,2 Miliar
+    butuh tanda tangan Anda sore ini juga sebelum audit menyentuh pos itu.
+  dialogLines:
+  - Kalau Bapak ikut amankan hari ini, kompensasi Bapak kami lipatgandakan.
+  choices:
+  - id: accept
+    label: Setuju amankan klaim
+    ruleId: call.budi_d3.accept
+    responseText: Baik, saya proses kuitansinya sesuai jadwal meja.
+    flagId: 
+  - id: cut
+    label: Putus kerja sama dengan konsorsium
+    ruleId: call.budi_d3.cut
+    responseText: Cukup Pak Budi. Jangan hubungi ruang kerja saya lagi.
+    flagId: BudiPutus
+  missedRuleId: call.budi_d3.missed
+  ringJitterMinutes: 3
+  ringTimeoutMinutes: 30

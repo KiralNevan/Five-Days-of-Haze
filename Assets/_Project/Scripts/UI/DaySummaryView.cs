@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 using FiveDaysOfHaze.Player;
@@ -9,6 +10,9 @@ namespace FiveDaysOfHaze.UI
         private GameObject root;
         private Text title;
         private Text body;
+        private Text actionLabel;
+
+        public event Action Closed;
 
         public static DaySummaryView Attach(Transform parent, OverlaySkin skin)
         {
@@ -23,13 +27,14 @@ namespace FiveDaysOfHaze.UI
                 out host.title,
                 out host.body,
                 out var action,
-                out var actionLabel);
-            actionLabel.text = "Tutup Ringkasan";
+                out var buttonText);
+            host.actionLabel = buttonText;
+            host.actionLabel.text = "Tutup Ringkasan";
             action.onClick.AddListener(host.Hide);
             return host;
         }
 
-        public void Show(string heading, string text)
+        public void Show(string heading, string text, string buttonLabel = "Tutup Ringkasan")
         {
             if (title != null)
             {
@@ -39,6 +44,11 @@ namespace FiveDaysOfHaze.UI
             if (body != null)
             {
                 body.text = text ?? string.Empty;
+            }
+
+            if (actionLabel != null && !string.IsNullOrEmpty(buttonLabel))
+            {
+                actionLabel.text = buttonLabel;
             }
 
             if (root != null)
@@ -57,11 +67,12 @@ namespace FiveDaysOfHaze.UI
             }
 
             FindPlayer()?.SetModalOverlay(false);
+            Closed?.Invoke();
         }
 
         private static FirstPersonController FindPlayer()
         {
-            return Object.FindFirstObjectByType<FirstPersonController>();
+            return UnityEngine.Object.FindFirstObjectByType<FirstPersonController>();
         }
     }
 }
