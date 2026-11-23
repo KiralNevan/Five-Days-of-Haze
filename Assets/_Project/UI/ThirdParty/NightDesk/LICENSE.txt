@@ -1,0 +1,7 @@
+Night Desk — Union Station edition
+
+You may use, modify and distribute the supplied interface layouts, demo code, and sample dialogue as part of personal or commercial finished projects, including games, visual novels, streams, and promotional materials for those projects. You may share these working files with collaborators for those projects. Credit is optional. The permission for the assembled kit excludes selling or distributing the kit or its custom templates as a standalone asset collection.
+
+The four Jack Delano photographs are public-domain material in the Library of Congress FSA/OWI collection. The source panels, buttons and pictograms by Kenney are CC0. You retain all freedoms granted by their underlying public-domain status or CC0 dedication, including independent reuse and redistribution. The kit terms add no conditions to these underlying materials. See SOURCES.txt and Sources/ for records and links.
+
+The authoring process used AI assistance for layout, code, sample writing and assembly. The photographs are archival camera images. The interface artwork uses existing CC0 vector components that have been resized, arranged and recolored. The kit contains no AI-generated imagery. Crimson Text and Courier Prime are distributed under the SIL Open Font License. When redistributing the fonts, keep the corresponding copyright and OFL notices from Fonts/. The kit-specific terms do not restrict either font.

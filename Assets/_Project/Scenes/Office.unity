@@ -10182,6 +10182,7 @@ Transform:
   - {fileID: 996119383}
   - {fileID: 3361434}
   - {fileID: 848270076}
+  - {fileID: 2101666067}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &422202810
@@ -14117,6 +14118,8 @@ MonoBehaviour:
   phoneView: {fileID: 529066257}
   monitorShell: {fileID: 1137935302}
   player: {fileID: 1941338166}
+  inspectorStandPoint: {fileID: 2101666067}
+  inspectorModelPrefab: {fileID: 8250197700171762315, guid: 6a8134a63d1d4114f85acfafa20592e5, type: 3}
   documentCanvas: {fileID: 1400896759}
   phoneCanvas: {fileID: 529066252}
   overlaySkin:
@@ -14126,6 +14129,15 @@ MonoBehaviour:
     panelOutline: {fileID: 0}
     button: {fileID: 0}
     bar: {fileID: 0}
+    noirPanel: {fileID: 21300000, guid: bf3c03b960a3f684cba6847f1e862bf9, type: 3}
+    noirButton: {fileID: 21300000, guid: c2525e0e4a8e2d34cbb0a8b85c1bea2e, type: 3}
+    noirNameplate: {fileID: 21300000, guid: f4e691d504b43dd44aa83eec0c534a77, type: 3}
+    noirSerif: {fileID: 12800000, guid: 8745f0e2d5a3e08468fba417b3247226, type: 3}
+    noirSerifBold: {fileID: 12800000, guid: 644584770aea9ed49aeace9fd5d3bd1d, type: 3}
+    noirSerifItalic: {fileID: 12800000, guid: b7674ba53d64e9a48b1e93a7ce67b54f, type: 3}
+    noirMono: {fileID: 12800000, guid: 36cb997a0ed57e54c88357851ea50971, type: 3}
+    noirMonoBold: {fileID: 12800000, guid: e226151c8c9c5f74d96c605c50745805, type: 3}
+  yarnProject: {fileID: 7545569452688597077, guid: 734a55addd7841443a7abdd625b2ccb7, type: 3}
 --- !u!4 &545890857
 Transform:
   m_ObjectHideFlags: 0
@@ -52546,6 +52558,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2100975135}
   m_CullTransparentMesh: 1
+--- !u!1 &2101666066
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2101666067}
+  m_Layer: 0
+  m_Name: Inspector_StandPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2101666067
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2101666066}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.5, y: 0, z: 0.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 421139689}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2103057606
 GameObject:
   m_ObjectHideFlags: 0

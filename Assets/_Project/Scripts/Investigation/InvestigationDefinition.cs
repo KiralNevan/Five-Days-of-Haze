@@ -84,6 +84,7 @@ namespace FiveDaysOfHaze.Investigation
         [SerializeField] private int firstTriggerDay = 1;
         [SerializeField] private int lastTriggerDay = 4;
         [SerializeField] private int arrivalHour = 9;
+        [SerializeField] private bool immediateTrigger;
         [SerializeField] private InvestigationQuestion[] questions = Array.Empty<InvestigationQuestion>();
 
         public string DefinitionId => string.IsNullOrEmpty(eventId) ? name : eventId;
@@ -101,6 +102,8 @@ namespace FiveDaysOfHaze.Investigation
         public int LastTriggerDay => lastTriggerDay;
 
         public int ArrivalHour => arrivalHour;
+
+        public bool ImmediateTrigger => immediateTrigger;
 
         public InvestigationQuestion[] Questions => questions;
 
@@ -131,7 +134,8 @@ namespace FiveDaysOfHaze.Investigation
             float threshold = 70f,
             int firstDay = 1,
             int lastDay = 4,
-            int hour = 9)
+            int hour = 9,
+            bool immediate = false)
         {
             eventId = id;
             inspectorName = inspector;
@@ -142,6 +146,7 @@ namespace FiveDaysOfHaze.Investigation
             firstTriggerDay = firstDay;
             lastTriggerDay = lastDay;
             arrivalHour = hour;
+            immediateTrigger = immediate;
         }
     }
 }

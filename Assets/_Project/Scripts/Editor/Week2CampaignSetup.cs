@@ -197,7 +197,8 @@ namespace FiveDaysOfHaze.Editor
                 70f,
                 1,
                 4,
-                9);
+                9,
+                true);
 
             AssetDatabase.CreateAsset(definition, path);
             EditorUtility.SetDirty(definition);

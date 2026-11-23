@@ -12,6 +12,8 @@ namespace FiveDaysOfHaze.Investigation
         private readonly InvestigationDefinition _definition;
         private int _questionIndex = -1;
         private bool _subscribed;
+        private bool _pendingImmediate;
+        private bool _immediateTriggeredToday;
 
         public InvestigationSystem(
             EventBus bus,
@@ -26,7 +28,9 @@ namespace FiveDaysOfHaze.Investigation
 
             _bus.Subscribe<DayEnded>(OnDayEnded);
             _bus.Subscribe<DayStarted>(OnDayStarted);
+            _bus.Subscribe<MeterChanged>(OnMeterChanged);
             _bus.Subscribe<MeterMaxed>(OnMeterMaxed);
+            _bus.Subscribe<ClockResumed>(OnClockResumed);
             _subscribed = true;
         }
 
@@ -72,6 +76,8 @@ namespace FiveDaysOfHaze.Investigation
             IsFinished = false;
             IsArrested = false;
             _questionIndex = -1;
+            _pendingImmediate = false;
+            _immediateTriggeredToday = false;
         }
 
         public bool Start()
@@ -148,13 +154,15 @@ namespace FiveDaysOfHaze.Investigation
 
             _bus.Unsubscribe<DayEnded>(OnDayEnded);
             _bus.Unsubscribe<DayStarted>(OnDayStarted);
+            _bus.Unsubscribe<MeterChanged>(OnMeterChanged);
             _bus.Unsubscribe<MeterMaxed>(OnMeterMaxed);
+            _bus.Unsubscribe<ClockResumed>(OnClockResumed);
             _subscribed = false;
         }
 
         private void OnDayEnded(DayEnded evt)
         {
-            if (_definition == null || _meters.IsBusted)
+            if (_definition == null || _meters.IsBusted || _definition.ImmediateTrigger)
             {
                 return;
             }
@@ -181,6 +189,9 @@ namespace FiveDaysOfHaze.Investigation
 
         private void OnDayStarted(DayStarted evt)
         {
+            _pendingImmediate = false;
+            _immediateTriggeredToday = false;
+
             if (ScheduledDay == 0 || evt.Day != ScheduledDay || IsActive)
             {
                 return;
@@ -189,8 +200,82 @@ namespace FiveDaysOfHaze.Investigation
             Start();
         }
 
+        private void OnMeterChanged(MeterChanged evt)
+        {
+            if (_definition == null || !_definition.ImmediateTrigger)
+            {
+                return;
+            }
+
+            if (evt.Type != MeterType.Suspicion || evt.After < _definition.SuspicionThreshold)
+            {
+                return;
+            }
+
+            if (_immediateTriggeredToday || IsActive || IsArrested || _meters.IsBusted)
+            {
+                return;
+            }
+
+            if (_clock.Day < _definition.FirstTriggerDay || _clock.Day > _definition.LastTriggerDay)
+            {
+                return;
+            }
+
+            if (!_clock.IsRunning)
+            {
+                _pendingImmediate = true;
+                return;
+            }
+
+            StartImmediate();
+        }
+
+        private void OnClockResumed(ClockResumed evt)
+        {
+            if (!_pendingImmediate)
+            {
+                return;
+            }
+
+            _pendingImmediate = false;
+
+            if (_definition == null || !_definition.ImmediateTrigger)
+            {
+                return;
+            }
+
+            if (_immediateTriggeredToday || IsActive || IsArrested || _meters.IsBusted)
+            {
+                return;
+            }
+
+            if (_meters.Suspicion < _definition.SuspicionThreshold)
+            {
+                return;
+            }
+
+            if (_clock.Day < _definition.FirstTriggerDay || _clock.Day > _definition.LastTriggerDay)
+            {
+                return;
+            }
+
+            StartImmediate();
+        }
+
+        private void StartImmediate()
+        {
+            _immediateTriggeredToday = true;
+            if (!Start())
+            {
+                _immediateTriggeredToday = false;
+            }
+        }
+
         private void OnMeterMaxed(MeterMaxed evt)
         {
+            _pendingImmediate = false;
+
             if (!IsActive)
             {
                 return;
