@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -28,6 +29,7 @@ namespace FiveDaysOfHaze.Player
         private float pitch;
         private bool overlayOpen;
         private bool modalOverlay;
+        private Coroutine focusRoutine;
 
         private void Awake()
         {
@@ -344,6 +346,53 @@ namespace FiveDaysOfHaze.Player
             {
                 LockCursor();
             }
+        }
+
+        public void FocusOn(Transform target, float duration = 0.45f)
+        {
+            if (target == null || cameraPivot == null)
+            {
+                return;
+            }
+
+            if (focusRoutine != null)
+            {
+                StopCoroutine(focusRoutine);
+            }
+
+            focusRoutine = StartCoroutine(FocusRoutine(target, Mathf.Max(0.01f, duration)));
+        }
+
+        private IEnumerator FocusRoutine(Transform target, float duration)
+        {
+            Vector3 direction = target.position - cameraPivot.position;
+            if (direction.sqrMagnitude < 0.0001f)
+            {
+                focusRoutine = null;
+                yield break;
+            }
+
+            Vector3 euler = Quaternion.LookRotation(direction, Vector3.up).eulerAngles;
+            float targetYaw = euler.y;
+            float targetPitch = euler.x > 180f ? euler.x - 360f : euler.x;
+            float startYaw = transform.eulerAngles.y;
+            float startPitch = pitch;
+
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+                transform.rotation = Quaternion.Euler(0f, Mathf.LerpAngle(startYaw, targetYaw, t), 0f);
+                pitch = Mathf.Lerp(startPitch, targetPitch, t);
+                cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+                yield return null;
+            }
+
+            transform.rotation = Quaternion.Euler(0f, targetYaw, 0f);
+            pitch = targetPitch;
+            cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+            focusRoutine = null;
         }
 
         private void LockCursor()

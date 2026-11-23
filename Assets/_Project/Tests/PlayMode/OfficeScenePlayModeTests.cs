@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Reflection;
 using FiveDaysOfHaze.Core;
+using FiveDaysOfHaze.Meters;
 using FiveDaysOfHaze.Phone;
 using FiveDaysOfHaze.UI;
 using NUnit.Framework;
@@ -83,6 +84,31 @@ namespace FiveDaysOfHaze.Tests.PlayMode
             Assert.IsTrue(office.ShowNextDocument(), "The second document was not available.");
             Assert.IsTrue(office.RejectCurrentDocument(), "Rejecting the second document failed.");
             Assert.Greater(office.Session.Meters.Suspicion, afterApprove, "Rejecting the emergency oxygen request should raise suspicion.");
+        }
+
+        [UnityTest]
+        public IEnumerator OfficeScene_InspectorTriggersAtSeventyPercent()
+        {
+            SceneManager.LoadScene(SceneName);
+            yield return null;
+            yield return null;
+
+            var office = Object.FindFirstObjectByType<OfficeSession>();
+            Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
+            Assert.IsNotNull(office.Session.Investigation.Definition, "The inspector definition is not wired to GameRoot.");
+            office.Session.Meetings.LoadDay(null);
+            SetClock(office.Session.Clock, 10, 0);
+            yield return null;
+
+            office.Session.Meters.Add(MeterType.Suspicion, 70f, "test");
+            yield return null;
+
+            Assert.IsTrue(office.Session.Investigation.IsActive, "The inspector should start at 70% suspicion.");
+            Assert.IsTrue(office.Session.Clock.IsPaused, "The clock should pause while the inspector is present.");
+
+            var view = Object.FindFirstObjectByType<InspectorView>();
+            Assert.IsNotNull(view, "InspectorView is missing from the Office scene.");
+            Assert.IsTrue(view.IsVisible, "The inspector panel should be visible.");
         }
 
         private static void SetClock(GameClock clock, int hour, int minute)

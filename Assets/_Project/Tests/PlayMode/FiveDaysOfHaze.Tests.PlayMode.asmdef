@@ -7,6 +7,7 @@
         "FiveDaysOfHaze.Meters",
         "FiveDaysOfHaze.Documents",
         "FiveDaysOfHaze.Phone",
+        "FiveDaysOfHaze.Investigation",
         "FiveDaysOfHaze.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

@@ -12,5 +12,13 @@ namespace FiveDaysOfHaze.UI
         public Sprite panelOutline;
         public Sprite button;
         public Sprite bar;
+        public Sprite noirPanel;
+        public Sprite noirButton;
+        public Sprite noirNameplate;
+        public Font noirSerif;
+        public Font noirSerifBold;
+        public Font noirSerifItalic;
+        public Font noirMono;
+        public Font noirMonoBold;
     }
 }

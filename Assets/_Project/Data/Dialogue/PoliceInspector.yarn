@@ -1,0 +1,47 @@
+title: Intro
+---
+Selamat siang, Arya. Saya Inspektur Baskara dari Inspektorat.
+Saya sudah membaca berkas Ruang 304 sebelum berangkat. Kopi di lantai ini selalu sepahit ini, atau hanya kebetulan hari ini?
+Tidak perlu dijawab. Saya hanya ingin tahu apakah Anda masih bisa tersenyum.
+Baik. Kita mulai dari yang paling sederhana. Jawab dengan tenang, dan jangan mengarang.
+===
+
+title: Question_q_damkar
+---
+Mengapa alokasi damkar dipotong pada hari pertama? #question
+-> Saya menaikkan alokasi darurat, bukan memotongnya. #answer:q.damkar.benar
+-> Itu keputusan pimpinan, saya hanya menjalankan. #answer:q.damkar.aman
+-> Bukan wewenang saya. Cari orang lain. #answer:q.damkar.fatal
+===
+
+title: Question_q_kuitansi
+---
+Kuitansi CV Cahaya Logistik tidak cocok dengan barang yang diterima. Jelaskan. #question
+-> Saya menolak kuitansi itu dan mencatatnya di laporan. #answer:q.kuitansi.benar
+-> Ada kekeliruan administrasi, akan saya perbaiki. #answer:q.kuitansi.aman
+-> Anda tidak punya bukti untuk menuduh saya. #answer:q.kuitansi.fatal
+===
+
+title: Question_q_koper
+---
+Ada laporan koper berisi uang yang berpindah tangan di ruang Anda. #question
+-> Saya menolak dan melaporkan tawaran itu. #answer:q.koper.benar
+-> Saya tidak melihat koper apa pun. #answer:q.koper.aman
+-> Itu urusan pribadi, bukan urusan Anda. #answer:q.koper.fatal
+===
+
+title: Question_q_segel
+---
+Segel lahan dibuka tanpa izin. Siapa yang memerintahkan? #question
+-> Saya menolak permintaan itu dan meneruskannya ke atasan. #answer:q.segel.benar
+-> Saya hanya menerima laporan, tidak memerintahkan. #answer:q.segel.aman
+-> Semua orang di sini melakukan hal yang sama. #answer:q.segel.fatal
+===
+
+title: Closing
+---
+Baik. Semua sudah saya catat, dan tidak ada yang perlu ditambahkan.
+Anda boleh kembali bekerja. Untuk hari ini, Ruang 304 tetap milik Anda.
+Terima kasih atas waktunya, Arya. Saya harap kita tidak perlu bertemu lagi dalam situasi seperti ini.
+Kalau kopinya terlalu pahit, coba minta gula. Selamat siang.
+===

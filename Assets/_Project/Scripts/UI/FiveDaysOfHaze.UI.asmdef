@@ -8,9 +8,11 @@
         "FiveDaysOfHaze.Gameplay",
         "FiveDaysOfHaze.Documents",
         "FiveDaysOfHaze.Phone",
+        "FiveDaysOfHaze.Investigation",
         "FiveDaysOfHaze.Player",
         "Unity.InputSystem",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "YarnSpinner.Unity"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

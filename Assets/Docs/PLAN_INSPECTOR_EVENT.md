@@ -1,6 +1,8 @@
 # PLAN — Event Inspektur Kepolisian (Suspicion ≥ 70%)
 
-Status: **direncanakan**, belum diimplementasikan.
+Status: **diimplementasikan untuk demo**. Sistem inti `InvestigationSystem`, konten
+`PoliceInspector.asset`, presentasi 3D, kotak dialog JRPG, dan pemicu demo sudah ada + test.
+Untuk kampanye, matikan `immediateTrigger` agar inspektur kembali dijadwalkan besok pagi.
 Acuan: [`GDD_Five_Days_of_Haze_Complete.md`](GDD_Five_Days_of_Haze_Complete.md) (Suspicion &
 Instant Busted) dan [`STORY_5_DAYS.md`](STORY_5_DAYS.md) (Hari 4–5).
 
@@ -51,12 +53,17 @@ Alur evaluasi:
 
 ## Alur Interogasi
 
-1. `InspectorArrived` — UI menampilkan nama inspektur dan teks pembuka.
-2. Pertanyaan ditampilkan berurutan (3–4 pertanyaan, masing-masing 3 opsi jawaban).
-3. Pemain memilih jawaban → sistem menerapkan efek → menampilkan reaksi singkat → lanjut ke
-   pertanyaan berikutnya.
-4. Pertanyaan terakhir selesai → `InvestigationFinished`.
-5. Tidak ada pilihan untuk keluar/menutup dialog sebelum interogasi selesai, kecuali
+1. `InspectorArrived` — UI menampilkan nama inspektur dan **dialog pembuka** (narasi
+   perkenalan + basa-basi), pemain menekan **LANJUT** per baris.
+2. Setelah pembuka selesai, pertanyaan ditampilkan berurutan (4 pertanyaan, masing-masing
+   3 opsi jawaban).
+3. Pemain memilih jawaban → sistem menerapkan efek **secara senyap** → **langsung** ke
+   pertanyaan berikutnya. Tidak ada layar reaksi dan tidak ada teks "Kecurigaan ±N".
+4. Pertanyaan terakhir selesai → `InvestigationFinished` → **dialog penutup** (catatan
+   inspektur + salam) → pemain menekan **LANJUT** → panel hasil.
+5. Jawaban fatal / Suspicion 100% → `PlayerArrested` → panel penangkapan tampil **langsung**,
+   tanpa dialog penutup.
+6. Tidak ada pilihan untuk keluar/menutup dialog sebelum interogasi selesai, kecuali
    penangkapan.
 
 ### Efek Jawaban
@@ -73,6 +80,77 @@ Jawaban benar tidak harus selalu "jujur"; penulis konten yang menentukan efeknya
 | "Mengapa alokasi damkar dipotong?" | "Saya justru menambah alokasi." | Suspicion −4 (benar) |
 | | "Ada efisiensi sesuai instruksi pimpinan." | Suspicion +6 |
 | | "Itu bukan wewenang saya." | Ditangkap |
+
+## Presentasi 3D (diimplementasikan)
+
+Presentasi inspektur berada **di dalam ruangan**, bukan overlay penuh:
+
+- Inspektur memakai **model detektif dari aset pengguna**
+  (`D:\Assets_Game\character-type-detective`), bukan primitif. Aset berisi mesh, tekstur,
+  dan animasi Talking. Prefab: `DetectiveModel.prefab`; controller:
+  `DetectiveTalking.controller`.
+- Model diskalakan ke ~1.85 m, diberi layer 31, dan memakai `DetectiveModel.prefab` yang
+  di-wire lewat field `inspectorModelPrefab` di `OfficeSession`.
+- Lisensi aset detektif belum disertakan di folder sumber; konfirmasi sebelum distribusi.
+  Model “Man in Suit” (Quaternius, CC0) tetap tersedia sebagai fallback.
+- Saat `InspectorArrived`, kamera menoleh ke kepala inspektur (`Inspector_Focus`, y≈1.62),
+  lalu **kotak dialog JRPG** muncul di bagian bawah layar. Pemain tetap melihat ruangan.
+- Kotak dialog berisi portrait 3D (RenderTexture kamera khusus), nameplate, role, progres,
+  narasi (pembuka/penutup) + **LANJUT**, pertanyaan dengan tiga pilihan jawaban, serta panel
+  hasil + **TUTUP**. Tidak ada layar reaksi per jawaban.
+- Skin dialog memakai kit noir **Night Desk** dari `Assets/_Project/UI/ThirdParty/NightDesk/`:
+  panel ink opak, nameplate merah lipat, dan tombol kertas krem (9-slice). Sprite di-referensikan
+  lewat field `noir*` di `OverlaySkin`; panel sepenuhnya opak (bukan transparan) dan baris footer
+  lama dihapus. Tipografi: Crimson Text (badan) dan Courier Prime (role/progres), SIL OFL —
+  kredit di `CREDITS.md`.
+- Portrait memakai kamera `InspectorPortraitCamera` dengan culling mask layer 31 dan lampu
+  portrait terpisah; tekstur diekspos lewat `InspectorPresenter.PortraitTexture`.
+- Jam kantor berhenti selama interogasi. Setelah pertanyaan terakhir, panel hasil tetap
+  terbuka dan jam tetap berhenti sampai pemain menekan **TUTUP**.
+- Jawaban fatal menampilkan panel penangkapan; setelah **TUTUP**, OTT `Operasi Tangkap
+  Tangan` tampil dan jam berhenti.
+- Posisi inspektur memakai `Inspector_StandPoint` di `(1.5, 0, 0.2)` agar kepala, panel, dan
+  portrait terbaca tanpa menutup seluruh layar.
+
+### Dialog Yarn (diimplementasikan)
+
+Seluruh alur interogasi (pembuka, pertanyaan, penutup) dipresentasikan lewat **Yarn Spinner
+3.3.2**, bukan hardcode di `InspectorView`:
+
+- Konten: `Assets/_Project/Data/Dialogue/PoliceInspector.yarn` berisi node `Intro`, satu node
+  `Question_<id>` per pertanyaan (`Question_q_damkar`, `Question_q_kuitansi`, `Question_q_koper`,
+  `Question_q_segel`), dan `Closing`.
+- Proyek: `Assets/_Project/Data/Dialogue/PoliceInspector.yarnproject` (schema v5, `sourceFiles:
+  ["**/*.yarn"]`), diimpor oleh `YarnProject` ScriptedImporter.
+- Baris `#question` menandai baris pertanyaan; opsi dengan metadata `#answer:<answerId>`
+  menghubungkan setiap opsi Yarn ke `InvestigationAnswer`. Efek (`suspicionDelta`,
+  `arrestsPlayer`) tetap diputuskan `InvestigationSystem.Answer(answerId)` dan **tidak**
+  menampilkan reaksi di UI.
+- Baris biasa (Intro/Closing) dirender sebagai **narasi** lewat `InspectorView.BeginNarration`/
+  `ShowNarrationLine` dan menunggu pemain menekan **LANJUT** (`InspectorYarnPresenter.TryContinue`).
+- `InspectorYarnPresenter` (`DialoguePresenterBase`) mengubah `RunLineAsync`/`RunOptionsAsync`
+  menjadi panggilan `InspectorView`, mem-buffer opsi `#question`, dan menunggu pilihan pemain.
+- `OfficeSession` membuat `DialogueRunner` + presenter secara runtime dan menjalankan state
+  machine: `Intro` → pertanyaan berurutan → `Closing` → panel hasil. Pilihan tombol diteruskan
+  ke Yarn sebelum memanggil `Answer`.
+- Jawaban fatal/100% memanggil `Answer` → `Arrest()`, yang menerbitkan hanya `PlayerArrested`;
+  state machine langsung menampilkan panel penangkapan tanpa menjalankan `Closing`.
+- Jika proyek/node Yarn tidak tersedia, `InspectorView.ShowQuestion` dipakai sebagai fallback.
+- Bukti visual (skin noir): `Assets/Screenshots/verify_noir_intro.png` (pembuka),
+  `verify_noir_q1.png` (opsi Yarn), `verify_noir_closing.png` (penutup),
+  `verify_noir_result.png` (hasil 4/4), dan `verify_noir_arrest.png` (penangkapan langsung).
+
+## Pemicu Demo (diimplementasikan)
+
+Aturan kampanye tetap memakai jadwal **besok pagi** setelah `DayEnded`. Untuk demo, tersedia
+opsi `ImmediateTrigger` pada `InvestigationDefinition`:
+
+- Jika aktif, interogasi dimulai **langsung** saat Suspicion melewati ambang 70% dan jam
+  sedang berjalan.
+- Jika jam sedang dijeda oleh telepon/rapat, interogasi menunggu sampai jam berjalan lagi.
+- Pemicu ini hanya sekali per hari dan tidak mengulang pada hari yang sama.
+- `PoliceInspector.asset` saat ini memakai `immediateTrigger: 1` untuk demo. Untuk build
+  kampanye, set ke `0` agar inspektur dijadwalkan normal.
 
 ## Arsitektur
 
@@ -147,20 +225,29 @@ InvestigationSystem (plain C#)
 
 ## Checklist Implementasi
 
-- [ ] `FiveDaysOfHaze.Investigation.asmdef` + referensi ke `Core` dan `Meters`.
-- [ ] `InvestigationDefinition` (SO) + struktur pertanyaan/jawaban.
-- [ ] `InvestigationEvents` (6 event di atas).
-- [ ] `InvestigationSystem` dengan penjadwalan, pause/resume, dan evaluasi jawaban.
-- [ ] Integrasi `GameSession` dan `GameRoot`.
-- [ ] Aset `PoliceInspector.asset` berisi 4 pertanyaan.
-- [ ] 10 EditMode test lulus.
-- [ ] Overlay UI interogasi + urutan penangkapan (Stream C).
+- [x] `FiveDaysOfHaze.Investigation.asmdef` + referensi ke `Core` dan `Meters`.
+- [x] `InvestigationDefinition` (SO) + struktur pertanyaan/jawaban.
+- [x] `InvestigationEvents` (6 event di atas).
+- [x] `InvestigationSystem` dengan penjadwalan, pause/resume, dan evaluasi jawaban.
+- [x] Integrasi `GameSession` dan `GameRoot`.
+- [x] Aset `PoliceInspector.asset` berisi 4 pertanyaan.
+- [x] EditMode test inti lulus (133/133 seluruh suite); PlayMode 4/4.
+- [x] Inspektur 3D model detektif di scene + kamera menoleh saat datang.
+- [x] Kotak dialog JRPG bawah + portrait + panel hasil + tombol TUTUP.
+- [x] Pemicu demo `ImmediateTrigger` + test pemicu langsung.
+- [x] Urutan penangkapan memakai ulang OTT.
+- [x] Dialog interogasi memakai Yarn Spinner (`PoliceInspector.yarn` + `.yarnproject`).
+- [x] `InspectorYarnPresenter` + `DialogueRunner` di-wire dari `OfficeSession`.
+- [x] Alur `Intro` → 4 pertanyaan tanpa reaksi → `Closing` → hasil; penangkapan langsung.
+- [x] Test konten Yarn: proyek terkompilasi, node `Intro`/`Closing`, 4 node pertanyaan,
+  `#question`, dan semua metadata `#answer:`.
+- [x] Verifikasi Play mode: alur normal (4/4) dan jalur penangkapan (`DITANGKAP`).
 - [ ] Update `STORY_5_DAYS.md` dengan teks final event.
-- [ ] Update `ARCHITECTURE.md` (domain Investigation) setelah implementasi.
+- [x] Update `ARCHITECTURE.md` (domain Investigation).
 
 ## Di Luar Cakupan (v1)
 
 - Opsi jawaban bersyarat berdasarkan flag cerita (mis. `BuktiRekaman`).
-- Animasi/rig inspektur dan voice-over.
+- Animasi inspektur lanjutan (duduk, menunjuk, gesture) dan voice-over.
 - Negosiasi/hakim/pengacara; satu interogasi = satu kesempatan.
 - Save/load jadwal inspektur di tengah hari (mengikuti `SaveSystem` yang belum ada).

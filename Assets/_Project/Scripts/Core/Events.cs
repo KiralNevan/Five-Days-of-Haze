@@ -32,6 +32,16 @@ namespace FiveDaysOfHaze.Core
         }
     }
 
+    public readonly struct ClockResumed
+    {
+        public readonly int Day;
+
+        public ClockResumed(int day)
+        {
+            Day = day;
+        }
+    }
+
     public readonly struct ShiftEnded
     {
         public readonly int Day;

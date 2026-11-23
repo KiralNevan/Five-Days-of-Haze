@@ -58,7 +58,7 @@ namespace FiveDaysOfHaze.Tests
             return question;
         }
 
-        private static InvestigationDefinition BuildDefinition(int questionCount)
+        private static InvestigationDefinition BuildDefinition(int questionCount, bool immediate = false)
         {
             var questions = new InvestigationQuestion[questionCount];
             for (var i = 0; i < questionCount; i++)
@@ -76,8 +76,17 @@ namespace FiveDaysOfHaze.Tests
                 70f,
                 1,
                 4,
-                9);
+                9,
+                immediate);
             return definition;
+        }
+
+        private void Rebuild(int questionCount, bool immediate)
+        {
+            _system.Dispose();
+            Object.DestroyImmediate(_definition);
+            _definition = BuildDefinition(questionCount, immediate);
+            _system = new InvestigationSystem(_bus, _meters, _clock, _definition);
         }
 
         private void ScheduleFromDayOne(float suspicion)
@@ -224,6 +233,56 @@ namespace FiveDaysOfHaze.Tests
             _bus.Publish(new DayEnded(2));
 
             Assert.AreEqual(3, _system.ScheduledDay);
+        }
+
+        [Test]
+        public void ImmediateTrigger_StartsAtThresholdAndPausesClock()
+        {
+            Rebuild(4, true);
+            var arrived = 0;
+            _bus.Subscribe<InspectorArrived>(_ => arrived++);
+
+            _clock.StartDay(1);
+            _meters.Add(MeterType.Suspicion, 70f, "test");
+
+            Assert.AreEqual(1, arrived);
+            Assert.IsTrue(_system.IsActive);
+            Assert.IsTrue(_clock.IsPaused);
+        }
+
+        [Test]
+        public void ImmediateTrigger_WaitsForClockResume()
+        {
+            Rebuild(4, true);
+            _clock.StartDay(1);
+            _clock.Pause();
+
+            _meters.Add(MeterType.Suspicion, 70f, "test");
+
+            Assert.IsFalse(_system.IsActive);
+
+            _clock.Resume();
+
+            Assert.IsTrue(_system.IsActive);
+            Assert.IsTrue(_clock.IsPaused);
+        }
+
+        [Test]
+        public void ImmediateTrigger_DoesNotRepeatSameDay()
+        {
+            Rebuild(1, true);
+            var arrived = 0;
+            _bus.Subscribe<InspectorArrived>(_ => arrived++);
+
+            _clock.StartDay(1);
+            _meters.Add(MeterType.Suspicion, 70f, "test");
+            Assert.IsTrue(_system.Answer("q1.safe"));
+            Assert.IsTrue(_system.IsFinished);
+
+            _meters.Add(MeterType.Suspicion, 10f, "test");
+
+            Assert.IsFalse(_system.IsActive);
+            Assert.AreEqual(1, arrived);
         }
     }
 }
