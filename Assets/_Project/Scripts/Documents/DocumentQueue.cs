@@ -46,6 +46,19 @@ namespace FiveDaysOfHaze.Documents
             return true;
         }
 
+        public bool TryPeek(int offset, out DocumentDefinition document)
+        {
+            var index = _index + offset;
+            if (offset < 0 || index < 0 || index >= _documents.Count)
+            {
+                document = null;
+                return false;
+            }
+
+            document = _documents[index];
+            return true;
+        }
+
         public void Advance()
         {
             if (!IsEmpty)

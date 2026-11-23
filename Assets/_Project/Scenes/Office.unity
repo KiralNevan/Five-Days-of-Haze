@@ -14138,6 +14138,7 @@ MonoBehaviour:
     noirMono: {fileID: 12800000, guid: 36cb997a0ed57e54c88357851ea50971, type: 3}
     noirMonoBold: {fileID: 12800000, guid: e226151c8c9c5f74d96c605c50745805, type: 3}
   yarnProject: {fileID: 7545569452688597077, guid: 734a55addd7841443a7abdd625b2ccb7, type: 3}
+  assistantDefinition: {fileID: 11400000, guid: 9f79655191d21524986044871d9dda72, type: 2}
 --- !u!4 &545890857
 Transform:
   m_ObjectHideFlags: 0
@@ -48087,6 +48088,10 @@ MonoBehaviour:
   interactMask:
     serializedVersion: 2
     m_Bits: 4294967291
+  walkSpeed: 2.4
+  standEyeHeight: 1.66
+  postureDuration: 0.3
+  sitDistance: 2.4
   monitorCanvas: {fileID: 1137935297}
   documentCanvas: {fileID: 1400896759}
   phoneCanvas: {fileID: 529066252}

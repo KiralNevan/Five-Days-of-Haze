@@ -34,6 +34,7 @@ namespace FiveDaysOfHaze.UI
         [SerializeField] private GameObject phoneCanvas;
         [SerializeField] private OverlaySkin overlaySkin = new OverlaySkin();
         [SerializeField] private YarnProject yarnProject;
+        [SerializeField] private AssistantDefinition assistantDefinition;
 
         private GameSession session;
         private DocumentSystem documentSystem;
@@ -52,6 +53,10 @@ namespace FiveDaysOfHaze.UI
         private InspectorPresenter inspectorPresenter;
         private DialogueRunner inspectorDialogueRunner;
         private InspectorYarnPresenter inspectorYarnPresenter;
+        private AssistantSystem assistantSystem;
+        private AssistantView assistantView;
+        private AssistantPresenter assistantPresenter;
+        private bool assistantDialogOpen;
         private InspectorQuestionAsked? pendingInspectorRun;
         private string pendingInspectorAnswerId;
         private string inspectorArrestReason;
@@ -71,6 +76,15 @@ namespace FiveDaysOfHaze.UI
 
         public PhoneSystem Phone => phone;
 
+        public AssistantSystem Assistant => assistantSystem;
+
+        public AssistantPresenter AssistantPresenter => assistantPresenter;
+
+        public int DeliverDueDocuments()
+        {
+            return assistantSystem != null ? assistantSystem.DeliverDueNow() : 0;
+        }
+
         private void Awake()
         {
             EnsureEventSystem();
@@ -88,6 +102,8 @@ namespace FiveDaysOfHaze.UI
 
             session = gameRoot.Session;
             documentSystem = new DocumentSystem(session.Bus, session.Meters, session.Clock);
+            documentSystem.RequireDelivery = true;
+            assistantSystem = new AssistantSystem(documentSystem, session.Clock);
             phone = new PhoneSystem(session.Bus, session.Meters, session.Clock);
 
             documentController = gameObject.AddComponent<DocumentDeskController>();
@@ -128,6 +144,11 @@ namespace FiveDaysOfHaze.UI
             inspectorView.SetPortrait(inspectorPresenter.PortraitTexture);
             BuildInspectorDialogue();
 
+            assistantView = AssistantView.Attach(transform, overlaySkin);
+            assistantView.CloseRequested += OnAssistantClose;
+            assistantPresenter = AssistantPresenter.Attach(transform, player, assistantSystem);
+            assistantPresenter.TalkRequested += OnAssistantTalkRequested;
+
             session.Bus.Subscribe<InspectorArrived>(OnInspectorArrived);
             session.Bus.Subscribe<InspectorQuestionAsked>(OnInspectorQuestionAsked);
             session.Bus.Subscribe<InvestigationFinished>(OnInvestigationFinished);
@@ -165,6 +186,7 @@ namespace FiveDaysOfHaze.UI
             session.Meetings.Tick();
             Refresh();
             UpdateOverlays();
+            assistantPresenter?.Tick(assistantDialogOpen || documentOpen);
         }
 
         private void OnDestroy()
@@ -189,6 +211,16 @@ namespace FiveDaysOfHaze.UI
                 inspectorView.AnswerRequested -= OnInspectorAnswer;
                 inspectorView.ContinueRequested -= OnInspectorContinue;
                 inspectorView.CloseRequested -= OnInspectorClose;
+            }
+
+            if (assistantView != null)
+            {
+                assistantView.CloseRequested -= OnAssistantClose;
+            }
+
+            if (assistantPresenter != null)
+            {
+                assistantPresenter.TalkRequested -= OnAssistantTalkRequested;
             }
 
             if (summaryView != null)
@@ -320,6 +352,7 @@ namespace FiveDaysOfHaze.UI
                 return;
             }
 
+            CloseAssistantDialog();
             var meeting = session.Meetings.Current;
             if (meeting == null)
             {
@@ -361,6 +394,7 @@ namespace FiveDaysOfHaze.UI
 
         private void OnInspectorArrived(InspectorArrived evt)
         {
+            CloseAssistantDialog();
             pendingInspectorRun = null;
             pendingInspectorAnswerId = null;
             inspectorArrestReason = null;
@@ -597,6 +631,7 @@ namespace FiveDaysOfHaze.UI
 
         private void OnPlayerArrested(PlayerArrested evt)
         {
+            CloseAssistantDialog();
             inspectorArrestReason = evt.Reason;
             inspectorIntroActive = false;
             inspectorClosingPending = false;
@@ -643,6 +678,100 @@ namespace FiveDaysOfHaze.UI
 
             player?.SetModalOverlay(false);
             session?.Clock.Resume();
+        }
+
+        private void OnAssistantTalkRequested()
+        {
+            OpenAssistantDialog();
+        }
+
+        private void OpenAssistantDialog()
+        {
+            if (session == null || assistantDialogOpen || assistantView == null || assistantPresenter == null)
+            {
+                return;
+            }
+
+            if (player != null && player.IsModalOverlayOpen)
+            {
+                return;
+            }
+
+            CloseOverlay();
+            assistantDialogOpen = true;
+            assistantPresenter.BeginTalk();
+            player?.FocusOn(assistantPresenter.FocusTarget, 0.35f);
+            player?.SetModalOverlay(true);
+
+            var title = assistantDefinition != null
+                ? assistantDefinition.AssistantName + " \u2022 " + assistantDefinition.Role.ToUpperInvariant()
+                : "BU RATNA \u2022 ASISTEN";
+            assistantView.Show(title, BuildAssistantDialogue());
+        }
+
+        public void CloseAssistantDialog()
+        {
+            if (!assistantDialogOpen)
+            {
+                return;
+            }
+
+            assistantDialogOpen = false;
+            assistantView?.Hide();
+            assistantPresenter?.EndTalk();
+            player?.SetModalOverlay(false);
+        }
+
+        private void OnAssistantClose()
+        {
+            CloseAssistantDialog();
+        }
+
+        private string BuildAssistantDialogue()
+        {
+            var builder = new StringBuilder();
+            builder.AppendLine(assistantDefinition != null
+                ? assistantDefinition.Greeting(session.Clock.Day)
+                : "Selamat pagi, Pak Arya.");
+            builder.AppendLine();
+            builder.AppendLine("AGENDA HARI INI");
+
+            var agenda = BuildAgenda(session.Objectives);
+            var activeLines = 0;
+            if (agenda.Count > 0)
+            {
+                builder.AppendLine(agenda[0]);
+            }
+
+            for (var i = 1; i < agenda.Count && activeLines < 5; i++)
+            {
+                if (agenda[i].StartsWith("[ ]") || agenda[i].StartsWith("[!]"))
+                {
+                    builder.AppendLine(agenda[i]);
+                    activeLines++;
+                }
+            }
+
+            if (activeLines == 0)
+            {
+                builder.AppendLine("Tidak ada agenda aktif.");
+            }
+
+            var next = assistantSystem != null ? assistantSystem.NextDocument : null;
+            builder.AppendLine();
+            if (next != null)
+            {
+                builder.AppendLine("BERKAS BERIKUTNYA");
+                builder.AppendLine(FormatTime(next.AvailableMinute) + " WIB  \u2022  " + next.Title);
+            }
+            else
+            {
+                builder.AppendLine("Semua berkas hari ini sudah diantar.");
+            }
+
+            builder.AppendLine();
+            builder.AppendLine("Jam kantor tetap berjalan selama kita berbicara.");
+            return builder.ToString();
         }
 
         private void ShowArrestOverlay(string reason)
@@ -1009,6 +1138,8 @@ namespace FiveDaysOfHaze.UI
             phoneOpen = false;
             lastObjectiveVersion = int.MinValue;
             CloseOverlay();
+            assistantPresenter?.ResetForDay();
+            assistantSystem?.DeliverDueNow();
             Refresh();
             sipdRevamp?.RefreshAll();
         }
@@ -1023,6 +1154,7 @@ namespace FiveDaysOfHaze.UI
 
         private void OnDayEnded(DayEnded evt)
         {
+            CloseAssistantDialog();
             if (phone != null && phone.State == PhoneState.Ringing)
             {
                 phone.DismissMissed();
@@ -1039,6 +1171,7 @@ namespace FiveDaysOfHaze.UI
 
         private void OnEndingResolved(EndingResolved evt)
         {
+            CloseAssistantDialog();
             if (ottShown)
             {
                 return;
@@ -1144,6 +1277,7 @@ namespace FiveDaysOfHaze.UI
                 return;
             }
 
+            CloseAssistantDialog();
             ottShown = true;
             session?.Clock.Stop();
             ottView?.Show(

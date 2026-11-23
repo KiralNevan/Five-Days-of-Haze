@@ -28,6 +28,7 @@ namespace FiveDaysOfHaze.Tests.PlayMode
             Assert.IsNotNull(office.Session, "GameRoot did not create a GameSession.");
             office.Session.Meetings.LoadDay(null);
             SetClock(office.Session.Clock, 15, 0);
+            office.DeliverDueDocuments();
             yield return null;
 
             for (var i = 0; i < 3; i++)
@@ -76,6 +77,7 @@ namespace FiveDaysOfHaze.Tests.PlayMode
             Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
             office.Session.Meetings.LoadDay(null);
             SetClock(office.Session.Clock, 15, 0);
+            office.DeliverDueDocuments();
             yield return null;
 
             Assert.IsTrue(office.ShowNextDocument(), "The first document was not available.");
@@ -113,6 +115,52 @@ namespace FiveDaysOfHaze.Tests.PlayMode
             Assert.IsTrue(player.IsSeated, "Sit() should seat the player near the desk.");
             Assert.Less(Vector3.Distance(player.transform.position, seatPosition), 0.05f, "Sitting should return the player to the seat.");
             Assert.AreEqual(sitHeight, camera.localPosition.y, 0.02f, "The camera should return to seated height.");
+        }
+
+        [UnityTest]
+        public IEnumerator OfficeScene_DocumentsWaitForAssistantDelivery()
+        {
+            SceneManager.LoadScene(SceneName);
+            yield return null;
+            yield return null;
+
+            var office = Object.FindFirstObjectByType<OfficeSession>();
+            Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
+            office.Session.Meetings.LoadDay(null);
+            SetClock(office.Session.Clock, 15, 0);
+
+            Assert.IsFalse(office.ShowNextDocument(), "A document should stay locked until Bu Ratna delivers it.");
+            Assert.Greater(office.DeliverDueDocuments(), 0, "Due documents were not delivered.");
+            Assert.IsTrue(office.ShowNextDocument(), "A delivered document should open.");
+        }
+
+        [UnityTest]
+        public IEnumerator OfficeScene_AssistantDialog_DoesNotPauseClock()
+        {
+            SceneManager.LoadScene(SceneName);
+            yield return null;
+            yield return null;
+
+            var office = Object.FindFirstObjectByType<OfficeSession>();
+            var presenter = Object.FindFirstObjectByType<AssistantPresenter>();
+            var view = Object.FindFirstObjectByType<AssistantView>();
+            Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
+            Assert.IsNotNull(presenter, "Bu Ratna is missing from the Office scene.");
+            Assert.IsNotNull(view, "AssistantView is missing from the Office scene.");
+            SetClock(office.Session.Clock, 9, 0);
+            yield return null;
+
+            presenter.Interact();
+            yield return null;
+
+            Assert.IsTrue(view.IsVisible, "The assistant dialog should be visible.");
+            Assert.IsFalse(office.Session.Clock.IsPaused, "Talking to Bu Ratna must not pause the office clock.");
+
+            office.CloseAssistantDialog();
+            yield return null;
+
+            Assert.IsFalse(view.IsVisible, "The assistant dialog should close.");
+            Assert.IsFalse(office.Session.Clock.IsPaused, "Closing the assistant dialog must leave the clock running.");
         }
 
         [UnityTest]
