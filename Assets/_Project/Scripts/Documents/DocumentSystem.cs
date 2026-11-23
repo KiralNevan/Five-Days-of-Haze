@@ -11,6 +11,7 @@ namespace FiveDaysOfHaze.Documents
         private readonly MeterSystem _meters;
         private readonly GameClock _clock;
         private readonly DocumentQueue _queue = new DocumentQueue();
+        private readonly HashSet<string> _delivered = new HashSet<string>();
 
         public DocumentSystem(EventBus bus, MeterSystem meters, GameClock clock = null)
         {
@@ -22,6 +23,8 @@ namespace FiveDaysOfHaze.Documents
         public DocumentQueue Queue => _queue;
 
         public DocumentDefinition Current { get; private set; }
+
+        public bool RequireDelivery { get; set; }
 
         public int NextAvailableMinute
         {
@@ -39,7 +42,24 @@ namespace FiveDaysOfHaze.Documents
         public void LoadDay(IEnumerable<DocumentDefinition> documents)
         {
             _queue.Load(documents);
+            _delivered.Clear();
             Current = null;
+        }
+
+        public bool Deliver(string documentId)
+        {
+            if (string.IsNullOrEmpty(documentId) || !_delivered.Add(documentId))
+            {
+                return false;
+            }
+
+            _bus.Publish(new DocumentDelivered(documentId));
+            return true;
+        }
+
+        public bool IsDelivered(string documentId)
+        {
+            return !string.IsNullOrEmpty(documentId) && _delivered.Contains(documentId);
         }
 
         public bool OpenNext()
@@ -61,6 +81,16 @@ namespace FiveDaysOfHaze.Documents
 
         private bool IsAvailable(DocumentDefinition document)
         {
+            if (document == null)
+            {
+                return false;
+            }
+
+            if (RequireDelivery && !_delivered.Contains(document.Id))
+            {
+                return false;
+            }
+
             if (_clock == null || document.AvailableMinute <= 0)
             {
                 return true;
@@ -79,8 +109,14 @@ namespace FiveDaysOfHaze.Documents
             var document = Current;
             var ruleId = document.RuleIdFor(approve);
             var applied = !string.IsNullOrEmpty(ruleId) && _meters.Apply(ruleId);
+            var flagId = document.FlagIdFor(approve);
 
             _bus.Publish(new DocumentStamped(document.Id, approve, reason));
+            if (!string.IsNullOrEmpty(flagId))
+            {
+                _bus.Publish(new FlagChanged(flagId, true));
+            }
+
             _queue.Advance();
             Current = null;
 

@@ -2713,7 +2713,13 @@ MonoBehaviour:
   budgetConfig: {fileID: 11400000, guid: fc9e93db111d4c949a640e69ef9aba41, type: 2}
   dayConfigs:
   - {fileID: 11400000, guid: d6f6cb17576cbd84dae1daf7878efb41, type: 2}
+  - {fileID: 11400000, guid: b638c77e9f40a6542830c15f77b64d53, type: 2}
+  - {fileID: 11400000, guid: 408b51dd1d1e72940aa33811efb1fe12, type: 2}
+  - {fileID: 11400000, guid: 9e85dd3757d01274c82b40c8e6281437, type: 2}
+  - {fileID: 11400000, guid: 430a5d22eea0118419ca720dd0561b98, type: 2}
+  investigationDefinition: {fileID: 11400000, guid: dabd2b2c18838fd4ca8fa0ca6a4058ab, type: 2}
   autoStart: 1
+  disableSaveFile: 0
   startDay: 1
 --- !u!4 &107448621
 Transform:
@@ -3025,7 +3031,7 @@ MonoBehaviour:
     m_FontSize: 9
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 9
     m_MaxSize: 40
     m_Alignment: 1
     m_AlignByGeometry: 0
@@ -7258,6 +7264,7 @@ GameObject:
   - component: {fileID: 289342349}
   - component: {fileID: 289342348}
   - component: {fileID: 289342347}
+  - component: {fileID: 289342350}
   m_Layer: 0
   m_Name: Monitor_StandNeck
   m_TagString: Untagged
@@ -7358,6 +7365,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 289342345}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &289342350
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 289342345}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa5771fb68b836459991ce00b83bae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FiveDaysOfHaze.Interaction::FiveDaysOfHaze.Interaction.DeskInteractable
+  itemId: desk.monitor
+  highlightRenderer: {fileID: 289342347}
 --- !u!1 &296675879
 GameObject:
   m_ObjectHideFlags: 0
@@ -13782,6 +13803,7 @@ GameObject:
   - component: {fileID: 537502610}
   - component: {fileID: 537502609}
   - component: {fileID: 537502608}
+  - component: {fileID: 537502611}
   m_Layer: 0
   m_Name: Monitor_Body
   m_TagString: Untagged
@@ -13882,6 +13904,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 537502606}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &537502611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 537502606}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa5771fb68b836459991ce00b83bae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FiveDaysOfHaze.Interaction::FiveDaysOfHaze.Interaction.DeskInteractable
+  itemId: desk.monitor
+  highlightRenderer: {fileID: 537502608}
 --- !u!1 &540976829
 GameObject:
   m_ObjectHideFlags: 0
@@ -14071,6 +14107,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c9dc77c1ee2ebdf4a9ac399b4e176d73, type: 2}
   - {fileID: 11400000, guid: fbc49d61377da554b8cbfc4c0563d5ac, type: 2}
   - {fileID: 11400000, guid: 6f708192a3b4c5d6e7f8091a2b3c4d5e, type: 2}
+  endings:
+  - {fileID: 11400000, guid: f2fe3557f69bf124889966859b43da67, type: 2}
+  - {fileID: 11400000, guid: 1943dda527193c441a5fcf5f87021e26, type: 2}
+  - {fileID: 11400000, guid: 28a8902bf389e3d4fa945057bd0f1a5b, type: 2}
+  - {fileID: 11400000, guid: 61c01c86ff3d4f7498e4a5fbc664e2c2, type: 2}
   hud: {fileID: 387102094}
   documentView: {fileID: 1400896764}
   phoneView: {fileID: 529066257}
@@ -14667,6 +14708,7 @@ GameObject:
   - component: {fileID: 595707357}
   - component: {fileID: 595707356}
   - component: {fileID: 595707355}
+  - component: {fileID: 595707358}
   m_Layer: 0
   m_Name: Phone_Base
   m_TagString: Untagged
@@ -14767,6 +14809,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 595707353}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &595707358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 595707353}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa5771fb68b836459991ce00b83bae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FiveDaysOfHaze.Interaction::FiveDaysOfHaze.Interaction.DeskInteractable
+  itemId: desk.telepon
+  highlightRenderer: {fileID: 595707355}
 --- !u!1 &596306665
 GameObject:
   m_ObjectHideFlags: 0
@@ -15054,7 +15110,7 @@ MonoBehaviour:
     m_FontSize: 9
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 9
     m_MaxSize: 40
     m_Alignment: 1
     m_AlignByGeometry: 0
@@ -17795,6 +17851,7 @@ GameObject:
   - component: {fileID: 707043063}
   - component: {fileID: 707043062}
   - component: {fileID: 707043061}
+  - component: {fileID: 707043064}
   m_Layer: 0
   m_Name: Monitor_Stand
   m_TagString: Untagged
@@ -17895,6 +17952,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 707043059}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &707043064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 707043059}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa5771fb68b836459991ce00b83bae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FiveDaysOfHaze.Interaction::FiveDaysOfHaze.Interaction.DeskInteractable
+  itemId: desk.monitor
+  highlightRenderer: {fileID: 707043061}
 --- !u!1 &708525578
 GameObject:
   m_ObjectHideFlags: 0
@@ -23188,6 +23259,7 @@ GameObject:
   - component: {fileID: 915316218}
   - component: {fileID: 915316217}
   - component: {fileID: 915316216}
+  - component: {fileID: 915316219}
   m_Layer: 0
   m_Name: Document_3
   m_TagString: Untagged
@@ -23288,6 +23360,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 915316214}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &915316219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 915316214}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa5771fb68b836459991ce00b83bae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FiveDaysOfHaze.Interaction::FiveDaysOfHaze.Interaction.DeskInteractable
+  itemId: desk.berkas
+  highlightRenderer: {fileID: 915316216}
 --- !u!1001 &919459243
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -23640,6 +23726,7 @@ GameObject:
   - component: {fileID: 936152652}
   - component: {fileID: 936152651}
   - component: {fileID: 936152650}
+  - component: {fileID: 936152653}
   m_Layer: 0
   m_Name: Phone_Dial
   m_TagString: Untagged
@@ -23740,6 +23827,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 936152648}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &936152653
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 936152648}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa5771fb68b836459991ce00b83bae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FiveDaysOfHaze.Interaction::FiveDaysOfHaze.Interaction.DeskInteractable
+  itemId: desk.telepon
+  highlightRenderer: {fileID: 936152650}
 --- !u!1 &941001080
 GameObject:
   m_ObjectHideFlags: 0
@@ -26440,6 +26541,7 @@ GameObject:
   - component: {fileID: 1054318011}
   - component: {fileID: 1054318010}
   - component: {fileID: 1054318009}
+  - component: {fileID: 1054318012}
   m_Layer: 0
   m_Name: Stamp_Pad
   m_TagString: Untagged
@@ -26540,6 +26642,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1054318007}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1054318012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1054318007}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa5771fb68b836459991ce00b83bae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FiveDaysOfHaze.Interaction::FiveDaysOfHaze.Interaction.DeskInteractable
+  itemId: desk.berkas
+  highlightRenderer: {fileID: 1054318009}
 --- !u!1 &1054438024
 GameObject:
   m_ObjectHideFlags: 0
@@ -31743,6 +31859,7 @@ GameObject:
   - component: {fileID: 1281952328}
   - component: {fileID: 1281952327}
   - component: {fileID: 1281952326}
+  - component: {fileID: 1281952329}
   m_Layer: 0
   m_Name: Document_4
   m_TagString: Untagged
@@ -31843,6 +31960,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1281952324}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1281952329
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1281952324}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa5771fb68b836459991ce00b83bae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FiveDaysOfHaze.Interaction::FiveDaysOfHaze.Interaction.DeskInteractable
+  itemId: desk.berkas
+  highlightRenderer: {fileID: 1281952326}
 --- !u!1 &1283728997
 GameObject:
   m_ObjectHideFlags: 0
@@ -37483,6 +37614,7 @@ GameObject:
   - component: {fileID: 1493463856}
   - component: {fileID: 1493463855}
   - component: {fileID: 1493463854}
+  - component: {fileID: 1493463857}
   m_Layer: 0
   m_Name: Stamp_Base
   m_TagString: Untagged
@@ -37585,6 +37717,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1493463852}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1493463857
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1493463852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa5771fb68b836459991ce00b83bae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FiveDaysOfHaze.Interaction::FiveDaysOfHaze.Interaction.DeskInteractable
+  itemId: desk.berkas
+  highlightRenderer: {fileID: 1493463854}
 --- !u!1 &1501258905
 GameObject:
   m_ObjectHideFlags: 0
@@ -38275,6 +38421,7 @@ GameObject:
   - component: {fileID: 1530164900}
   - component: {fileID: 1530164899}
   - component: {fileID: 1530164898}
+  - component: {fileID: 1530164901}
   m_Layer: 0
   m_Name: Monitor_Screen
   m_TagString: Untagged
@@ -38375,6 +38522,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1530164896}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1530164901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1530164896}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa5771fb68b836459991ce00b83bae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FiveDaysOfHaze.Interaction::FiveDaysOfHaze.Interaction.DeskInteractable
+  itemId: desk.monitor
+  highlightRenderer: {fileID: 1530164898}
 --- !u!1 &1531033928
 GameObject:
   m_ObjectHideFlags: 0
@@ -40015,6 +40176,7 @@ GameObject:
   - component: {fileID: 1602055938}
   - component: {fileID: 1602055937}
   - component: {fileID: 1602055936}
+  - component: {fileID: 1602055939}
   m_Layer: 0
   m_Name: Phone_Handset
   m_TagString: Untagged
@@ -40115,6 +40277,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1602055934}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1602055939
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1602055934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa5771fb68b836459991ce00b83bae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FiveDaysOfHaze.Interaction::FiveDaysOfHaze.Interaction.DeskInteractable
+  itemId: desk.telepon
+  highlightRenderer: {fileID: 1602055936}
 --- !u!1 &1605584952
 GameObject:
   m_ObjectHideFlags: 0
@@ -46100,6 +46276,7 @@ GameObject:
   - component: {fileID: 1832577775}
   - component: {fileID: 1832577774}
   - component: {fileID: 1832577773}
+  - component: {fileID: 1832577776}
   m_Layer: 0
   m_Name: Stamp_Handle
   m_TagString: Untagged
@@ -46202,6 +46379,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1832577771}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1832577776
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1832577771}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa5771fb68b836459991ce00b83bae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FiveDaysOfHaze.Interaction::FiveDaysOfHaze.Interaction.DeskInteractable
+  itemId: desk.berkas
+  highlightRenderer: {fileID: 1832577773}
 --- !u!1 &1833214549
 GameObject:
   m_ObjectHideFlags: 0
@@ -48058,6 +48249,7 @@ GameObject:
   - component: {fileID: 1946606300}
   - component: {fileID: 1946606299}
   - component: {fileID: 1946606298}
+  - component: {fileID: 1946606301}
   m_Layer: 0
   m_Name: Document_6
   m_TagString: Untagged
@@ -48158,6 +48350,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1946606296}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1946606301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1946606296}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa5771fb68b836459991ce00b83bae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FiveDaysOfHaze.Interaction::FiveDaysOfHaze.Interaction.DeskInteractable
+  itemId: desk.berkas
+  highlightRenderer: {fileID: 1946606298}
 --- !u!1 &1950061322
 GameObject:
   m_ObjectHideFlags: 0
@@ -48372,6 +48578,7 @@ GameObject:
   - component: {fileID: 1954325563}
   - component: {fileID: 1954325562}
   - component: {fileID: 1954325561}
+  - component: {fileID: 1954325564}
   m_Layer: 0
   m_Name: Document_1
   m_TagString: Untagged
@@ -48472,6 +48679,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1954325559}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1954325564
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1954325559}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa5771fb68b836459991ce00b83bae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FiveDaysOfHaze.Interaction::FiveDaysOfHaze.Interaction.DeskInteractable
+  itemId: desk.berkas
+  highlightRenderer: {fileID: 1954325561}
 --- !u!1 &1956397541
 GameObject:
   m_ObjectHideFlags: 0
@@ -48484,6 +48705,7 @@ GameObject:
   - component: {fileID: 1956397545}
   - component: {fileID: 1956397544}
   - component: {fileID: 1956397543}
+  - component: {fileID: 1956397546}
   m_Layer: 0
   m_Name: Document_2
   m_TagString: Untagged
@@ -48584,6 +48806,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1956397541}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1956397546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1956397541}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa5771fb68b836459991ce00b83bae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FiveDaysOfHaze.Interaction::FiveDaysOfHaze.Interaction.DeskInteractable
+  itemId: desk.berkas
+  highlightRenderer: {fileID: 1956397543}
 --- !u!1 &1956582394
 GameObject:
   m_ObjectHideFlags: 0
@@ -49542,6 +49778,7 @@ GameObject:
   - component: {fileID: 1992219598}
   - component: {fileID: 1992219597}
   - component: {fileID: 1992219596}
+  - component: {fileID: 1992219599}
   m_Layer: 0
   m_Name: Document_5
   m_TagString: Untagged
@@ -49642,6 +49879,20 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1992219594}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1992219599
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1992219594}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa5771fb68b836459991ce00b83bae9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FiveDaysOfHaze.Interaction::FiveDaysOfHaze.Interaction.DeskInteractable
+  itemId: desk.berkas
+  highlightRenderer: {fileID: 1992219596}
 --- !u!1 &1995184948
 GameObject:
   m_ObjectHideFlags: 0

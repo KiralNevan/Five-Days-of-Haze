@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ecfe840ad2bdf4a8b9dc6d2aa8b45b, type: 3}
+  m_Name: SO_Call_Ratna_D4
+  m_EditorClassIdentifier: FiveDaysOfHaze.Phone::FiveDaysOfHaze.Phone.PhoneCallDefinition
+  id: call.ratna_d4
+  day: 4
+  ringHour: 14
+  ringMinute: 20
+  callerName: Bu Ratna
+  callerRole: Bendahara Pengeluaran
+  openingLine: Pak Arya, saya menelpon dari lantai bawah. Pemeriksa BPK dan Inspektorat
+    sedang memeriksa berkas selisih kas di ruang arsip.
+  dialogLines:
+  - Saya harus menandatangani berita acara fisik. Jujur saja Pak, angka selisih kemarin
+    diarahkan ke mana?
+  choices:
+  - id: honest
+    label: Akui fakta & minta bantu tertibkan
+    ruleId: call.ratna_d4.honest
+    responseText: Catat apa adanya Bu Ratna, jangan tutup-tutupi lembar yang janggal.
+    flagId: RatnaSekutu
+  - id: lie
+    label: Bilang semua hanya salah ketik sistem
+    ruleId: call.ratna_d4.lie
+    responseText: Bilang saja itu kesalahan input dari aplikasi lama.
+    flagId: 
+  - id: scold
+    label: Larang Bu Ratna bicara ke BPK
+    ruleId: call.ratna_d4.scold
+    responseText: Jangan beri keterangan apa pun tanpa izin saya!
+    flagId: 
+  missedRuleId: call.ratna_d4.missed
+  ringJitterMinutes: 3
+  ringTimeoutMinutes: 30

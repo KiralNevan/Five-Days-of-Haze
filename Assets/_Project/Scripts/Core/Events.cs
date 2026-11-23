@@ -244,4 +244,26 @@ namespace FiveDaysOfHaze.Core
             QuestionsAnswered = questionsAnswered;
         }
     }
+
+    public readonly struct CallMissed
+    {
+        public readonly string CallId;
+        public readonly string RuleId;
+
+        public CallMissed(string callId, string ruleId)
+        {
+            CallId = callId;
+            RuleId = ruleId;
+        }
+    }
+
+    public readonly struct DocumentDelivered
+    {
+        public readonly string DocumentId;
+
+        public DocumentDelivered(string documentId)
+        {
+            DocumentId = documentId;
+        }
+    }
 }

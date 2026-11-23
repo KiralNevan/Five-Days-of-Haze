@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10107530aa11e28429e58a098b60032b, type: 3}
+  m_Name: SO_Document_FinalEmergency_D5
+  m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.DocumentDefinition
+  id: doc.darurat_akhir_d5
+  title: Permohonan Bantuan Akhir Tim Damkar
+  type: 3
+  bodyText: 'Dari: Posko Terpadu Sektor A & Pulang Pisau.
+
+    Perihal: Permintaan
+    dana terakhir Rp 500.000.000 untuk memadamkan bara gambut tersisa sebelum angin
+    kering akhir pekan tiba.'
+  amountRupiah: 500000000
+  approveRuleId: doc.darurat_akhir_d5.approve
+  rejectRuleId: doc.darurat_akhir_d5.reject
+  consequenceOnApprove: Dana operasi terakhir disalurkan. Tim darat dan udara bergerak
+    memutus sebaran bara.
+  consequenceOnReject: Permohonan akhir ditolak. Sebagian sektor gambut dibiarkan
+    membara melewati batas pekan.
+  availableMinute: 570
+  approveFlagId: 
+  rejectFlagId: 

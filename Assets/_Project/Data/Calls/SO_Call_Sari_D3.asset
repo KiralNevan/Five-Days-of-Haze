@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ecfe840ad2bdf4a8b9dc6d2aa8b45b, type: 3}
+  m_Name: SO_Call_Sari_D3
+  m_EditorClassIdentifier: FiveDaysOfHaze.Phone::FiveDaysOfHaze.Phone.PhoneCallDefinition
+  id: call.sari_d3
+  day: 3
+  ringHour: 9
+  ringMinute: 50
+  callerName: dr. Sari
+  callerRole: Kepala IGD RS Darurat ISPA
+  openingLine: Pak Arya, maaf mendesak! Ruang triase penuh pasien anak dan lansia
+    akibat kabut asap pekat. Stok oksigen tinggal cukup empat jam.
+  dialogLines:
+  - Kami sudah kirim surat permohonan oksigen tadi pagi. Tolong segera dipastikan
+    dananya.
+  choices:
+  - id: full
+    label: Pastikan kirim dana penuh sekarang
+    ruleId: call.sari_d3.full
+    responseText: Dana oksigen tahap dua saya prioritaskan hari ini juga, Dok.
+    flagId: 
+  - id: partial
+    label: Kirim bertahap sesuai sisa kas
+    ruleId: call.sari_d3.partial
+    responseText: Kami kirim separuh dulu sambil menunggu pos lain cair.
+    flagId: 
+  - id: reject
+    label: Tangguhkan karena anggaran ketat
+    ruleId: call.sari_d3.reject
+    responseText: Maaf Dok, anggaran medis belum bisa kami buka sekarang.
+    flagId: RSDiabaikan
+  missedRuleId: call.sari_d3.missed
+  ringJitterMinutes: 3
+  ringTimeoutMinutes: 30

@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a2b3c4d5e6f708192a3b4c5d6e7f809, type: 3}
+  m_Name: SO_Meeting_Rapat_D5
+  m_EditorClassIdentifier: FiveDaysOfHaze.Gameplay::FiveDaysOfHaze.Gameplay.MeetingDefinition
+  id: meeting.rapat_d5
+  day: 5
+  startMinute: 780
+  title: RAPAT PENUTUP & LIKUIDASI PEKAN KRISIS
+  location: Ruang 304 / Sidang Evaluasi Provinsi
+  contextText: Hari kerja terakhir sebelum pukul 17:00 WIB. Seluruh realisasi anggaran,
+    keselamatan warga, serta status penanggulangan karhutla akan dinilai final.
+  participants:
+  - Gubernur / Pimpinan Satgas
+  - Pak Hendra - BPK
+  - Bu Ratna - Bendahara
+  - Dedi - Damkar
+  agenda:
+  - Evaluasi akhir pemadaman 41 titik panas
+  - Pengesahan laporan likuidasi & sisa kas daerah
+  - Penutupan operasi posko pekan ini
+  choices:
+  - id: pertanggungjawaban
+    label: Sajikan laporan jujur & kembalikan sisa kas
+    detail: Menutup pekan dengan data lapangan apa adanya dan pengembalian sisa dana.
+    ruleId: meeting.rapat_d5.accountable
+    responseText: Pimpinan satgas mencatat akuntabilitas penuh dan dukungan pemadaman
+      akhir.
+    flagId: MeetingAccountable_D5
+  - id: tutup_cepat
+    label: Tutup administrasi secepatnya tanpa adendum
+    detail: Mengesahkan laporan ringkas agar pemeriksaan tidak berlanjut.
+    ruleId: meeting.rapat_d5.close_fast
+    responseText: Auditor mencatat adanya percepatan penutupan tanpa lampiran rinci.
+    flagId: MeetingFastClose_D5
+  - id: serah_pimpinan
+    label: Serahkan keputusan akhir ke sekretariat
+    detail: Menunggu instruksi tertulis lanjutan selepas shift.
+    ruleId: meeting.rapat_d5.defer
+    responseText: Rapat penutup selesai dengan catatan tindak lanjut sebelum 17:00
+      WIB.
+    flagId: MeetingDefer_D5
+  closingText: Rapat penutup selesai. Selesaikan laporan harian sebelum shift berakhir.
+  missedRuleId: objective.missed.meeting

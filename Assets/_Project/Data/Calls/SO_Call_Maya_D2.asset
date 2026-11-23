@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ecfe840ad2bdf4a8b9dc6d2aa8b45b, type: 3}
+  m_Name: SO_Call_Maya_D2
+  m_EditorClassIdentifier: FiveDaysOfHaze.Phone::FiveDaysOfHaze.Phone.PhoneCallDefinition
+  id: call.maya_d2
+  day: 2
+  ringHour: 11
+  ringMinute: 20
+  callerName: Maya Putri
+  callerRole: Jurnalis Investigasi
+  openingLine: Selamat siang Pak Arya. Saya Maya dari Redaksi Borneo. Warga mengeluhkan
+    asap menebal sementara ada rumor segel lahan konsesi akan dibuka.
+  dialogLines:
+  - Kami mendapat salinan foto udara titik api di sekitar Blok B-04. Bagaimana sikap
+    resmi Bapak?
+  - Jawaban Bapak akan kami muat di edisi sore nanti.
+  choices:
+  - id: transparent
+    label: Jawab transparan & tegaskan prosedur
+    ruleId: call.maya_d2.transparent
+    responseText: Semua penyaluran dana darurat terbuka dan segel pelanggar tidak
+      kami kompromikan.
+    flagId: MayaTrust
+  - id: defensive
+    label: Jawab normatif & hindari detail
+    ruleId: call.maya_d2.defensive
+    responseText: Proses lapangan masih berjalan, kami belum bisa memberi rincian
+      pos anggaran.
+    flagId: 
+  - id: hangup
+    label: Tutup telepon sepihak
+    ruleId: call.maya_d2.hangup
+    responseText: Maaf, saya sedang sibuk rapat darurat.
+    flagId: 
+  missedRuleId: call.maya_d2.missed
+  ringJitterMinutes: 3
+  ringTimeoutMinutes: 30

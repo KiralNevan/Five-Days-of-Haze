@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ecfe840ad2bdf4a8b9dc6d2aa8b45b, type: 3}
+  m_Name: SO_Call_Maya_D5
+  m_EditorClassIdentifier: FiveDaysOfHaze.Phone::FiveDaysOfHaze.Phone.PhoneCallDefinition
+  id: call.maya_d5
+  day: 5
+  ringHour: 14
+  ringMinute: 0
+  callerName: Maya & Inspektorat
+  callerRole: Saluran Darurat / Media
+  openingLine: Pak Arya, ini panggilan terakhir sebelum pukul 17:00 WIB. Seluruh
+    keputusan Anda sepanjang lima hari kerja akan masuk berita acara evaluasi akhir.
+  dialogLines:
+  - Anda ingin menyelesaikan laporan akhir secara terbuka, atau memilih jalur pengamanan
+    pribadi?
+  choices:
+  - id: confess
+    label: Serahkan laporan terbuka & jujur
+    ruleId: call.maya_d5.confess
+    responseText: Saya pertanggungjawabkan semua berkas secara terbuka sebelum pukul
+      17:00.
+    flagId: MayaSekutu
+  - id: flee
+    label: Ambil jalur pengamanan pribadi
+    ruleId: call.maya_d5.flee
+    responseText: Saya selesaikan urusan pribadi dulu di luar kantor sore ini.
+    flagId: PelarianDisiapkan
+  - id: neutral
+    label: Selesaikan shift sesuai prosedur standar
+    ruleId: call.maya_d5.neutral
+    responseText: Saya tutup pekan ini sesuai prosedur yang tertera di sistem.
+    flagId: 
+  missedRuleId: call.maya_d5.missed
+  ringJitterMinutes: 3
+  ringTimeoutMinutes: 30
