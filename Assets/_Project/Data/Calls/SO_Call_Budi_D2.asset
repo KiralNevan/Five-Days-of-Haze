@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ecfe840ad2bdf4a8b9dc6d2aa8b45b, type: 3}
+  m_Name: SO_Call_Budi_D2
+  m_EditorClassIdentifier: FiveDaysOfHaze.Phone::FiveDaysOfHaze.Phone.PhoneCallDefinition
+  id: call.budi_d2
+  day: 2
+  ringHour: 15
+  ringMinute: 10
+  callerName: Budi Santoso
+  callerRole: PT Mega Sawit Nusantara
+  openingLine: Sore Pak Arya. Kurir kami sudah siapkan koper apresiasi Rp 500 juta
+    agar memo pencabutan segel Blok B-04 dan sewa helikopter berjalan mulus.
+  dialogLines:
+  - Semua pihak aman, cukup tanda tangani memo yang ada di meja Bapak.
+  choices:
+  - id: accept
+    label: Terima koper dan kerja sama
+    ruleId: call.budi_d2.accept
+    responseText: Baik, titipkan saja ke ruang saya nanti sore.
+    flagId: KoperDiterima
+  - id: reject
+    label: Tolak tegas tawaran
+    ruleId: call.budi_d2.reject
+    responseText: Saya tidak menerima koper apa pun. Jalankan aturan sesuai ketentuan.
+    flagId: BudiRejected_D2
+  - id: record
+    label: Rekam percakapan sebagai bukti
+    ruleId: call.budi_d2.record
+    responseText: Tolong ulangi maksud Anda barusan? Percakapan ini sudah tercatat.
+    flagId: BuktiRekaman
+  missedRuleId: call.budi_d2.missed
+  ringJitterMinutes: 3
+  ringTimeoutMinutes: 30

@@ -8,6 +8,7 @@
         "FiveDaysOfHaze.Gameplay",
         "FiveDaysOfHaze.Documents",
         "FiveDaysOfHaze.Phone",
+        "FiveDaysOfHaze.Interaction",
         "FiveDaysOfHaze.Player",
         "Unity.InputSystem",
         "UnityEngine.UI"

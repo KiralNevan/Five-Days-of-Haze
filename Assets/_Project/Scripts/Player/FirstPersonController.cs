@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using FiveDaysOfHaze.Interaction;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -28,6 +29,8 @@ namespace FiveDaysOfHaze.Player
         private float pitch;
         private bool overlayOpen;
         private bool modalOverlay;
+        private DeskHoverHighlighter activeHighlighter;
+        private IDeskInteractable hoveredInteractable;
 
         private void Awake()
         {
@@ -87,6 +90,7 @@ namespace FiveDaysOfHaze.Player
 
         private void OnDisable()
         {
+            ClearHover();
             if (interactAction != null)
             {
                 interactAction.performed -= OnInteractPerformed;
@@ -205,11 +209,13 @@ namespace FiveDaysOfHaze.Player
 
         private void UpdatePrompt()
         {
+            string label = ResolveInteractTarget(out hoveredInteractable, out DeskHoverHighlighter highlighter);
+            SetHoverHighlighter(highlighter);
+
             if (interactPrompt == null)
             {
                 return;
             }
-            string label = GetInteractLabel();
             bool show = label != null;
             if (interactPrompt.activeSelf != show)
             {
@@ -221,8 +227,10 @@ namespace FiveDaysOfHaze.Player
             }
         }
 
-        private string GetInteractLabel()
+        private string ResolveInteractTarget(out IDeskInteractable interactable, out DeskHoverHighlighter highlighter)
         {
+            interactable = null;
+            highlighter = null;
             if (cameraPivot == null)
             {
                 return null;
@@ -231,6 +239,19 @@ namespace FiveDaysOfHaze.Player
             {
                 return null;
             }
+
+            interactable = hit.collider.GetComponentInParent<IDeskInteractable>();
+            highlighter = hit.collider.GetComponentInParent<DeskHoverHighlighter>();
+            if (highlighter == null && interactable is Component interactComponent)
+            {
+                highlighter = interactComponent.GetComponentInChildren<DeskHoverHighlighter>();
+            }
+
+            if (interactable != null)
+            {
+                return LabelForItemId(interactable.ItemId);
+            }
+
             string target = FindTargetName(hit.collider.transform);
             if (target == null)
             {
@@ -249,6 +270,46 @@ namespace FiveDaysOfHaze.Player
                 return "PERIKSA DOKUMEN";
             }
             return null;
+        }
+
+        private static string LabelForItemId(string itemId)
+        {
+            if (itemId == DeskItemId.Monitor)
+            {
+                return "BUKA MONITOR";
+            }
+            if (itemId == DeskItemId.Telepon)
+            {
+                return "ANGKAT TELEPON";
+            }
+            if (itemId == DeskItemId.Berkas)
+            {
+                return "PERIKSA DOKUMEN";
+            }
+            return null;
+        }
+
+        private void SetHoverHighlighter(DeskHoverHighlighter next)
+        {
+            if (activeHighlighter == next)
+            {
+                return;
+            }
+            if (activeHighlighter != null)
+            {
+                activeHighlighter.SetHovered(false);
+            }
+            activeHighlighter = next;
+            if (activeHighlighter != null)
+            {
+                activeHighlighter.SetHovered(true);
+            }
+        }
+
+        private void ClearHover()
+        {
+            hoveredInteractable = null;
+            SetHoverHighlighter(null);
         }
 
         private static string FindTargetName(Transform current)
@@ -271,10 +332,14 @@ namespace FiveDaysOfHaze.Player
             {
                 return;
             }
-            string label = GetInteractLabel();
+            string label = ResolveInteractTarget(out IDeskInteractable interactable, out DeskHoverHighlighter _);
             if (label == null)
             {
                 return;
+            }
+            if (interactable is DeskInteractable deskItem && deskItem.IsInitialized)
+            {
+                deskItem.Interact();
             }
             if (label == "BUKA MONITOR")
             {
@@ -296,6 +361,7 @@ namespace FiveDaysOfHaze.Player
             {
                 return;
             }
+            ClearHover();
             overlayOpen = true;
             canvas.SetActive(true);
             if (interactPrompt != null)
@@ -319,6 +385,7 @@ namespace FiveDaysOfHaze.Player
             {
                 phoneCanvas.SetActive(false);
             }
+            ClearHover();
             overlayOpen = false;
             if (interactPrompt != null)
             {
@@ -329,6 +396,7 @@ namespace FiveDaysOfHaze.Player
 
         public void SetModalOverlay(bool open)
         {
+            ClearHover();
             modalOverlay = open;
             overlayOpen = open;
             if (interactPrompt != null)

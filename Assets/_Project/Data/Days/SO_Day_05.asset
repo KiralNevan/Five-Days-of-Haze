@@ -73,6 +73,13 @@ MonoBehaviour:
     scheduledMinute: 930
     order: 5
   reportOpenMinute: 930
-  meeting: {fileID: 0}
-  documents: []
-  calls: []
+  meeting: {fileID: 11400000, guid: 09aca78b5416cca49826d5a09f581fac, type: 2}
+  documents:
+  - {fileID: 11400000, guid: cd55786d2ca22bb4fbe965363cb6b37e, type: 2}
+  - {fileID: 11400000, guid: c5ca163ec12d38f42bef639b8cc5f126, type: 2}
+  - {fileID: 11400000, guid: e9b77ce260f6f5b4a8767f52bcbbf79c, type: 2}
+  - {fileID: 11400000, guid: 0db9443167612aa4195b76bf23ba54ab, type: 2}
+  calls:
+  - {fileID: 11400000, guid: 9e37d729dc53c8448b190ee4e541703c, type: 2}
+  - {fileID: 11400000, guid: 9b98ea4d2d3cf544194cb8e80320d31a, type: 2}
+  - {fileID: 11400000, guid: 3f9286413e9885a4595a172880bc21cd, type: 2}

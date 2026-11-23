@@ -24,6 +24,7 @@ namespace FiveDaysOfHaze.Gameplay
             Objectives = new ObjectiveSystem(Bus, Meters);
             Meetings = new MeetingSystem(Bus, Meters, Clock);
             Fire = new FireCondition(Bus, Budget, State);
+            Consequences = new ConsequenceSystem(Bus, Meters, State);
             Investigation = new InvestigationSystem(Bus, Meters, Clock, investigationDefinition);
             Save = saveSystem ?? new SaveSystem();
         }
@@ -36,6 +37,7 @@ namespace FiveDaysOfHaze.Gameplay
         public ObjectiveSystem Objectives { get; }
         public MeetingSystem Meetings { get; }
         public FireCondition Fire { get; }
+        public ConsequenceSystem Consequences { get; }
         public InvestigationSystem Investigation { get; }
         public SaveSystem Save { get; }
         public EndingKind? CurrentEnding { get; private set; }

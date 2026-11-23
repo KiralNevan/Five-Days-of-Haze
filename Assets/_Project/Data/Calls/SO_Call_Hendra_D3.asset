@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ecfe840ad2bdf4a8b9dc6d2aa8b45b, type: 3}
+  m_Name: SO_Call_Hendra_D3
+  m_EditorClassIdentifier: FiveDaysOfHaze.Phone::FiveDaysOfHaze.Phone.PhoneCallDefinition
+  id: call.hendra_d3
+  day: 3
+  ringHour: 13
+  ringMinute: 30
+  callerName: Pak Hendra
+  callerRole: Ketua Tim Audit BPK
+  openingLine: Selamat siang Pak Arya. Saya Hendra dari tim audit awal. Ada perbedaan
+    angka klaim sorti udara dan harga perlengkapan posko.
+  dialogLines:
+  - Kami perlu penjelasan awal sebelum turun ke pemeriksaan berkas fisik besok.
+  choices:
+  - id: coop
+    label: Kooperatif & siap serahkan bukti
+    ruleId: call.hendra_d3.coop
+    responseText: Silakan Pak Hendra, seluruh arsip transaksi akan saya buka selengkap
+      mungkin.
+    flagId: AuditKooperatif
+  - id: defensive
+    label: Kilas balik kesalahan ke vendor
+    ruleId: call.hendra_d3.defensive
+    responseText: Angka itu murni dari pengajuan vendor lapangan, bukan dari meja
+      saya.
+    flagId: 
+  - id: bribe
+    label: Tawarkan penyelesaian 'kekeluargaan'
+    ruleId: call.hendra_d3.bribe
+    responseText: Barangkali bisa kita atur koordinasi internal supaya tidak melebar,
+      Pak.
+    flagId: 
+  missedRuleId: call.hendra_d3.missed
+  ringJitterMinutes: 3
+  ringTimeoutMinutes: 30

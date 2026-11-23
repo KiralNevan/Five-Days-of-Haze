@@ -15,6 +15,17 @@ namespace FiveDaysOfHaze.Interaction
 
         public Renderer HighlightRenderer => highlightRenderer;
 
+        public bool IsInitialized => _bus != null;
+
+        public void Configure(string id, Renderer renderer = null)
+        {
+            itemId = id;
+            if (renderer != null)
+            {
+                highlightRenderer = renderer;
+            }
+        }
+
         public void Initialize(EventBus bus)
         {
             _bus = bus ?? throw new ArgumentNullException(nameof(bus));

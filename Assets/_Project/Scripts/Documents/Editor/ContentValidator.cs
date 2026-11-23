@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using FiveDaysOfHaze.Gameplay;
 using FiveDaysOfHaze.Investigation;
@@ -35,6 +36,7 @@ namespace FiveDaysOfHaze.Documents.Editor
         public const string CallSearchFolder = "Assets/_Project/Data/Calls";
         public const string DaySearchFolder = "Assets/_Project/Data/Days";
         public const string InvestigationSearchFolder = "Assets/_Project/Data/Investigations";
+        public const string EndingSearchFolder = "Assets/_Project/Data/Endings";
         public const string MeterCatalogPath = "Assets/_Project/Data/Config/MeterConfig.asset";
 
         private const int DayStartMinute = 540;
@@ -46,7 +48,10 @@ namespace FiveDaysOfHaze.Documents.Editor
             var calls = LoadAll<PhoneCallDefinition>(CallSearchFolder);
             var days = LoadAll<DayConfig>(DaySearchFolder);
             var investigations = LoadAll<InvestigationDefinition>(InvestigationSearchFolder);
-            return Validate(documents, calls, rules, days, investigations);
+            var endings = LoadAll<EndingDefinition>(EndingSearchFolder);
+            var issues = new List<ContentIssue>(Validate(documents, calls, rules, days, investigations, endings));
+            issues.AddRange(ValidateNoSoftLocks(days, endings, investigations));
+            return issues;
         }
 
         public static IReadOnlyList<ContentIssue> Validate(
@@ -54,7 +59,7 @@ namespace FiveDaysOfHaze.Documents.Editor
             IEnumerable<PhoneCallDefinition> calls,
             IMeterRuleSource rules)
         {
-            return Validate(documents, calls, rules, null, null);
+            return Validate(documents, calls, rules, null, null, null);
         }
 
         public static IReadOnlyList<ContentIssue> Validate(
@@ -62,7 +67,8 @@ namespace FiveDaysOfHaze.Documents.Editor
             IEnumerable<PhoneCallDefinition> calls,
             IMeterRuleSource rules,
             IEnumerable<DayConfig> days,
-            IEnumerable<InvestigationDefinition> investigations = null)
+            IEnumerable<InvestigationDefinition> investigations = null,
+            IEnumerable<EndingDefinition> endings = null)
         {
             var issues = new List<ContentIssue>();
             var ids = new Dictionary<string, string>();
@@ -138,6 +144,55 @@ namespace FiveDaysOfHaze.Documents.Editor
 
             ValidateDays(issues, ids, days, rules);
             ValidateInvestigations(issues, ids, investigations);
+            ValidateEndings(issues, endings);
+
+            return issues;
+        }
+
+        public static IReadOnlyList<ContentIssue> ValidateNoSoftLocks(
+            IEnumerable<DayConfig> days,
+            IEnumerable<EndingDefinition> endings = null,
+            IEnumerable<InvestigationDefinition> investigations = null)
+        {
+            var issues = new List<ContentIssue>();
+            var daysByNumber = new Dictionary<int, DayConfig>();
+
+            if (days != null)
+            {
+                foreach (var day in days)
+                {
+                    if (day == null)
+                    {
+                        continue;
+                    }
+
+                    var path = AssetDatabase.GetAssetPath(day);
+                    if (!daysByNumber.ContainsKey(day.Day))
+                    {
+                        daysByNumber.Add(day.Day, day);
+                    }
+
+                    ValidateDayReachability(issues, day, path);
+                }
+            }
+
+            for (var d = 1; d <= 5; d++)
+            {
+                if (!daysByNumber.ContainsKey(d))
+                {
+                    issues.Add(new ContentIssue(ContentIssueSeverity.Error, DaySearchFolder, "Missing DayConfig for day " + d + "."));
+                }
+            }
+
+            if (endings != null)
+            {
+                ValidateEndings(issues, endings);
+            }
+
+            if (investigations != null)
+            {
+                ValidateInvestigationReachability(issues, investigations);
+            }
 
             return issues;
         }
@@ -150,6 +205,11 @@ namespace FiveDaysOfHaze.Documents.Editor
         private static List<T> LoadAll<T>(string folder) where T : UnityEngine.Object
         {
             var results = new List<T>();
+            if (!AssetDatabase.IsValidFolder(folder))
+            {
+                return results;
+            }
+
             var guids = AssetDatabase.FindAssets("t:" + typeof(T).Name, new[] { folder });
 
             foreach (var guid in guids)
@@ -399,6 +459,251 @@ namespace FiveDaysOfHaze.Documents.Editor
                         {
                             issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Duplicate answer id '" + answer.Id + "' in question '" + question.Id + "'."));
                         }
+                    }
+                }
+            }
+        }
+
+        private static void ValidateDayReachability(List<ContentIssue> issues, DayConfig day, string path)
+        {
+            if (day.ReportOpenMinute < DayStartMinute || day.ReportOpenMinute >= DayEndMinute)
+            {
+                issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "reportOpenMinute " + day.ReportOpenMinute + " leaves no submission window before 17:00."));
+            }
+
+            var docIds = new HashSet<string>(StringComparer.Ordinal);
+            var validDocCount = 0;
+            if (day.Documents != null)
+            {
+                for (var i = 0; i < day.Documents.Count; i++)
+                {
+                    var doc = day.Documents[i];
+                    if (doc == null)
+                    {
+                        issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Day " + day.Day + " contains a null DocumentDefinition entry."));
+                        continue;
+                    }
+
+                    validDocCount++;
+                    if (!string.IsNullOrEmpty(doc.Id))
+                    {
+                        docIds.Add(doc.Id);
+                    }
+
+                    if (doc.AvailableMinute != 0 && (doc.AvailableMinute < DayStartMinute || doc.AvailableMinute >= DayEndMinute))
+                    {
+                        issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Document '" + doc.Id + "' availableMinute " + doc.AvailableMinute + " is unreachable inside 09:00-17:00."));
+                    }
+                }
+            }
+
+            var callIds = new HashSet<string>(StringComparer.Ordinal);
+            if (day.Calls != null)
+            {
+                for (var i = 0; i < day.Calls.Count; i++)
+                {
+                    var call = day.Calls[i];
+                    if (call == null)
+                    {
+                        issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Day " + day.Day + " contains a null PhoneCallDefinition entry."));
+                        continue;
+                    }
+
+                    if (call.Day != day.Day)
+                    {
+                        issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Call '" + call.Id + "' day " + call.Day + " mismatches DayConfig day " + day.Day + "."));
+                    }
+
+                    var ringMinute = call.RingHour * 60 + call.RingMinute;
+                    if (ringMinute < DayStartMinute || ringMinute >= DayEndMinute)
+                    {
+                        issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Call '" + call.Id + "' ring time is outside 09:00-16:59."));
+                    }
+
+                    if (call.Choices == null || call.Choices.Length == 0)
+                    {
+                        issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Call '" + call.Id + "' has no choices."));
+                    }
+
+                    if (!string.IsNullOrEmpty(call.Id))
+                    {
+                        callIds.Add(call.Id);
+                    }
+                }
+            }
+
+            if (day.Meeting != null)
+            {
+                if (day.Meeting.StartMinute < DayStartMinute || day.Meeting.StartMinute >= DayEndMinute)
+                {
+                    issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Meeting '" + day.Meeting.Id + "' startMinute is outside 09:00-16:59."));
+                }
+
+                if (day.Meeting.Choices == null || day.Meeting.Choices.Length == 0)
+                {
+                    issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Meeting '" + day.Meeting.Id + "' has no choices."));
+                }
+            }
+
+            var objectives = day.Objectives;
+            if (objectives == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < objectives.Count; i++)
+            {
+                var objective = objectives[i];
+                if (objective == null)
+                {
+                    continue;
+                }
+
+                switch (objective.Kind)
+                {
+                    case ObjectiveKind.DocumentOpened:
+                    case ObjectiveKind.DocumentApproved:
+                        if (!docIds.Contains(objective.TargetId))
+                        {
+                            issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Objective '" + objective.Id + "' targets missing document '" + objective.TargetId + "' in DayConfig."));
+                        }
+                        break;
+
+                    case ObjectiveKind.DocumentCount:
+                        if (validDocCount < objective.TargetCount)
+                        {
+                            issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Objective '" + objective.Id + "' requires " + objective.TargetCount + " documents, but DayConfig only has " + validDocCount + "."));
+                        }
+                        break;
+
+                    case ObjectiveKind.CallResolved:
+                        if (!callIds.Contains(objective.TargetId))
+                        {
+                            issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Objective '" + objective.Id + "' targets missing call '" + objective.TargetId + "' in DayConfig."));
+                        }
+                        break;
+
+                    case ObjectiveKind.MeetingResolved:
+                        if (day.Meeting == null || (!string.IsNullOrEmpty(objective.TargetId) && !string.Equals(day.Meeting.Id, objective.TargetId, StringComparison.Ordinal)))
+                        {
+                            issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Objective '" + objective.Id + "' targets missing or mismatched meeting '" + objective.TargetId + "'."));
+                        }
+                        break;
+                }
+            }
+        }
+
+        private static void ValidateEndings(List<ContentIssue> issues, IEnumerable<EndingDefinition> endings)
+        {
+            if (endings == null)
+            {
+                return;
+            }
+
+            var seen = new Dictionary<EndingKind, string>();
+            foreach (var ending in endings)
+            {
+                if (ending == null)
+                {
+                    continue;
+                }
+
+                var path = AssetDatabase.GetAssetPath(ending);
+                if (string.IsNullOrEmpty(ending.Title))
+                {
+                    issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Ending '" + ending.Kind + "' has an empty title."));
+                }
+
+                if (string.IsNullOrEmpty(ending.Description))
+                {
+                    issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Ending '" + ending.Kind + "' has an empty description."));
+                }
+
+                if (seen.TryGetValue(ending.Kind, out var existing))
+                {
+                    issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Duplicate ending kind '" + ending.Kind + "' also defined by " + existing + "."));
+                }
+                else
+                {
+                    seen.Add(ending.Kind, path);
+                }
+            }
+
+            var allKinds = (EndingKind[])Enum.GetValues(typeof(EndingKind));
+            for (var i = 0; i < allKinds.Length; i++)
+            {
+                if (!seen.ContainsKey(allKinds[i]))
+                {
+                    issues.Add(new ContentIssue(ContentIssueSeverity.Error, EndingSearchFolder, "Missing EndingDefinition asset for EndingKind." + allKinds[i] + "."));
+                }
+            }
+        }
+
+        private static void ValidateInvestigationReachability(List<ContentIssue> issues, IEnumerable<InvestigationDefinition> investigations)
+        {
+            foreach (var investigation in investigations)
+            {
+                if (investigation == null)
+                {
+                    continue;
+                }
+
+                var path = AssetDatabase.GetAssetPath(investigation);
+                var questions = investigation.Questions;
+                if (questions == null || questions.Length == 0)
+                {
+                    issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Investigation has no questions."));
+                    continue;
+                }
+
+                for (var i = 0; i < questions.Length; i++)
+                {
+                    var question = questions[i];
+                    if (question == null)
+                    {
+                        continue;
+                    }
+
+                    if (string.IsNullOrEmpty(question.Text))
+                    {
+                        issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Question '" + question.Id + "' has empty text."));
+                    }
+
+                    var answers = question.Answers;
+                    if (answers == null || answers.Length == 0)
+                    {
+                        issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Question '" + question.Id + "' has no answers."));
+                        continue;
+                    }
+
+                    var hasNonFatalAnswer = false;
+                    for (var j = 0; j < answers.Length; j++)
+                    {
+                        var answer = answers[j];
+                        if (answer == null)
+                        {
+                            continue;
+                        }
+
+                        if (!answer.ArrestsPlayer)
+                        {
+                            hasNonFatalAnswer = true;
+                        }
+
+                        if (string.IsNullOrEmpty(answer.Text))
+                        {
+                            issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Answer '" + answer.Id + "' in question '" + question.Id + "' has empty text."));
+                        }
+
+                        if (string.IsNullOrEmpty(answer.ReactionText))
+                        {
+                            issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Answer '" + answer.Id + "' in question '" + question.Id + "' has empty reactionText."));
+                        }
+                    }
+
+                    if (!hasNonFatalAnswer)
+                    {
+                        issues.Add(new ContentIssue(ContentIssueSeverity.Error, path, "Question '" + question.Id + "' has no survivable non-arrest answer."));
                     }
                 }
             }
