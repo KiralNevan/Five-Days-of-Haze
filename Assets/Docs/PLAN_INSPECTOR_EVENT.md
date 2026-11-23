@@ -140,6 +140,20 @@ Seluruh alur interogasi (pembuka, pertanyaan, penutup) dipresentasikan lewat **Y
   `verify_noir_q1.png` (opsi Yarn), `verify_noir_closing.png` (penutup),
   `verify_noir_result.png` (hasil 4/4), dan `verify_noir_arrest.png` (penangkapan langsung).
 
+### Bukti Visual
+
+| Pembuka | Pertanyaan (opsi Yarn) |
+| --- | --- |
+| <img src="../Screenshots/verify_noir_intro.png" width="520" alt="Dialog pembuka inspektur" /> | <img src="../Screenshots/verify_noir_q1.png" width="520" alt="Pertanyaan pertama dengan tiga opsi" /> |
+
+| Penutup | Hasil |
+| --- | --- |
+| <img src="../Screenshots/verify_noir_closing.png" width="520" alt="Dialog penutup inspektur" /> | <img src="../Screenshots/verify_noir_result.png" width="520" alt="Panel hasil interogasi 4/4" /> |
+
+| Penangkapan |
+| --- |
+| <img src="../Screenshots/verify_noir_arrest.png" width="520" alt="Panel hasil DITANGKAP" /> |
+
 ## Pemicu Demo (diimplementasikan)
 
 Aturan kampanye tetap memakai jadwal **besok pagi** setelah `DayEnded`. Untuk demo, tersedia
