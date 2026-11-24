@@ -27,6 +27,8 @@ namespace FiveDaysOfHaze.UI
         private static readonly Color DeskColor = new Color(0.520f, 0.350f, 0.220f, 1f);
         private static readonly Color PaperColor = new Color(0.940f, 0.920f, 0.810f, 1f);
         private static readonly Color TagColor = new Color(0.060f, 0.080f, 0.100f, 1f);
+        private static readonly Color PortraitBackground = new Color(0.045f, 0.058f, 0.078f, 1f);
+        private const int PortraitLayer = 30;
 
         private FirstPersonController _player;
         private AssistantSystem _assistant;
@@ -45,6 +47,10 @@ namespace FiveDaysOfHaze.UI
         private bool _usingModel;
         private string _animationState;
         private float _transitionTimer;
+        private RenderTexture _portraitTexture;
+        private Camera _portraitCamera;
+        private Light _portraitLight;
+        private Transform _headBone;
         private Vector3 _sitPoint;
         private Quaternion _sitRotation;
         private Vector3 _deliveryStandPoint;
@@ -63,6 +69,8 @@ namespace FiveDaysOfHaze.UI
         public string InteractionLabel => "BICARA BU RATNA";
 
         public Transform FocusTarget => _focus;
+
+        public Texture PortraitTexture => _portraitTexture;
 
         public static AssistantPresenter Attach(
             Transform parent,
@@ -100,6 +108,7 @@ namespace FiveDaysOfHaze.UI
             }
 
             PlayAnimation(_seated ? "SittingTalking" : "StandingIdle");
+            SetPortraitActive(true);
         }
 
         public void EndTalk()
@@ -115,6 +124,7 @@ namespace FiveDaysOfHaze.UI
                 _animator.speed = 1f;
             }
 
+            SetPortraitActive(false);
             if (_seated)
             {
                 _state = State.Seated;
@@ -321,7 +331,7 @@ namespace FiveDaysOfHaze.UI
             var fillLight = fillObject.AddComponent<Light>();
             fillLight.type = LightType.Point;
             fillLight.range = 2.8f;
-            fillLight.intensity = 2.0f;
+            fillLight.intensity = 1.0f;
             fillLight.color = new Color(1f, 0.88f, 0.72f, 1f);
             fillLight.shadows = LightShadows.None;
 
@@ -352,6 +362,13 @@ namespace FiveDaysOfHaze.UI
                 BuildBody();
             }
 
+            foreach (var child in _model.GetComponentsInChildren<Transform>(true))
+            {
+                child.gameObject.layer = PortraitLayer;
+            }
+
+            _headBone = FindBone("Head");
+            BuildPortraitRig();
             BuildNameTag();
             BuildFocus();
             UpdatePose(1f, false);
@@ -640,6 +657,105 @@ namespace FiveDaysOfHaze.UI
 
             _animationState = stateName;
             _animator.CrossFadeInFixedTime(stateName, fade);
+        }
+
+        private void BuildPortraitRig()
+        {
+            _portraitTexture = new RenderTexture(320, 400, 16, RenderTextureFormat.ARGB32);
+            _portraitTexture.name = "AssistantPortrait";
+            _portraitTexture.Create();
+
+            var cameraObject = new GameObject("AssistantPortraitCamera");
+            cameraObject.transform.SetParent(_root.transform, false);
+            _portraitCamera = cameraObject.AddComponent<Camera>();
+            _portraitCamera.clearFlags = CameraClearFlags.SolidColor;
+            _portraitCamera.backgroundColor = PortraitBackground;
+            _portraitCamera.cullingMask = 1 << PortraitLayer;
+            _portraitCamera.targetTexture = _portraitTexture;
+            _portraitCamera.depth = -10f;
+            _portraitCamera.fieldOfView = 30f;
+            _portraitCamera.nearClipPlane = 0.05f;
+            _portraitCamera.farClipPlane = 3f;
+            _portraitCamera.allowHDR = false;
+            _portraitCamera.allowMSAA = true;
+            _portraitCamera.enabled = false;
+
+            var lightObject = new GameObject("AssistantPortraitLight");
+            lightObject.transform.SetParent(_root.transform, false);
+            _portraitLight = lightObject.AddComponent<Light>();
+            _portraitLight.type = LightType.Point;
+            _portraitLight.range = 2.5f;
+            _portraitLight.intensity = 0.45f;
+            _portraitLight.color = new Color(1f, 0.94f, 0.84f, 1f);
+            _portraitLight.cullingMask = 1 << PortraitLayer;
+            _portraitLight.shadows = LightShadows.None;
+            _portraitLight.enabled = false;
+        }
+
+        private void SetPortraitActive(bool active)
+        {
+            if (_portraitCamera != null)
+            {
+                _portraitCamera.enabled = active;
+            }
+
+            if (_portraitLight != null)
+            {
+                _portraitLight.enabled = active;
+            }
+
+            if (_tagRoot != null)
+            {
+                _tagRoot.gameObject.SetActive(!active);
+            }
+
+            if (active)
+            {
+                UpdatePortraitRig();
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (_portraitCamera != null && _portraitCamera.enabled)
+            {
+                UpdatePortraitRig();
+            }
+        }
+
+        private void UpdatePortraitRig()
+        {
+            if (_root == null || _portraitCamera == null)
+            {
+                return;
+            }
+
+            var head = _headBone != null
+                ? _headBone.position
+                : _root.transform.position + Vector3.up * (_seated ? 1.30f : 1.65f);
+            var forward = _root.transform.forward;
+            var distance = _seated ? 1.05f : 1.30f;
+            _portraitCamera.transform.position = head + forward * distance + Vector3.up * 0.02f;
+            _portraitCamera.transform.LookAt(head + Vector3.up * 0.02f, Vector3.up);
+
+            if (_portraitLight != null)
+            {
+                _portraitLight.transform.position = head + forward * 0.55f + Vector3.up * 0.28f;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_portraitCamera != null)
+            {
+                _portraitCamera.targetTexture = null;
+            }
+
+            if (_portraitTexture != null)
+            {
+                _portraitTexture.Release();
+                Destroy(_portraitTexture);
+            }
         }
 
         private void FacePlayer(float delta)

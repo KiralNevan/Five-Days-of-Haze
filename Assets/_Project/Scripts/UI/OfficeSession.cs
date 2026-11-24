@@ -703,10 +703,9 @@ namespace FiveDaysOfHaze.UI
             player?.FocusOn(assistantPresenter.FocusTarget, 0.35f);
             player?.SetModalOverlay(true);
 
-            var title = assistantDefinition != null
-                ? assistantDefinition.AssistantName + " \u2022 " + assistantDefinition.Role.ToUpperInvariant()
-                : "BU RATNA \u2022 ASISTEN";
-            assistantView.Show(title, BuildAssistantDialogue());
+            var assistantName = assistantDefinition != null ? assistantDefinition.AssistantName : "Bu Ratna";
+            var assistantRole = assistantDefinition != null ? assistantDefinition.Role : "Asisten Pimpinan";
+            assistantView.Show(assistantName, assistantRole, BuildAssistantDialogue(), assistantPresenter.PortraitTexture);
         }
 
         public void CloseAssistantDialog()
