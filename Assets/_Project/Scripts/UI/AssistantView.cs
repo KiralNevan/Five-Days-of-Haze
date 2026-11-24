@@ -300,6 +300,10 @@ namespace FiveDaysOfHaze.UI
 
         private void BuildDialogueBox(Transform parent)
         {
+            var panelBack = OverlayFactory.NewImage(parent, "DialogueBoxBack", new Color(0.985f, 0.975f, 0.955f, 1f), null);
+            panelBack.raycastTarget = false;
+            Place(panelBack.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(1480f, 270f));
+
             var panel = OverlayFactory.NewImage(parent, "DialogueBox", _panelSprite != null ? Color.white : PanelColor, _panelSprite);
             panel.pixelsPerUnitMultiplier = _panelSprite != null ? 1.75f : 1f;
             Place(panel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(1480f, 270f));

@@ -21,6 +21,9 @@ namespace FiveDaysOfHaze.UI
         private Transform _focusTarget;
         private RenderTexture _portraitTexture;
         private Camera _portraitCamera;
+        private Camera _mainCamera;
+        private int _mainCameraMask;
+        private bool _worldHiddenByPortrait;
         private Material _suit;
         private Material _shirt;
         private Material _skin;
@@ -58,6 +61,17 @@ namespace FiveDaysOfHaze.UI
                 _portraitCamera.enabled = true;
             }
 
+            if (!_worldHiddenByPortrait)
+            {
+                _mainCamera = Camera.main;
+                if (_mainCamera != null)
+                {
+                    _mainCameraMask = _mainCamera.cullingMask;
+                    _mainCamera.cullingMask = _mainCameraMask & ~(1 << PortraitLayer);
+                    _worldHiddenByPortrait = true;
+                }
+            }
+
             _player?.FocusOn(_focusTarget != null ? _focusTarget : _root.transform, 0.45f);
         }
 
@@ -71,6 +85,12 @@ namespace FiveDaysOfHaze.UI
             if (_portraitCamera != null)
             {
                 _portraitCamera.enabled = false;
+            }
+
+            if (_worldHiddenByPortrait && _mainCamera != null)
+            {
+                _mainCamera.cullingMask = _mainCameraMask;
+                _worldHiddenByPortrait = false;
             }
         }
 
@@ -166,22 +186,22 @@ namespace FiveDaysOfHaze.UI
 
         private void BuildPortraitRig()
         {
-            _portraitTexture = new RenderTexture(320, 400, 16, RenderTextureFormat.ARGB32);
+            _portraitTexture = new RenderTexture(512, 768, 16, RenderTextureFormat.ARGB32);
             _portraitTexture.name = "InspectorPortrait";
             _portraitTexture.Create();
 
             var cameraObject = new GameObject("InspectorPortraitCamera");
             cameraObject.transform.SetParent(_root.transform, false);
-            cameraObject.transform.localPosition = new Vector3(0f, _modelPrefab != null ? 1.62f : 1.72f, 1.35f);
+            cameraObject.transform.localPosition = new Vector3(0f, _modelPrefab != null ? 1.55f : 1.72f, 1.75f);
             cameraObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
 
             _portraitCamera = cameraObject.AddComponent<Camera>();
             _portraitCamera.clearFlags = CameraClearFlags.SolidColor;
-            _portraitCamera.backgroundColor = PortraitBackground;
+            _portraitCamera.backgroundColor = new Color(PortraitBackground.r, PortraitBackground.g, PortraitBackground.b, 0f);
             _portraitCamera.cullingMask = 1 << PortraitLayer;
             _portraitCamera.targetTexture = _portraitTexture;
             _portraitCamera.depth = -10f;
-            _portraitCamera.fieldOfView = 30f;
+            _portraitCamera.fieldOfView = 34f;
             _portraitCamera.nearClipPlane = 0.05f;
             _portraitCamera.farClipPlane = 3f;
             _portraitCamera.allowHDR = false;
@@ -253,6 +273,11 @@ namespace FiveDaysOfHaze.UI
 
         private void OnDestroy()
         {
+            if (_worldHiddenByPortrait && _mainCamera != null)
+            {
+                _mainCamera.cullingMask = _mainCameraMask;
+            }
+
             if (_portraitCamera != null)
             {
                 _portraitCamera.targetTexture = null;

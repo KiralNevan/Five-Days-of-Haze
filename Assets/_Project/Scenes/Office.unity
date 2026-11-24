@@ -14138,9 +14138,9 @@ MonoBehaviour:
     dialogueButton: {fileID: 21300000, guid: 7c330178ea598b64ab265f8865c39001, type: 3}
     dialogueButtonHover: {fileID: 0}
     dialogueContinue: {fileID: 21300000, guid: 6cc300e7f11a0e8479f01b31a7353574, type: 3}
-    investigationPanel: {fileID: 21300000, guid: 1c9ce023eed1e6d4882132fe31404bfe, type: 3}
+    investigationPanel: {fileID: 21300000, guid: 7c330178ea598b64ab265f8865c39001, type: 3}
     investigationNameplate: {fileID: 21300000, guid: 7005c93cb9070234b9fd035acba9c530, type: 3}
-    investigationButton: {fileID: 21300000, guid: 1c9ce023eed1e6d4882132fe31404bfe, type: 3}
+    investigationButton: {fileID: 21300000, guid: 7c330178ea598b64ab265f8865c39001, type: 3}
     noirSerif: {fileID: 12800000, guid: 8745f0e2d5a3e08468fba417b3247226, type: 3}
     noirSerifBold: {fileID: 12800000, guid: 644584770aea9ed49aeace9fd5d3bd1d, type: 3}
     noirSerifItalic: {fileID: 12800000, guid: b7674ba53d64e9a48b1e93a7ce67b54f, type: 3}

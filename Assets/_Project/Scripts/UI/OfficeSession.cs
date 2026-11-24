@@ -442,6 +442,7 @@ namespace FiveDaysOfHaze.UI
             player?.SetModalOverlay(true);
             var definition = session != null ? session.Investigation.Definition : null;
             inspectorPresenter?.Show(definition != null ? definition.InspectorName : "Inspektur");
+            SetDialogueHudVisible(false);
             StartInspectorIntro();
         }
 
@@ -725,6 +726,7 @@ namespace FiveDaysOfHaze.UI
             }
 
             player?.SetModalOverlay(false);
+            SetDialogueHudVisible(true);
         }
 
         private void OnAssistantTalkRequested()
