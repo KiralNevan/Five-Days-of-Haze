@@ -206,8 +206,12 @@ namespace FiveDaysOfHaze.UI
             _mono = OverlayFactory.ResolveFont(_skin.noirMono != null ? _skin.noirMono : _skin.sans);
             _monoBold = OverlayFactory.ResolveFont(_skin.noirMonoBold != null ? _skin.noirMonoBold : _skin.sansBold);
 
-            var panelSprite = _skin.noirPanel != null ? _skin.noirPanel : _skin.panel;
-            var nameplateSprite = _skin.noirNameplate != null ? _skin.noirNameplate : _skin.button;
+            var panelSprite = _skin.investigationPanel != null
+                ? _skin.investigationPanel
+                : (_skin.noirPanel != null ? _skin.noirPanel : _skin.panel);
+            var nameplateSprite = _skin.investigationNameplate != null
+                ? _skin.investigationNameplate
+                : (_skin.noirNameplate != null ? _skin.noirNameplate : _skin.button);
 
             _root = new GameObject("InspectorCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             _root.transform.SetParent(transform, false);
@@ -226,8 +230,12 @@ namespace FiveDaysOfHaze.UI
             shade.raycastTarget = false;
             Place(shade.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 620f));
 
-            var panel = OverlayFactory.NewImage(_root.transform, "Panel", _skin.noirPanel != null ? Color.white : PanelColor, panelSprite);
-            panel.pixelsPerUnitMultiplier = _skin.noirPanel != null ? 1.75f : 1f;
+            var panelBack = OverlayFactory.NewImage(_root.transform, "PanelBack", new Color(0.008f, 0.010f, 0.012f, 0.98f), null);
+            panelBack.raycastTarget = false;
+            Place(panelBack.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 26f), new Vector2(1480f, 420f));
+
+            var panel = OverlayFactory.NewImage(_root.transform, "Panel", panelSprite != null ? Color.white : PanelColor, panelSprite);
+            panel.pixelsPerUnitMultiplier = panelSprite != null ? 1.75f : 1f;
             Place(panel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 26f), new Vector2(1480f, 420f));
 
             BuildPortrait(panel.transform);
@@ -340,8 +348,10 @@ namespace FiveDaysOfHaze.UI
 
         private void CreateAnswerButton(string answerId, string text, int index)
         {
-            var sprite = _skin.noirButton != null ? _skin.noirButton : _skin.button;
-            var background = OverlayFactory.NewImage(_answerRoot, "Answer_" + index, _skin.noirButton != null ? Color.white : LegacyChoiceColor, sprite);
+            var sprite = _skin.investigationButton != null
+                ? _skin.investigationButton
+                : (_skin.noirButton != null ? _skin.noirButton : _skin.button);
+            var background = OverlayFactory.NewImage(_answerRoot, "Answer_" + index, sprite != null ? Color.white : LegacyChoiceColor, sprite);
             Place(
                 background.rectTransform,
                 new Vector2(0f, 1f),
@@ -349,7 +359,7 @@ namespace FiveDaysOfHaze.UI
                 new Vector2(0.5f, 1f),
                 new Vector2(0f, -index * 62f),
                 new Vector2(0f, 54f));
-            background.pixelsPerUnitMultiplier = _skin.noirButton != null ? 1.4f : 1f;
+            background.pixelsPerUnitMultiplier = sprite != null ? 1.4f : 1f;
 
             var button = background.gameObject.AddComponent<Button>();
             button.targetGraphic = background;
@@ -370,7 +380,7 @@ namespace FiveDaysOfHaze.UI
                 FontStyle.Normal,
                 TextAnchor.MiddleLeft,
                 _serif,
-                ChoiceText);
+                sprite != null ? TextColor : ChoiceText);
             label.raycastTarget = false;
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.verticalOverflow = VerticalWrapMode.Truncate;
@@ -382,9 +392,11 @@ namespace FiveDaysOfHaze.UI
 
         private void CreateActionButton(Transform parent, string name, string labelText, Action onClick)
         {
-            var sprite = _skin.noirButton != null ? _skin.noirButton : _skin.button;
-            var background = OverlayFactory.NewImage(parent, name, _skin.noirButton != null ? Color.white : GoldColor, sprite);
-            background.pixelsPerUnitMultiplier = _skin.noirButton != null ? 1.4f : 1f;
+            var sprite = _skin.investigationButton != null
+                ? _skin.investigationButton
+                : (_skin.noirButton != null ? _skin.noirButton : _skin.button);
+            var background = OverlayFactory.NewImage(parent, name, sprite != null ? Color.white : GoldColor, sprite);
+            background.pixelsPerUnitMultiplier = sprite != null ? 1.4f : 1f;
             Place(background.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-36f, 28f), new Vector2(196f, 48f));
 
             var button = background.gameObject.AddComponent<Button>();
@@ -398,7 +410,7 @@ namespace FiveDaysOfHaze.UI
             button.colors = colors;
             button.onClick.AddListener(() => onClick?.Invoke());
 
-            var label = OverlayFactory.NewText(background.transform, "Label", labelText, 18, FontStyle.Bold, TextAnchor.MiddleCenter, _monoBold, ChoiceText);
+            var label = OverlayFactory.NewText(background.transform, "Label", labelText, 18, FontStyle.Bold, TextAnchor.MiddleCenter, _monoBold, sprite != null ? TextColor : ChoiceText);
             label.raycastTarget = false;
             OverlayFactory.Stretch(label.rectTransform);
         }

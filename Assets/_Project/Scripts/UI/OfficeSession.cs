@@ -74,6 +74,8 @@ namespace FiveDaysOfHaze.UI
         private List<string> assistantMorningLines;
         private int assistantMorningIndex;
         private int assistantMorningShownDay = -1;
+        private bool hudHiddenForDialogue;
+        private bool hudWasActive;
         private InspectorQuestionAsked? pendingInspectorRun;
         private string pendingInspectorAnswerId;
         private string inspectorArrestReason;
@@ -744,6 +746,7 @@ namespace FiveDaysOfHaze.UI
 
             CloseOverlay();
             assistantDialogOpen = true;
+            SetDialogueHudVisible(false);
             assistantPresenter.BeginTalk();
             player?.FocusOn(assistantPresenter.FocusTarget, 0.35f);
             player?.SetModalOverlay(true);
@@ -762,6 +765,7 @@ namespace FiveDaysOfHaze.UI
             assistantView?.Hide();
             assistantPresenter?.EndTalk();
             player?.SetModalOverlay(false);
+            SetDialogueHudVisible(true);
         }
 
         private void OnAssistantClose()
@@ -818,7 +822,7 @@ namespace FiveDaysOfHaze.UI
             }
 
             assistantMode = AssistantDialogueMode.Response;
-            ShowAssistantLine(BuildAssistantTopicResponse(topic.Id));
+            ShowAssistantResponse(BuildAssistantTopicResponse(topic.Id));
         }
 
         private void TryStartMorningBriefing()
@@ -843,6 +847,7 @@ namespace FiveDaysOfHaze.UI
             assistantMorningShownDay = day;
             assistantDialogOpen = true;
             assistantMode = AssistantDialogueMode.Morning;
+            SetDialogueHudVisible(false);
             assistantMorningLines = BuildMorningBriefingLines();
             assistantMorningIndex = 0;
             assistantPresenter.PrepareMorningBriefing();
@@ -859,6 +864,33 @@ namespace FiveDaysOfHaze.UI
             assistantView?.Hide();
             assistantPresenter?.EndTalk();
             player?.SetModalOverlay(false);
+            SetDialogueHudVisible(true);
+        }
+
+        private void SetDialogueHudVisible(bool visible)
+        {
+            if (hud == null)
+            {
+                return;
+            }
+
+            if (!visible)
+            {
+                if (!hudHiddenForDialogue)
+                {
+                    hudWasActive = hud.gameObject.activeSelf;
+                    hud.gameObject.SetActive(false);
+                    hudHiddenForDialogue = true;
+                }
+
+                return;
+            }
+
+            if (hudHiddenForDialogue)
+            {
+                hud.gameObject.SetActive(hudWasActive);
+                hudHiddenForDialogue = false;
+            }
         }
 
         private void ShowAssistantLine(string line)
@@ -868,9 +900,35 @@ namespace FiveDaysOfHaze.UI
             assistantView.ShowLine(assistantName, assistantRole, line, assistantPresenter.PortraitTexture, "BR");
         }
 
+        private void ShowAssistantResponse(string line)
+        {
+            var assistantName = assistantDefinition != null ? assistantDefinition.AssistantName : "Bu Ratna";
+            var assistantRole = assistantDefinition != null ? assistantDefinition.Role : "Asisten Pimpinan";
+            assistantView.ShowResponse(
+                assistantName,
+                assistantRole,
+                line,
+                GetAssistantTopicLabels(),
+                assistantPresenter.PortraitTexture,
+                "BR");
+        }
+
         private void ShowAssistantTopics()
         {
             assistantMode = AssistantDialogueMode.Topics;
+            var assistantName = assistantDefinition != null ? assistantDefinition.AssistantName : "Bu Ratna";
+            var assistantRole = assistantDefinition != null ? assistantDefinition.Role : "Asisten Pimpinan";
+            assistantView.ShowTopics(
+                assistantName,
+                assistantRole,
+                "Silakan, Pak. Mau tanya apa?",
+                GetAssistantTopicLabels(),
+                assistantPresenter.PortraitTexture,
+                "BR");
+        }
+
+        private List<string> GetAssistantTopicLabels()
+        {
             var topics = GetAssistantTopics();
             var labels = new List<string>();
             for (var i = 0; i < topics.Count; i++)
@@ -878,12 +936,7 @@ namespace FiveDaysOfHaze.UI
                 labels.Add(topics[i].Label);
             }
 
-            assistantView.ShowTopics(
-                "Arya",
-                "Pejabat Perbendaharaan",
-                "Apa yang ingin Bapak tanyakan?",
-                labels,
-                "AR");
+            return labels;
         }
 
         private List<AssistantTopic> GetAssistantTopics()

@@ -27,7 +27,7 @@ namespace FiveDaysOfHaze.UI
         private static readonly Color DeskColor = new Color(0.520f, 0.350f, 0.220f, 1f);
         private static readonly Color PaperColor = new Color(0.940f, 0.920f, 0.810f, 1f);
         private static readonly Color TagColor = new Color(0.060f, 0.080f, 0.100f, 1f);
-        private static readonly Color PortraitBackground = new Color(0.045f, 0.058f, 0.078f, 1f);
+        private static readonly Color PortraitBackground = new Color(0.045f, 0.058f, 0.078f, 0f);
         private const int PortraitLayer = 30;
 
         private FirstPersonController _player;
@@ -51,6 +51,9 @@ namespace FiveDaysOfHaze.UI
         private Camera _portraitCamera;
         private Light _portraitLight;
         private Transform _headBone;
+        private Camera _mainCamera;
+        private int _mainCameraMask;
+        private bool _worldHiddenByPortrait;
         private Vector3 _sitPoint;
         private Quaternion _sitRotation;
         private Vector3 _deliveryStandPoint;
@@ -686,7 +689,7 @@ namespace FiveDaysOfHaze.UI
 
         private void BuildPortraitRig()
         {
-            _portraitTexture = new RenderTexture(320, 400, 16, RenderTextureFormat.ARGB32);
+            _portraitTexture = new RenderTexture(512, 768, 16, RenderTextureFormat.ARGB32);
             _portraitTexture.name = "AssistantPortrait";
             _portraitTexture.Create();
 
@@ -698,7 +701,7 @@ namespace FiveDaysOfHaze.UI
             _portraitCamera.cullingMask = 1 << PortraitLayer;
             _portraitCamera.targetTexture = _portraitTexture;
             _portraitCamera.depth = -10f;
-            _portraitCamera.fieldOfView = 30f;
+            _portraitCamera.fieldOfView = 34f;
             _portraitCamera.nearClipPlane = 0.05f;
             _portraitCamera.farClipPlane = 3f;
             _portraitCamera.allowHDR = false;
@@ -736,7 +739,27 @@ namespace FiveDaysOfHaze.UI
 
             if (active)
             {
+                if (!_worldHiddenByPortrait)
+                {
+                    _mainCamera = Camera.main;
+                    if (_mainCamera != null)
+                    {
+                        _mainCameraMask = _mainCamera.cullingMask;
+                        _mainCamera.cullingMask = _mainCameraMask & ~(1 << PortraitLayer);
+                        _worldHiddenByPortrait = true;
+                    }
+                }
+
                 UpdatePortraitRig();
+            }
+            else if (_worldHiddenByPortrait)
+            {
+                if (_mainCamera != null)
+                {
+                    _mainCamera.cullingMask = _mainCameraMask;
+                }
+
+                _worldHiddenByPortrait = false;
             }
         }
 
@@ -759,7 +782,7 @@ namespace FiveDaysOfHaze.UI
                 ? _headBone.position
                 : _root.transform.position + Vector3.up * (_seated ? 1.30f : 1.65f);
             var forward = _root.transform.forward;
-            var distance = _seated ? 1.05f : 1.30f;
+            var distance = _seated ? 1.8f : 2.0f;
             _portraitCamera.transform.position = head + forward * distance + Vector3.up * 0.02f;
             _portraitCamera.transform.LookAt(head + Vector3.up * 0.02f, Vector3.up);
 
@@ -771,6 +794,11 @@ namespace FiveDaysOfHaze.UI
 
         private void OnDestroy()
         {
+            if (_worldHiddenByPortrait && _mainCamera != null)
+            {
+                _mainCamera.cullingMask = _mainCameraMask;
+            }
+
             if (_portraitCamera != null)
             {
                 _portraitCamera.targetTexture = null;
