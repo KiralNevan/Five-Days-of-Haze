@@ -11,6 +11,7 @@ namespace FiveDaysOfHaze.Gameplay
         BriefingReviewed,
         DocumentOpened,
         MeetingResolved,
-        ReportSubmitted
+        ReportSubmitted,
+        DocumentStamped
     }
 }

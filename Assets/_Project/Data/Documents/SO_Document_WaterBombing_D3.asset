@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10107530aa11e28429e58a098b60032b, type: 3}
+  m_Name: SO_Document_WaterBombing_D3
+  m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.DocumentDefinition
+  id: doc.kuitansi_d3
+  title: Klaim Water Bombing Fiktif
+  type: 1
+  bodyText: Klaim Rp 1,2 miliar untuk empat sorti pemadaman. Log penerbangan menunjukkan
+    tidak ada sorti pada tanggal tersebut.
+  amountRupiah: 1200000000
+  approveRuleId: doc.kuitansi_d3.approve
+  rejectRuleId: doc.kuitansi_d3.reject
+  approveFlagId: 
+  rejectFlagId: 
+  consequenceOnApprove: Mengesahkan empat sorti yang tidak pernah dilakukan.
+  consequenceOnReject: Menolak klaim dan melampirkan log penerbangan.
+  availableMinute: 540

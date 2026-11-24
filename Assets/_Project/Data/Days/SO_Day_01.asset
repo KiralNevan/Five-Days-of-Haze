@@ -16,6 +16,95 @@ MonoBehaviour:
   subtitle: 'Hari pertama: asap, anggaran, dan telepon'
   hotspotCount: 12
   airQuality: Sedang
+  hotspotRegions:
+  - id: palangka
+    regionName: Kota Palangka Raya
+    province: Kalimantan Tengah
+    mapPosition: {x: 0.52, y: 0.45}
+    hotspotCount: 3
+    intensity: 3
+    pm25: 78
+    wind: Tenggara 8 km/j
+    status: WASPADA
+    trend: +1
+    estimatedCost: 36000000
+  - id: pulang_pisau
+    regionName: Kab. Pulang Pisau
+    province: Kalimantan Tengah
+    mapPosition: {x: 0.56, y: 0.37}
+    hotspotCount: 5
+    intensity: 5
+    pm25: 152
+    wind: Timur 6 km/j
+    status: KRITIS / GAMBUT
+    trend: +3
+    estimatedCost: 60000000
+  - id: kapuas
+    regionName: Kab. Kapuas
+    province: Kalimantan Tengah
+    mapPosition: {x: 0.49, y: 0.3}
+    hotspotCount: 2
+    intensity: 4
+    pm25: 82
+    wind: Tenggara 8 km/j
+    status: WASPADA
+    trend: +2
+    estimatedCost: 24000000
+  - id: kotim
+    regionName: Kab. Kotawaringin Timur
+    province: Kalimantan Tengah
+    mapPosition: {x: 0.65, y: 0.44}
+    hotspotCount: 2
+    intensity: 2
+    pm25: 45
+    wind: Timur 6 km/j
+    status: PANTAU
+    trend: +1
+    estimatedCost: 24000000
+  - id: barito_selatan
+    regionName: Kab. Barito Selatan
+    province: Kalimantan Tengah
+    mapPosition: {x: 0.55, y: 0.55}
+    hotspotCount: 0
+    intensity: 1
+    pm25: 60
+    wind: Tenggara 8 km/j
+    status: PANTAU
+    trend: 0
+    estimatedCost: 0
+  - id: katingan
+    regionName: Kab. Katingan
+    province: Kalimantan Tengah
+    mapPosition: {x: 0.44, y: 0.5}
+    hotspotCount: 0
+    intensity: 2
+    pm25: 55
+    wind: Timur 6 km/j
+    status: PANTAU
+    trend: 0
+    estimatedCost: 0
+  - id: gunung_mas
+    regionName: Kab. Gunung Mas
+    province: Kalimantan Tengah
+    mapPosition: {x: 0.58, y: 0.62}
+    hotspotCount: 0
+    intensity: 1
+    pm25: 50
+    wind: Tenggara 8 km/j
+    status: PANTAU
+    trend: 0
+    estimatedCost: 0
+  - id: barito_timur
+    regionName: Kab. Barito Timur
+    province: Kalimantan Tengah
+    mapPosition: {x: 0.67, y: 0.55}
+    hotspotCount: 0
+    intensity: 0
+    pm25: 40
+    wind: Timur 6 km/j
+    status: PANTAU
+    trend: 0
+    estimatedCost: 0
   objectives:
   - id: O1-01
     title: Baca arsip kemarin, tentukan prioritas, dan sahkan anggaran
@@ -91,6 +180,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d85fc08de77a51a4fb8f7d9bf141d466, type: 2}
   - {fileID: 11400000, guid: e9da6aaed0b9f2b4996de8632f80d74f, type: 2}
   calls:
+  - {fileID: 11400000, guid: c9dc77c1ee2ebdf4a9ac399b4e176d73, type: 2}
   - {fileID: 11400000, guid: fbc49d61377da554b8cbfc4c0563d5ac, type: 2}
   - {fileID: 11400000, guid: 6f708192a3b4c5d6e7f8091a2b3c4d5e, type: 2}
-  - {fileID: 11400000, guid: c9dc77c1ee2ebdf4a9ac399b4e176d73, type: 2}

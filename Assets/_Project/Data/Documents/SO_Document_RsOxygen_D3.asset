@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10107530aa11e28429e58a098b60032b, type: 3}
+  m_Name: SO_Document_RsOxygen_D3
+  m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.DocumentDefinition
+  id: doc.rs_oxygen_d3
+  title: Permohonan Oksigen RS Darurat
+  type: 3
+  bodyText: Permintaan 80 tabung oksigen untuk pasien ISPA. Persediaan rumah sakit
+    diperkirakan habis sore ini.
+  amountRupiah: 300000000
+  approveRuleId: doc.rs_oxygen_d3.approve
+  rejectRuleId: doc.rs_oxygen_d3.reject
+  approveFlagId: OksigenDikirim
+  rejectFlagId: RSDiabaikan
+  consequenceOnApprove: Menyetujui bantuan oksigen penuh.
+  consequenceOnReject: Menolak permohonan rumah sakit.
+  availableMinute: 555

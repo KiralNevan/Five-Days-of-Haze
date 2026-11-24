@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using FiveDaysOfHaze.Audio;
 using FiveDaysOfHaze.Budgeting;
 using FiveDaysOfHaze.Core;
 using FiveDaysOfHaze.Documents;
+using FiveDaysOfHaze.Environment;
 using FiveDaysOfHaze.Gameplay;
+using FiveDaysOfHaze.Investigation;
 using FiveDaysOfHaze.Meters;
 using FiveDaysOfHaze.Phone;
 using FiveDaysOfHaze.Player;
@@ -39,6 +42,9 @@ namespace FiveDaysOfHaze.UI
         private int lastObjectiveVersion = int.MinValue;
         private DaySummaryView summaryView;
         private OttOverlayView ottView;
+        private InvestigationOverlayView investigationView;
+        private EndingPresentationView endingView;
+        private AudioManager audioManager;
         private SipdRevampView sipdRevamp;
         private MeetingView meetingView;
         private bool ottShown;
@@ -65,8 +71,10 @@ namespace FiveDaysOfHaze.UI
             }
 
             session = gameRoot.Session;
+            audioManager = AudioManager.Attach(transform, Resources.Load<AudioProfile>("OfficeAudioProfile"));
+            WindowAtmosphere.Attach(transform, session);
             documentSystem = new DocumentSystem(session.Bus, session.Meters, session.Clock);
-            phone = new PhoneSystem(session.Bus, session.Meters, session.Clock);
+            phone = new PhoneSystem(session.Bus, session.Meters, session.Clock, session.State);
 
             documentController = gameObject.AddComponent<DocumentDeskController>();
             documentController.Initialize(session.Bus, documentSystem);
@@ -75,16 +83,24 @@ namespace FiveDaysOfHaze.UI
             phoneController.Initialize(session.Bus, phone);
 
             session.Bus.Subscribe<DayEnded>(OnDayEnded);
+            session.Bus.Subscribe<DayStarted>(OnDayStarted);
+            session.Bus.Subscribe<PlayerArrested>(OnPlayerArrested);
+            session.Bus.Subscribe<InspectorArrived>(OnInspectorArrived);
+            session.Bus.Subscribe<InspectorQuestionAsked>(OnInspectorQuestionAsked);
+            session.Bus.Subscribe<InvestigationFinished>(OnInvestigationFinished);
+            session.Bus.Subscribe<EndingResolved>(OnEndingResolved);
             session.Bus.Subscribe<BudgetCommitted>(OnBudgetCommitted);
             session.Bus.Subscribe<BudgetChanged>(OnBudgetChanged);
             session.Bus.Subscribe<MeterMaxed>(OnMeterMaxed);
             session.Bus.Subscribe<MeetingStarted>(OnMeetingStarted);
             monitorShell?.BindBudget(session.Budget);
             monitorShell?.BindBus(session.Bus);
-            sipdRevamp = SipdRevampView.Attach(monitorShell, session, overlaySkin, documentSystem);
+            sipdRevamp = SipdRevampView.Attach(monitorShell, session, overlaySkin, documentSystem, gameRoot);
 
             summaryView = DaySummaryView.Attach(transform, overlaySkin);
             ottView = OttOverlayView.Attach(transform, overlaySkin);
+            investigationView = InvestigationOverlayView.Attach(transform, overlaySkin, AnswerInvestigation);
+            endingView = EndingPresentationView.Attach(transform, overlaySkin, gameRoot, player);
             meetingView = MeetingView.Attach(transform, overlaySkin);
             meetingView.ChoiceRequested += OnMeetingChoice;
             meetingView.CloseRequested += OnMeetingClose;
@@ -104,14 +120,12 @@ namespace FiveDaysOfHaze.UI
 
         private void Start()
         {
-            documentSystem.LoadDay(documents);
-            phone.LoadDay(calls);
+            LoadDayContent(session.Objectives.Config);
             if (session.Objectives.Config != null)
             {
                 session.Meetings.LoadDay(session.Objectives.Config.Meeting);
             }
 
-            documentTotal = documents != null ? documents.Length : 0;
             Refresh();
             sipdRevamp?.RefreshAll();
         }
@@ -124,6 +138,7 @@ namespace FiveDaysOfHaze.UI
             }
 
             session.Meetings.Tick();
+            audioManager?.SetPhoneRinging(phone != null && phone.State == PhoneState.Ringing);
             Refresh();
             UpdateOverlays();
         }
@@ -133,6 +148,12 @@ namespace FiveDaysOfHaze.UI
             if (session != null)
             {
                 session.Bus.Unsubscribe<DayEnded>(OnDayEnded);
+                session.Bus.Unsubscribe<DayStarted>(OnDayStarted);
+                session.Bus.Unsubscribe<PlayerArrested>(OnPlayerArrested);
+                session.Bus.Unsubscribe<InspectorArrived>(OnInspectorArrived);
+                session.Bus.Unsubscribe<InspectorQuestionAsked>(OnInspectorQuestionAsked);
+                session.Bus.Unsubscribe<InvestigationFinished>(OnInvestigationFinished);
+                session.Bus.Unsubscribe<EndingResolved>(OnEndingResolved);
                 session.Bus.Unsubscribe<BudgetCommitted>(OnBudgetCommitted);
                 session.Bus.Unsubscribe<BudgetChanged>(OnBudgetChanged);
                 session.Bus.Unsubscribe<MeterMaxed>(OnMeterMaxed);
@@ -193,6 +214,7 @@ namespace FiveDaysOfHaze.UI
 
             reason ??= documentView != null ? documentView.LastDecisionReason : null;
             documentController.StampApprove(reason);
+            audioManager?.PlayStamp();
             AdvanceAfterStamp();
             return true;
         }
@@ -206,6 +228,7 @@ namespace FiveDaysOfHaze.UI
 
             reason ??= documentView != null ? documentView.LastDecisionReason : null;
             documentController.StampReject(reason);
+            audioManager?.PlayStamp();
             AdvanceAfterStamp();
             return true;
         }
@@ -300,6 +323,69 @@ namespace FiveDaysOfHaze.UI
             session?.Meetings.Close();
             meetingView?.Hide();
             player?.SetModalOverlay(false);
+        }
+
+        private void OnInspectorArrived(InspectorArrived evt)
+        {
+            if (session == null)
+            {
+                return;
+            }
+
+            CloseOverlay();
+            investigationView?.Show(session.Investigation);
+            player?.SetModalOverlay(true);
+        }
+
+        private void OnInspectorQuestionAsked(InspectorQuestionAsked evt)
+        {
+            investigationView?.Show(session != null ? session.Investigation : null);
+            player?.SetModalOverlay(true);
+        }
+
+        private void OnInvestigationFinished(InvestigationFinished evt)
+        {
+            investigationView?.Hide();
+            player?.SetModalOverlay(false);
+        }
+
+        private void AnswerInvestigation(string answerId)
+        {
+            if (session == null || !session.Investigation.Answer(answerId))
+            {
+                Debug.LogWarning("The selected investigation answer could not be applied.", this);
+            }
+        }
+
+        private void OnPlayerArrested(PlayerArrested evt)
+        {
+            BeginOtt(evt.Reason);
+        }
+
+        private void OnEndingResolved(EndingResolved evt)
+        {
+            if (ottShown)
+            {
+                return;
+            }
+
+            investigationView?.Hide();
+            CloseOverlay();
+            endingView?.Show(evt);
+        }
+
+        private void BeginOtt(string reason)
+        {
+            if (ottShown)
+            {
+                return;
+            }
+
+            ottShown = true;
+            session?.Clock.Stop();
+            investigationView?.Hide();
+            CloseOverlay();
+            ottView?.Show(reason, audioManager);
         }
 
         private void AdvanceAfterStamp()
@@ -413,6 +499,18 @@ namespace FiveDaysOfHaze.UI
 
             hud?.Refresh(session.Clock, session.Meters, session.Fire);
             RefreshAgenda();
+            var config = session.Objectives != null ? session.Objectives.Config : null;
+            var hotspotCount = config != null ? config.HotspotCount : 12;
+            audioManager?.SetFireSeverity(WindowAtmosphere.CalculateSeverity(
+                hotspotCount,
+                session.Fire.Containment,
+                session.Fire.ApiTertangani));
+            var investigation = session.Investigation;
+            var threshold = investigation.Definition != null ? investigation.Definition.SuspicionThreshold : 70f;
+            hud?.SetInvestigationWarning(
+                session.Meters.Suspicion,
+                threshold,
+                investigation.IsActive || investigation.ScheduledDay > 0);
 
             if (monitorShell != null)
             {
@@ -540,6 +638,8 @@ namespace FiveDaysOfHaze.UI
                     return IsResolved(all, ObjectiveKind.BudgetMin);
                 case ObjectiveKind.CallResolved:
                     return true;
+                case ObjectiveKind.DocumentStamped:
+                    return true;
                 case ObjectiveKind.DocumentApproved:
                     return IsResolved(all, ObjectiveKind.DocumentCount);
                 default:
@@ -613,20 +713,72 @@ namespace FiveDaysOfHaze.UI
             summaryView?.Show("RINGKASAN HARI " + evt.Day, BuildSummary(evt.Day));
         }
 
-        private void OnMeterMaxed(MeterMaxed evt)
+        private void OnDayStarted(DayStarted evt)
         {
-            if (evt.Type != MeterType.Suspicion || ottShown)
+            if (session == null)
             {
                 return;
             }
 
-            ottShown = true;
-            session?.Clock.Stop();
-            ottView?.Show(
-                "Kecurigaan publik mencapai 100%.\n\n" +
-                "Inspektorat menemukan aliran dana yang tidak wajar di meja Anda. " +
-                "Operasi tangkap tangan dilakukan sore ini.\n\n" +
-                "Demo berakhir. Muat ulang hari untuk mencoba jalur lain.");
+            var config = session.Objectives.Config;
+            LoadDayContent(config);
+            CloseOverlay();
+            documentOpen = false;
+            phoneOpen = false;
+            if (session.Investigation.IsActive)
+            {
+                investigationView?.Show(session.Investigation);
+                player?.SetModalOverlay(true);
+            }
+
+            sipdRevamp?.RefreshAll();
+            Refresh();
+        }
+
+        private void LoadDayContent(DayConfig config)
+        {
+            var dayDocuments = config != null ? ToArray(config.Documents) : documents;
+            var dayCalls = config != null ? ToArray(config.Calls) : calls;
+
+            if (config != null && config.Day == 1 && dayDocuments.Length == 0)
+            {
+                dayDocuments = documents;
+            }
+
+            if (config != null && config.Day == 1 && dayCalls.Length == 0)
+            {
+                dayCalls = calls;
+            }
+
+            documentSystem.LoadDay(dayDocuments ?? Array.Empty<DocumentDefinition>());
+            phone.LoadDay(dayCalls ?? Array.Empty<PhoneCallDefinition>());
+            documentTotal = dayDocuments != null ? dayDocuments.Length : 0;
+        }
+
+        private static T[] ToArray<T>(IReadOnlyList<T> items)
+        {
+            if (items == null || items.Count == 0)
+            {
+                return Array.Empty<T>();
+            }
+
+            var result = new T[items.Count];
+            for (var i = 0; i < items.Count; i++)
+            {
+                result[i] = items[i];
+            }
+
+            return result;
+        }
+
+        private void OnMeterMaxed(MeterMaxed evt)
+        {
+            if (evt.Type != MeterType.Suspicion)
+            {
+                return;
+            }
+
+            BeginOtt("Kecurigaan publik mencapai 100%. Inspektorat menemukan aliran dana yang tidak wajar dan memulai Operasi Tangkap Tangan.");
         }
 
         private string BuildSummary(int day)

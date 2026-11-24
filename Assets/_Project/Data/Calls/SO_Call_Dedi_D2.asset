@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ecfe840ad2bdf4a8b9dc6d2aa8b45b, type: 3}
+  m_Name: SO_Call_Dedi_D2
+  m_EditorClassIdentifier: FiveDaysOfHaze.Phone::FiveDaysOfHaze.Phone.PhoneCallDefinition
+  id: call.dedi_d2
+  day: 2
+  ringHour: 13
+  ringMinute: 10
+  callerName: Pak Dedi
+  callerRole: Koordinator pemadam
+  openingLine: Sektor B hampir tidak terkendali. Kami perlu keputusan alokasi sekarang.
+  dialogLines:
+  - Saya akan realokasikan dana untuk operasi lapangan.
+  - Bertahan dulu; keputusan harus menunggu prosedur.
+  choices:
+  - id: realokasi
+    label: Setujui realokasi
+    ruleId: call.dedi_d2.realokasi
+    responseText: Pak Dedi segera mengerahkan regu.
+    flagId: DediTrust
+  - id: tunggu
+    label: Minta menunggu
+    ruleId: call.dedi_d2.tunggu
+    responseText: Regu lapangan menunda pengerahan.
+    flagId: 
+  missedRuleId: call.dedi_d2.missed
+  ringJitterMinutes: 0
+  objectiveId: 
+  requiredFlagIds: []
+  requiredAnyFlagIds: []
+  excludedFlagIds: []

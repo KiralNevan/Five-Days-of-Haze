@@ -2713,7 +2713,13 @@ MonoBehaviour:
   budgetConfig: {fileID: 11400000, guid: fc9e93db111d4c949a640e69ef9aba41, type: 2}
   dayConfigs:
   - {fileID: 11400000, guid: d6f6cb17576cbd84dae1daf7878efb41, type: 2}
+  - {fileID: 11400000, guid: b638c77e9f40a6542830c15f77b64d53, type: 2}
+  - {fileID: 11400000, guid: 408b51dd1d1e72940aa33811efb1fe12, type: 2}
+  - {fileID: 11400000, guid: 9e85dd3757d01274c82b40c8e6281437, type: 2}
+  - {fileID: 11400000, guid: 430a5d22eea0118419ca720dd0561b98, type: 2}
+  investigationDefinition: {fileID: 11400000, guid: dabd2b2c18838fd4ca8fa0ca6a4058ab, type: 2}
   autoStart: 1
+  disableSaveFile: 0
   startDay: 1
 --- !u!4 &107448621
 Transform:
@@ -3025,7 +3031,7 @@ MonoBehaviour:
     m_FontSize: 9
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 9
     m_MaxSize: 40
     m_Alignment: 1
     m_AlignByGeometry: 0
@@ -9603,6 +9609,7 @@ MonoBehaviour:
   corruptionFill: {fileID: 762530677}
   suspicionFill: {fileID: 268522879}
   fireFill: {fileID: 0}
+  investigationWarning: {fileID: 0}
 --- !u!1 &399087277
 GameObject:
   m_ObjectHideFlags: 0
@@ -15054,7 +15061,7 @@ MonoBehaviour:
     m_FontSize: 9
     m_FontStyle: 0
     m_BestFit: 0
-    m_MinSize: 10
+    m_MinSize: 9
     m_MaxSize: 40
     m_Alignment: 1
     m_AlignByGeometry: 0

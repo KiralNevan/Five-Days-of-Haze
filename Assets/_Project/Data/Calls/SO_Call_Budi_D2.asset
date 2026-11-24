@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ecfe840ad2bdf4a8b9dc6d2aa8b45b, type: 3}
+  m_Name: SO_Call_Budi_D2
+  m_EditorClassIdentifier: FiveDaysOfHaze.Phone::FiveDaysOfHaze.Phone.PhoneCallDefinition
+  id: call.budi_d2
+  day: 2
+  ringHour: 16
+  ringMinute: 0
+  callerName: Budi Santoso
+  callerRole: Perantara vendor
+  openingLine: Ada Rp 500 juta dan sebuah koper kalau memo segel ini disetujui.
+  dialogLines:
+  - Terima tawaran itu.
+  - Tolak tawaran dan akhiri kerja sama.
+  - Rekam percakapan dan simpan buktinya.
+  choices:
+  - id: terima
+    label: Terima koper
+    ruleId: call.budi_d2.terima
+    responseText: Koper diletakkan di ruang Anda.
+    flagId: KoperDiterima
+  - id: tolak
+    label: Tolak tawaran
+    ruleId: call.budi_d2.tolak
+    responseText: Budi memperingatkan bahwa tawaran berikutnya lebih besar.
+    flagId: BudiRejected_D2
+  - id: rekam
+    label: Rekam percakapan
+    ruleId: call.budi_d2.rekam
+    responseText: Rekaman tersimpan; Budi mulai curiga.
+    flagId: BuktiRekaman
+  missedRuleId: call.budi_d2.missed
+  ringJitterMinutes: 0
+  objectiveId: 
+  requiredFlagIds: []
+  requiredAnyFlagIds: []
+  excludedFlagIds: []

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10107530aa11e28429e58a098b60032b, type: 3}
+  m_Name: SO_Document_Consultant_D2
+  m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.DocumentDefinition
+  id: doc.konsultan_d2
+  title: Kuitansi Konsultan Fiktif
+  type: 1
+  bodyText: Tagihan kajian pemetaan yang tidak memiliki laporan, daftar tenaga ahli,
+    atau bukti pekerjaan.
+  amountRupiah: 450000000
+  approveRuleId: doc.konsultan_d2.approve
+  rejectRuleId: doc.konsultan_d2.reject
+  approveFlagId: 
+  rejectFlagId: 
+  consequenceOnApprove: Mengesahkan tagihan kajian tanpa hasil kerja.
+  consequenceOnReject: Menolak tagihan dan meminta bukti pekerjaan.
+  availableMinute: 870

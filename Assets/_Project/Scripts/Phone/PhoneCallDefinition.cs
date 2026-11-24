@@ -1,4 +1,5 @@
 using UnityEngine;
+using FiveDaysOfHaze.Core;
 
 namespace FiveDaysOfHaze.Phone
 {
@@ -16,6 +17,10 @@ namespace FiveDaysOfHaze.Phone
         [SerializeField] private CallChoice[] choices = new CallChoice[0];
         [SerializeField] private string missedRuleId;
         [SerializeField] private int ringJitterMinutes;
+        [SerializeField] private string objectiveId;
+        [SerializeField] private string[] requiredFlagIds = new string[0];
+        [SerializeField] private string[] requiredAnyFlagIds = new string[0];
+        [SerializeField] private string[] excludedFlagIds = new string[0];
 
         public string Id => id;
 
@@ -38,6 +43,8 @@ namespace FiveDaysOfHaze.Phone
         public string MissedRuleId => missedRuleId;
 
         public int RingJitterMinutes => ringJitterMinutes;
+
+        public string ObjectiveId => string.IsNullOrEmpty(objectiveId) ? id : objectiveId;
 
         public bool TryGetChoice(string choiceId, out CallChoice choice)
         {
@@ -68,7 +75,11 @@ namespace FiveDaysOfHaze.Phone
             string[] lines,
             CallChoice[] callChoices,
             string missedRule,
-            int jitterMinutes = 0)
+            int jitterMinutes = 0,
+            string callObjectiveId = null,
+            string[] requiredFlags = null,
+            string[] requiredAnyFlags = null,
+            string[] excludedFlags = null)
         {
             id = callId;
             day = callDay;
@@ -81,6 +92,54 @@ namespace FiveDaysOfHaze.Phone
             choices = callChoices ?? new CallChoice[0];
             missedRuleId = missedRule;
             ringJitterMinutes = Mathf.Max(0, jitterMinutes);
+            objectiveId = callObjectiveId;
+            requiredFlagIds = requiredFlags ?? new string[0];
+            requiredAnyFlagIds = requiredAnyFlags ?? new string[0];
+            excludedFlagIds = excludedFlags ?? new string[0];
+        }
+
+        public bool IsAvailable(GameState state)
+        {
+            if (state == null)
+            {
+                throw new System.ArgumentNullException(nameof(state));
+            }
+
+            for (var i = 0; requiredFlagIds != null && i < requiredFlagIds.Length; i++)
+            {
+                if (!state.HasFlag(requiredFlagIds[i]))
+                {
+                    return false;
+                }
+            }
+
+            if (requiredAnyFlagIds != null && requiredAnyFlagIds.Length > 0)
+            {
+                var hasRequiredFlag = false;
+                for (var i = 0; i < requiredAnyFlagIds.Length; i++)
+                {
+                    if (state.HasFlag(requiredAnyFlagIds[i]))
+                    {
+                        hasRequiredFlag = true;
+                        break;
+                    }
+                }
+
+                if (!hasRequiredFlag)
+                {
+                    return false;
+                }
+            }
+
+            for (var i = 0; excludedFlagIds != null && i < excludedFlagIds.Length; i++)
+            {
+                if (state.HasFlag(excludedFlagIds[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
     }
 }

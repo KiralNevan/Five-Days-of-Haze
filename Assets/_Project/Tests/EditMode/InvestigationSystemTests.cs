@@ -189,6 +189,22 @@ namespace FiveDaysOfHaze.Tests
         }
 
         [Test]
+        public void ReachingMaximumDuringInterrogation_ArrestsOnlyOnce()
+        {
+            ScheduleFromDayOne(95f);
+            _clock.StartDay(2);
+
+            var arrested = 0;
+            _bus.Subscribe<PlayerArrested>(_ => arrested++);
+
+            Assert.IsTrue(_system.Answer("q1.wrong"));
+            Assert.AreEqual(100f, _meters.Suspicion);
+            Assert.AreEqual(1, arrested);
+            Assert.IsTrue(_system.IsArrested);
+            Assert.IsFalse(_system.IsActive);
+        }
+
+        [Test]
         public void LastQuestion_FinishesAndResumesClock()
         {
             Object.DestroyImmediate(_definition);

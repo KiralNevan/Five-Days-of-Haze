@@ -91,14 +91,21 @@ namespace FiveDaysOfHaze.UI
 
         private MonitorShell _shell;
         private GameSession _session;
+        private GameRoot _gameRoot;
         private OverlaySkin _skin;
         private DocumentSystem _documents;
+        private RectTransform _hotspotPanel;
+        private RectTransform _archivePanel;
+        private RectTransform _reportPanel;
+        private Texture2D _mapTexture;
+        private Sprite _mapSprite;
         private Font _body;
         private Font _bold;
         private Sprite _circle;
         private Sprite _panelSprite;
         private Sprite _buttonSprite;
         private bool _built;
+        private int _presentationDay = int.MinValue;
 
         private readonly List<HotspotRegionState> _regions = new List<HotspotRegionState>();
         private readonly List<ArchiveDayData> _archiveDays = new List<ArchiveDayData>();
@@ -175,7 +182,12 @@ namespace FiveDaysOfHaze.UI
             public Text Placeholder;
         }
 
-        public static SipdRevampView Attach(MonitorShell shell, GameSession session, OverlaySkin skin, DocumentSystem documents)
+        public static SipdRevampView Attach(
+            MonitorShell shell,
+            GameSession session,
+            OverlaySkin skin,
+            DocumentSystem documents,
+            GameRoot gameRoot)
         {
             if (shell == null)
             {
@@ -190,6 +202,7 @@ namespace FiveDaysOfHaze.UI
 
             view._shell = shell;
             view._session = session;
+            view._gameRoot = gameRoot;
             view._skin = skin;
             view._documents = documents;
             return view;
@@ -204,6 +217,7 @@ namespace FiveDaysOfHaze.UI
         private void OnDestroy()
         {
             UnhookAllocationEvents();
+            ReleaseMapTexture();
         }
 
         private void Build()
@@ -222,10 +236,7 @@ namespace FiveDaysOfHaze.UI
             _buttonSprite = _skin != null ? _skin.button : null;
             _circle = CreateCircleSprite(72);
 
-            _regions.AddRange(SipdDemoData.CreateHotspots());
-            _archiveDays.AddRange(SipdDemoData.CreateArchive());
-            _claims.AddRange(SipdDemoData.CreateClaims());
-
+            RefreshDayData();
             UpdateChrome();
 
             Transform terminal = FindTerminal();
@@ -235,9 +246,63 @@ namespace FiveDaysOfHaze.UI
             }
 
             BuildAllocation(FindPanel(terminal, "Table_Panel"), FindPanel(terminal, "Summary_Panel"));
-            BuildHotspot(FindPanel(terminal, "TabPanel_Hotspot"));
-            BuildArchive(FindPanel(terminal, "TabPanel_Realisasi"));
-            BuildReport(FindPanel(terminal, "TabPanel_Pengajuan"));
+            _hotspotPanel = FindPanel(terminal, "TabPanel_Hotspot");
+            _archivePanel = FindPanel(terminal, "TabPanel_Realisasi");
+            _reportPanel = FindPanel(terminal, "TabPanel_Pengajuan");
+            BuildHotspot(_hotspotPanel);
+            BuildArchive(_archivePanel);
+            BuildReport(_reportPanel);
+        }
+
+        private void RefreshDayData()
+        {
+            var day = _session != null ? _session.Clock.Day : 1;
+            if (_presentationDay == day)
+            {
+                return;
+            }
+
+            _presentationDay = day;
+            _regions.Clear();
+            _archiveDays.Clear();
+            var config = _session != null && _session.Objectives != null
+                ? _session.Objectives.Config
+                : null;
+            _regions.AddRange(SipdDemoData.CreateHotspots(config != null ? config.HotspotRegions : null));
+            _archiveDays.AddRange(SipdDemoData.CreateArchive(
+                day,
+                dayNumber => _gameRoot != null ? _gameRoot.GetDayConfig(dayNumber) : null));
+            _claims.Clear();
+            _claims.AddRange(SipdDemoData.CreateClaims(config));
+        }
+
+        public void RefreshCampaignDay()
+        {
+            if (_session == null || _presentationDay == _session.Clock.Day)
+            {
+                return;
+            }
+
+            RefreshDayData();
+            _priorities.Clear();
+            _predictionLocked = false;
+            if (_hotspotPanel != null)
+            {
+                BuildHotspot(_hotspotPanel);
+            }
+
+            if (_archivePanel != null)
+            {
+                BuildArchive(_archivePanel);
+            }
+
+            if (_reportPanel != null)
+            {
+                BuildReport(_reportPanel);
+            }
+
+            ResetDailyReport();
+            RefreshKpi();
         }
 
         private void UpdateChrome()
@@ -274,6 +339,42 @@ namespace FiveDaysOfHaze.UI
             }
 
             RefreshKpi();
+        }
+
+        private void ResetDailyReport()
+        {
+            _reportSubmitted = false;
+            if (_reportSubmit != null)
+            {
+                _reportSubmit.interactable = true;
+            }
+
+            if (_reportSubmitLabel != null)
+            {
+                _reportSubmitLabel.text = "KIRIM LAPORAN";
+            }
+
+            if (_reportStatus != null)
+            {
+                _reportStatus.text = "Belum dikirim. Lengkapi 6 isian manual.";
+                _reportStatus.color = Muted;
+            }
+
+            if (_reportSummary != null)
+            {
+                _reportSummary.text = "Status: draf belum dikirim.\nData laporan mengikuti kondisi hari aktif.";
+                _reportSummary.color = Muted;
+            }
+
+            for (var i = 0; i < _claimInputs.Count; i++)
+            {
+                if (_claimInputs[i].Field != null)
+                {
+                    _claimInputs[i].Field.text = string.Empty;
+                }
+            }
+
+            RefreshReportInputs();
         }
 
         private void HookAllocationEvents()
@@ -330,12 +431,14 @@ namespace FiveDaysOfHaze.UI
 
         private void OnDayStarted(DayStarted evt)
         {
+            RefreshCampaignDay();
             RefreshAllocation();
             RefreshKpi();
         }
 
         public void RefreshAll()
         {
+            RefreshCampaignDay();
             RefreshAllocation();
             RefreshKpi();
         }
@@ -848,6 +951,8 @@ namespace FiveDaysOfHaze.UI
             }
 
             Clear(panel);
+            _markers.Clear();
+            _selectedRegion = null;
             var root = NewRect(panel, "Hotspot_Content");
             Stretch(root, 12f, 12f, 12f, 12f);
 
@@ -858,9 +963,10 @@ namespace FiveDaysOfHaze.UI
             var mapFrame = NewRect(mapCard.transform, "Map_Frame");
             TopLeft(mapFrame, 12f, -12f, 380f, 394f);
 
-            var mapTexture = BuildMapTexture(512, _regions);
-            var mapSprite = Sprite.Create(mapTexture, new Rect(0f, 0f, mapTexture.width, mapTexture.height), new Vector2(0.5f, 0.5f), 100f);
-            var mapImage = NewImage(mapFrame, "Map_Texture", Color.white, mapSprite);
+            ReleaseMapTexture();
+            _mapTexture = BuildMapTexture(512, _regions);
+            _mapSprite = Sprite.Create(_mapTexture, new Rect(0f, 0f, _mapTexture.width, _mapTexture.height), new Vector2(0.5f, 0.5f), 100f);
+            var mapImage = NewImage(mapFrame, "Map_Texture", Color.white, _mapSprite);
             Stretch(mapImage.rectTransform, 0f, 0f, 0f, 0f);
             mapImage.raycastTarget = false;
             mapImage.preserveAspect = true;
@@ -870,7 +976,8 @@ namespace FiveDaysOfHaze.UI
             TopLeft(mapTitle.rectTransform, 12f, -10f, 280f, 24f);
             mapTitle.raycastTarget = false;
 
-            var mapNote = NewText(mapFrame, "Map_Note", "Sumber: satelit simulasi  •  09:45 WIB", 10, Muted, TextAnchor.LowerLeft, false);
+            var minute = _session != null ? _session.Clock.Hour * 60 + _session.Clock.Minute : 585;
+            var mapNote = NewText(mapFrame, "Map_Note", "Sumber: satelit simulasi  •  HARI " + (_session != null ? _session.Clock.Day : 1) + "  •  " + FormatTime(minute) + " WIB", 10, Muted, TextAnchor.LowerLeft, false);
             TopLeft(mapNote.rectTransform, 12f, -366f, 350f, 20f);
 
             for (var i = 0; i < _regions.Count; i++)
@@ -1159,7 +1266,8 @@ namespace FiveDaysOfHaze.UI
 
             return
                 "SEBARAN TITIK PANAS\n" +
-                "Kalimantan Tengah  •  17 Nov 2026\n\n" +
+                "Kalimantan Tengah  •  HARI " + (_session != null ? _session.Clock.Day : 1) + "\n" +
+                "Kualitas udara: " + (_session != null && _session.Objectives.Config != null ? _session.Objectives.Config.AirQuality : "Sedang") + "\n\n" +
                 "Total " + total + " titik  •  " + critical + " kritis\n\n" +
                 "<color=#C93824>■</color>  Kritis / gambut\n" +
                 "<color=#DB6E22>■</color>  Tinggi\n" +
@@ -1178,6 +1286,9 @@ namespace FiveDaysOfHaze.UI
             }
 
             Clear(panel);
+            _dayButtons.Clear();
+            _reportButtons.Clear();
+            _sectionTabs.Clear();
             var root = NewRect(panel, "Archive_Content");
             Stretch(root, 12f, 12f, 12f, 12f);
 
@@ -1192,14 +1303,16 @@ namespace FiveDaysOfHaze.UI
             TopLeft(leftTitle.rectTransform, 14f, 0f, 272f, 34f);
 
             var dayRoot = NewRect(left.transform, "Archive_Days");
-            TopLeft(dayRoot, 14f, -44f, 272f, 30f);
+            TopLeft(dayRoot, 14f, -44f, 272f, 58f);
 
             for (var i = 0; i < _archiveDays.Count; i++)
             {
                 var index = i;
                 var day = _archiveDays[i];
                 var dayButton = NewButton(dayRoot, "Archive_Day_" + i, day.Label, i == 0 ? NavyButton : Card, i == 0 ? Color.white : Ink, () => SelectDay(index));
-                TopLeft((RectTransform)dayButton.transform, i * 72f, 0f, 64f, 28f);
+                var column = i % 3;
+                var row = i / 3;
+                TopLeft((RectTransform)dayButton.transform, column * 88f, -row * 30f, 82f, 26f);
                 var dayOutline = dayButton.gameObject.AddComponent<Outline>();
                 dayOutline.effectColor = Line;
                 dayOutline.effectDistance = new Vector2(1f, -1f);
@@ -1212,7 +1325,7 @@ namespace FiveDaysOfHaze.UI
             }
 
             _reportListRoot = NewRect(left.transform, "Archive_ReportList");
-            TopLeft(_reportListRoot, 14f, -82f, 272f, 324f);
+            TopLeft(_reportListRoot, 14f, -110f, 272f, 296f);
 
             var right = NewPanel(root, "Archive_Right", Card);
             TopLeft(right.rectTransform, 312f, 0f, 1096f, 418f);
@@ -1415,6 +1528,8 @@ namespace FiveDaysOfHaze.UI
             }
 
             Clear(panel);
+            _claimInputs.Clear();
+            _reportSubmitted = false;
             var root = NewRect(panel, "Report_Content");
             Stretch(root, 12f, 12f, 12f, 12f);
 
@@ -1800,6 +1915,21 @@ namespace FiveDaysOfHaze.UI
             texture.SetPixels32(pixels);
             texture.Apply(false, false);
             return texture;
+        }
+
+        private void ReleaseMapTexture()
+        {
+            if (_mapSprite != null)
+            {
+                Destroy(_mapSprite);
+                _mapSprite = null;
+            }
+
+            if (_mapTexture != null)
+            {
+                Destroy(_mapTexture);
+                _mapTexture = null;
+            }
         }
 
         private static Color32 HeatColor(int intensity)

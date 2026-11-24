@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10107530aa11e28429e58a098b60032b, type: 3}
+  m_Name: SO_Document_Scapegoat_D3
+  m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.DocumentDefinition
+  id: doc.kambing_d3
+  title: Berkas Penyerahan CV Cahaya
+  type: 0
+  bodyText: Berkas pengaduan terhadap CV Cahaya Logistik. Menyerahkannya akan meredakan
+    tekanan, tetapi belum tentu mengungkap seluruh jaringan.
+  amountRupiah: 0
+  approveRuleId: doc.kambing_d3.approve
+  rejectRuleId: doc.kambing_d3.reject
+  approveFlagId: KambingHitam
+  rejectFlagId: VendorSelamat
+  consequenceOnApprove: Menyerahkan CV Cahaya sebagai pihak yang bertanggung jawab.
+  consequenceOnReject: Menolak menjadikan vendor sebagai kambing hitam.
+  availableMinute: 870

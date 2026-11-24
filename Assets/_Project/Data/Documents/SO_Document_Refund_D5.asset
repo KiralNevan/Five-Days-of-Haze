@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10107530aa11e28429e58a098b60032b, type: 3}
+  m_Name: SO_Document_Refund_D5
+  m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.DocumentDefinition
+  id: doc.pengembalian_d5
+  title: Berkas Pengembalian Dana
+  type: 0
+  bodyText: Instruksi mengembalikan dana yang tidak terserap ke kas negara.
+  amountRupiah: 1500000000
+  approveRuleId: doc.pengembalian_d5.approve
+  rejectRuleId: doc.pengembalian_d5.reject
+  approveFlagId: DanaDikembalikan
+  rejectFlagId: 
+  consequenceOnApprove: Mengembalikan sisa dana.
+  consequenceOnReject: Menahan dana yang tersisa.
+  availableMinute: 870

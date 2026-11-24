@@ -254,6 +254,15 @@ namespace FiveDaysOfHaze.Gameplay
 
                         break;
 
+                    case ObjectiveKind.DocumentStamped:
+                        if (string.IsNullOrEmpty(definition.TargetId) ||
+                            string.Equals(definition.TargetId, evt.DocumentId, StringComparison.Ordinal))
+                        {
+                            Complete(status);
+                        }
+
+                        break;
+
                     case ObjectiveKind.DocumentApproved:
                         if (string.Equals(definition.TargetId, evt.DocumentId, StringComparison.Ordinal))
                         {
@@ -297,7 +306,7 @@ namespace FiveDaysOfHaze.Gameplay
                     continue;
                 }
 
-                if (string.Equals(status.Definition.TargetId, evt.CallId, StringComparison.Ordinal))
+                if (string.Equals(status.Definition.TargetId, evt.ObjectiveId, StringComparison.Ordinal))
                 {
                     Complete(status);
                 }

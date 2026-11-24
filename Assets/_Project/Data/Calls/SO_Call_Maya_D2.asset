@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ecfe840ad2bdf4a8b9dc6d2aa8b45b, type: 3}
+  m_Name: SO_Call_Maya_D2
+  m_EditorClassIdentifier: FiveDaysOfHaze.Phone::FiveDaysOfHaze.Phone.PhoneCallDefinition
+  id: call.maya_d2
+  day: 2
+  ringHour: 11
+  ringMinute: 20
+  callerName: Maya
+  callerRole: Jurnalis investigasi
+  openingLine: Saya ingin memastikan apakah kantor Anda menerima memo pembatalan
+    segel.
+  dialogLines:
+  - Saya akan menjelaskan dokumen dan prosesnya secara terbuka.
+  - Saya belum bisa berkomentar sebelum memeriksa berkas.
+  - Tidak ada yang perlu Anda ketahui.
+  choices:
+  - id: transparan
+    label: Jawab transparan
+    ruleId: call.maya_d2.transparan
+    responseText: Maya meminta salinan bukti.
+    flagId: MayaTrust
+  - id: defensif
+    label: Jawab defensif
+    ruleId: call.maya_d2.defensif
+    responseText: Maya mencatat perubahan sikap Anda.
+    flagId: 
+  - id: tutup
+    label: Tutup telepon
+    ruleId: call.maya_d2.tutup
+    responseText: Maya menerbitkan pertanyaan tanpa jawaban.
+    flagId: 
+  missedRuleId: call.maya_d2.missed
+  ringJitterMinutes: 0
+  objectiveId: 
+  requiredFlagIds: []
+  requiredAnyFlagIds: []
+  excludedFlagIds: []

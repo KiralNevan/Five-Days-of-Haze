@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ecfe840ad2bdf4a8b9dc6d2aa8b45b, type: 3}
+  m_Name: SO_Call_Sari_D3
+  m_EditorClassIdentifier: FiveDaysOfHaze.Phone::FiveDaysOfHaze.Phone.PhoneCallDefinition
+  id: call.sari_d3
+  day: 3
+  ringHour: 9
+  ringMinute: 50
+  callerName: dr. Sari
+  callerRole: Dokter RS darurat
+  openingLine: Pasien ISPA bertambah dan persediaan oksigen hampir habis.
+  dialogLines:
+  - Kirim dana penuh untuk oksigen.
+  - Kirim sebagian dana dan cari persediaan tambahan.
+  - Saya tidak dapat membantu rumah sakit.
+  choices:
+  - id: penuh
+    label: Kirim dana penuh
+    ruleId: call.sari_d3.penuh
+    responseText: RS mengonfirmasi pengiriman tabung.
+    flagId: OksigenDikirim
+  - id: sebagian
+    label: Kirim sebagian
+    ruleId: call.sari_d3.sebagian
+    responseText: RS harus membatasi pelayanan.
+    flagId: 
+  - id: tolak
+    label: Tolak permintaan
+    ruleId: call.sari_d3.tolak
+    responseText: dr. Sari menutup telepon dengan kecewa.
+    flagId: RSDiabaikan
+  missedRuleId: call.sari_d3.missed
+  ringJitterMinutes: 0
+  objectiveId: 
+  requiredFlagIds: []
+  requiredAnyFlagIds: []
+  excludedFlagIds: []

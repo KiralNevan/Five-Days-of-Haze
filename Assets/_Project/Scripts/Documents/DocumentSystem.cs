@@ -81,6 +81,12 @@ namespace FiveDaysOfHaze.Documents
             var applied = !string.IsNullOrEmpty(ruleId) && _meters.Apply(ruleId);
 
             _bus.Publish(new DocumentStamped(document.Id, approve, reason));
+            var flagId = document.FlagIdFor(approve);
+            if (!string.IsNullOrEmpty(flagId))
+            {
+                _bus.Publish(new FlagChanged(flagId, true));
+            }
+
             _queue.Advance();
             Current = null;
 

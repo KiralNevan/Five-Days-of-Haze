@@ -34,15 +34,39 @@ namespace FiveDaysOfHaze.Gameplay
 
             if (keyboard.f6Key.wasPressedThisFrame)
             {
-                root.AdvanceDay();
+                if (control)
+                {
+                    session.Meters.Set(MeterType.Corruption, 50f, "demo.corruption");
+                }
+                else
+                {
+                    root.AdvanceDay();
+                }
             }
             else if (keyboard.f7Key.wasPressedThisFrame)
             {
-                CycleMeters(session);
+                if (control)
+                {
+                    session.Meters.Set(MeterType.Suspicion, 95f, "demo.suspicion");
+                }
+                else
+                {
+                    CycleMeters(session);
+                }
             }
             else if (keyboard.f8Key.wasPressedThisFrame)
             {
-                CycleEnding(root);
+                if (control)
+                {
+                    if (session.Clock.IsRunning)
+                    {
+                        session.Clock.SetMinuteOfDay((int)session.Clock.MinuteOfDay + 15);
+                    }
+                }
+                else
+                {
+                    CycleEnding(root);
+                }
             }
             else if (keyboard.f9Key.wasPressedThisFrame)
             {

@@ -191,13 +191,12 @@ namespace FiveDaysOfHaze.Investigation
 
         private void OnMeterMaxed(MeterMaxed evt)
         {
-            if (!IsActive)
+            if (!IsActive || evt.Type != MeterType.Suspicion)
             {
                 return;
             }
 
-            IsActive = false;
-            ScheduledDay = 0;
+            Arrest("Kecurigaan mencapai 100% saat interogasi.");
         }
 
         private void AskCurrentQuestion()
@@ -217,6 +216,11 @@ namespace FiveDaysOfHaze.Investigation
 
         private void Arrest(string reason)
         {
+            if (IsArrested)
+            {
+                return;
+            }
+
             IsActive = false;
             IsArrested = true;
             ScheduledDay = 0;

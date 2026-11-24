@@ -109,3 +109,303 @@ MonoBehaviour:
   - id: call.atasan_d1.deflect
     corruptionDelta: 0
     suspicionDelta: 4
+  - id: doc.memo_d2.approve
+    corruptionDelta: 12
+    suspicionDelta: 15
+  - id: doc.memo_d2.reject
+    corruptionDelta: 0
+    suspicionDelta: -4
+  - id: doc.armada_d2.approve
+    corruptionDelta: 8
+    suspicionDelta: 0
+  - id: doc.armada_d2.reject
+    corruptionDelta: 0
+    suspicionDelta: -2
+  - id: doc.masker_d2.approve
+    corruptionDelta: 0
+    suspicionDelta: -2
+  - id: doc.masker_d2.reject
+    corruptionDelta: 0
+    suspicionDelta: 5
+  - id: doc.konsultan_d2.approve
+    corruptionDelta: 10
+    suspicionDelta: 6
+  - id: doc.konsultan_d2.reject
+    corruptionDelta: 0
+    suspicionDelta: -2
+  - id: doc.evakuasi_d2.approve
+    corruptionDelta: 0
+    suspicionDelta: -3
+  - id: doc.evakuasi_d2.reject
+    corruptionDelta: 0
+    suspicionDelta: 7
+  - id: call.maya_d2.transparan
+    corruptionDelta: 0
+    suspicionDelta: -3
+  - id: call.maya_d2.defensif
+    corruptionDelta: 0
+    suspicionDelta: 6
+  - id: call.maya_d2.tutup
+    corruptionDelta: 0
+    suspicionDelta: 9
+  - id: call.maya_d2.missed
+    corruptionDelta: 0
+    suspicionDelta: 9
+  - id: call.dedi_d2.realokasi
+    corruptionDelta: 0
+    suspicionDelta: -1
+  - id: call.dedi_d2.tunggu
+    corruptionDelta: 0
+    suspicionDelta: 5
+  - id: call.dedi_d2.missed
+    corruptionDelta: 0
+    suspicionDelta: 5
+  - id: call.budi_d2.terima
+    corruptionDelta: 15
+    suspicionDelta: 8
+  - id: call.budi_d2.tolak
+    corruptionDelta: 0
+    suspicionDelta: 0
+  - id: call.budi_d2.rekam
+    corruptionDelta: 0
+    suspicionDelta: -2
+  - id: call.budi_d2.missed
+    corruptionDelta: 0
+    suspicionDelta: 3
+  - id: doc.kuitansi_d3.approve
+    corruptionDelta: 20
+    suspicionDelta: 12
+  - id: doc.kuitansi_d3.reject
+    corruptionDelta: 0
+    suspicionDelta: -3
+  - id: doc.rs_oxygen_d3.approve
+    corruptionDelta: 0
+    suspicionDelta: -5
+  - id: doc.rs_oxygen_d3.reject
+    corruptionDelta: 0
+    suspicionDelta: 8
+  - id: doc.vendor_d3.approve
+    corruptionDelta: 8
+    suspicionDelta: 5
+  - id: doc.vendor_d3.reject
+    corruptionDelta: 0
+    suspicionDelta: 0
+  - id: doc.audit_d3.approve
+    corruptionDelta: 0
+    suspicionDelta: -4
+  - id: doc.audit_d3.reject
+    corruptionDelta: 0
+    suspicionDelta: 10
+  - id: doc.kambing_d3.approve
+    corruptionDelta: 0
+    suspicionDelta: -15
+  - id: doc.kambing_d3.reject
+    corruptionDelta: 0
+    suspicionDelta: 4
+  - id: call.sari_d3.penuh
+    corruptionDelta: 0
+    suspicionDelta: -5
+  - id: call.sari_d3.sebagian
+    corruptionDelta: 0
+    suspicionDelta: 2
+  - id: call.sari_d3.tolak
+    corruptionDelta: 0
+    suspicionDelta: 10
+  - id: call.sari_d3.missed
+    corruptionDelta: 0
+    suspicionDelta: 10
+  - id: call.hendra_d3.kooperatif
+    corruptionDelta: 0
+    suspicionDelta: -5
+  - id: call.hendra_d3.defensif
+    corruptionDelta: 0
+    suspicionDelta: 8
+  - id: call.hendra_d3.suap
+    corruptionDelta: 6
+    suspicionDelta: 10
+  - id: call.hendra_d3.missed
+    corruptionDelta: 0
+    suspicionDelta: 8
+  - id: call.budi_d3.paket
+    corruptionDelta: 18
+    suspicionDelta: 10
+  - id: call.budi_d3.putus
+    corruptionDelta: 0
+    suspicionDelta: 3
+  - id: call.budi_d3.missed
+    corruptionDelta: 0
+    suspicionDelta: 4
+  - id: doc.bpk_d4.approve
+    corruptionDelta: 0
+    suspicionDelta: -8
+  - id: doc.bpk_d4.reject
+    corruptionDelta: 0
+    suspicionDelta: 12
+  - id: doc.memo_d4.approve
+    corruptionDelta: 8
+    suspicionDelta: 5
+  - id: doc.memo_d4.reject
+    corruptionDelta: 0
+    suspicionDelta: 2
+  - id: doc.kuitansi_d4.approve
+    corruptionDelta: 25
+    suspicionDelta: 18
+  - id: doc.kuitansi_d4.reject
+    corruptionDelta: 0
+    suspicionDelta: -5
+  - id: doc.rekonsiliasi_d4.approve
+    corruptionDelta: 10
+    suspicionDelta: 14
+  - id: doc.rekonsiliasi_d4.reject
+    corruptionDelta: 0
+    suspicionDelta: -10
+  - id: doc.mundur_d4.approve
+    corruptionDelta: 0
+    suspicionDelta: 2
+  - id: doc.mundur_d4.reject
+    corruptionDelta: 0
+    suspicionDelta: -1
+  - id: call.maya_d4.jujur
+    corruptionDelta: 0
+    suspicionDelta: -12
+  - id: call.maya_d4.bungkam
+    corruptionDelta: 0
+    suspicionDelta: 15
+  - id: call.maya_d4.ancam
+    corruptionDelta: 0
+    suspicionDelta: 20
+  - id: call.maya_d4.missed
+    corruptionDelta: 0
+    suspicionDelta: 15
+  - id: call.hendra_d4.terima
+    corruptionDelta: 5
+    suspicionDelta: -20
+  - id: call.hendra_d4.tolak
+    corruptionDelta: 0
+    suspicionDelta: 5
+  - id: call.hendra_d4.missed
+    corruptionDelta: 0
+    suspicionDelta: 12
+  - id: call.ratna_d4.jujur
+    corruptionDelta: 0
+    suspicionDelta: -6
+  - id: call.ratna_d4.bohong
+    corruptionDelta: 0
+    suspicionDelta: 8
+  - id: call.ratna_d4.bentak
+    corruptionDelta: 0
+    suspicionDelta: 12
+  - id: call.ratna_d4.missed
+    corruptionDelta: 0
+    suspicionDelta: 8
+  - id: call.budi_d4.tiket
+    corruptionDelta: 20
+    suspicionDelta: 0
+  - id: call.budi_d4.tolak
+    corruptionDelta: 0
+    suspicionDelta: 0
+  - id: call.budi_d4.missed
+    corruptionDelta: 0
+    suspicionDelta: 6
+  - id: doc.likuidasi_d5.approve
+    corruptionDelta: 0
+    suspicionDelta: -4
+  - id: doc.likuidasi_d5.reject
+    corruptionDelta: 10
+    suspicionDelta: 10
+  - id: doc.darurat_d5.approve
+    corruptionDelta: 0
+    suspicionDelta: -4
+  - id: doc.darurat_d5.reject
+    corruptionDelta: 0
+    suspicionDelta: 10
+  - id: doc.audit_penutup_d5.approve
+    corruptionDelta: 5
+    suspicionDelta: -10
+  - id: doc.audit_penutup_d5.reject
+    corruptionDelta: 0
+    suspicionDelta: 3
+  - id: doc.pengembalian_d5.approve
+    corruptionDelta: -20
+    suspicionDelta: -5
+  - id: doc.pengembalian_d5.reject
+    corruptionDelta: 0
+    suspicionDelta: 0
+  - id: call.dedi_d5.cairkan
+    corruptionDelta: 0
+    suspicionDelta: -2
+  - id: call.dedi_d5.tunda
+    corruptionDelta: 0
+    suspicionDelta: 6
+  - id: call.dedi_d5.missed
+    corruptionDelta: 0
+    suspicionDelta: 8
+  - id: call.sari_d5.penuh
+    corruptionDelta: 0
+    suspicionDelta: -5
+  - id: call.sari_d5.sebagian
+    corruptionDelta: 0
+    suspicionDelta: 2
+  - id: call.sari_d5.tolak
+    corruptionDelta: 0
+    suspicionDelta: 8
+  - id: call.sari_d5.missed
+    corruptionDelta: 0
+    suspicionDelta: 8
+  - id: call.final_budi_d5.kabur
+    corruptionDelta: 0
+    suspicionDelta: 0
+  - id: call.final_budi_d5.tolak
+    corruptionDelta: 0
+    suspicionDelta: -2
+  - id: call.final_d5.missed
+    corruptionDelta: 0
+    suspicionDelta: 8
+  - id: call.final_maya_d5.akui
+    corruptionDelta: 0
+    suspicionDelta: -8
+  - id: call.final_maya_d5.tolak
+    corruptionDelta: 0
+    suspicionDelta: 5
+  - id: call.final_hendra_d5.kooperatif
+    corruptionDelta: 0
+    suspicionDelta: -4
+  - id: call.final_hendra_d5.tolak
+    corruptionDelta: 0
+    suspicionDelta: 6
+  - id: meeting.rapat_d2.lapangan
+    corruptionDelta: 0
+    suspicionDelta: -3
+  - id: meeting.rapat_d2.instruksi
+    corruptionDelta: 4
+    suspicionDelta: 6
+  - id: meeting.rapat_d2.catat
+    corruptionDelta: 0
+    suspicionDelta: 1
+  - id: meeting.rapat_d3.buka_data
+    corruptionDelta: 0
+    suspicionDelta: -4
+  - id: meeting.rapat_d3.tahan_data
+    corruptionDelta: 0
+    suspicionDelta: 6
+  - id: meeting.rapat_d3.alihkan
+    corruptionDelta: 6
+    suspicionDelta: 4
+  - id: meeting.rapat_d4.lengkap
+    corruptionDelta: 0
+    suspicionDelta: -8
+  - id: meeting.rapat_d4.selektif
+    corruptionDelta: 0
+    suspicionDelta: 12
+  - id: meeting.rapat_d4.rapikan
+    corruptionDelta: 8
+    suspicionDelta: 5
+  - id: meeting.rapat_d5.warga
+    corruptionDelta: 0
+    suspicionDelta: -4
+  - id: meeting.rapat_d5.kembalikan
+    corruptionDelta: -5
+    suspicionDelta: -2
+  - id: meeting.rapat_d5.tutup
+    corruptionDelta: 5
+    suspicionDelta: 4

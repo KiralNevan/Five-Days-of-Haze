@@ -108,5 +108,17 @@ namespace FiveDaysOfHaze.Tests.Content
 
             Assert.IsTrue(HasError(issues, "outside 9-17"));
         }
+
+        [Test]
+        public void ProjectCampaignAssets_HaveNoContentErrors()
+        {
+            var issues = ContentValidator.Validate(ContentValidator.LoadDefaultRules());
+            var errors = issues
+                .Where(issue => issue.Severity == ContentIssueSeverity.Error)
+                .Select(issue => issue.AssetPath + ": " + issue.Message)
+                .ToArray();
+
+            Assert.IsEmpty(errors, string.Join("\n", errors));
+        }
     }
 }
