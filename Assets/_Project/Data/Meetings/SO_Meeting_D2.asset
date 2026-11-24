@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a2b3c4d5e6f708192a3b4c5d6e7f809, type: 3}
+  m_Name: SO_Meeting_D2
+  m_EditorClassIdentifier: FiveDaysOfHaze.Gameplay::FiveDaysOfHaze.Gameplay.MeetingDefinition
+  id: meeting.rapat_d2
+  day: 2
+  startMinute: 720
+  title: Koordinasi Penanganan Asap
+  location: Ruang 304
+  contextText: Sekolah mulai diliburkan, warga mengungsi, dan kebutuhan operasi lapangan
+    meningkat.
+  participants:
+  - Bu Ratna
+  - Pak Dedi
+  - Kepala Dinas
+  agenda:
+  - Tinjau dampak asap
+  - Tentukan prioritas operasi
+  - Catat instruksi secara resmi
+  choices:
+  - id: lapangan
+    label: Prioritaskan operasi lapangan
+    detail: Dedi meminta dana untuk regu pemadam.
+    ruleId: meeting.rapat_d2.lapangan
+    responseText: Dedi meminta dana untuk regu pemadam.
+    flagId: DediTrust
+  - id: instruksi
+    label: Ikuti arahan pencabutan segel
+    detail: Bu Ratna meminta dasar tertulis.
+    ruleId: meeting.rapat_d2.instruksi
+    responseText: Bu Ratna meminta dasar tertulis.
+    flagId: 
+  - id: catat
+    label: Tunda sampai ada dokumen resmi
+    detail: Keputusan dicatat untuk rapat berikutnya.
+    ruleId: meeting.rapat_d2.catat
+    responseText: Keputusan dicatat untuk rapat berikutnya.
+    flagId: 
+  closingText: Notulen dikirim bersama laporan realisasi.
+  missedRuleId: objective.missed.meeting

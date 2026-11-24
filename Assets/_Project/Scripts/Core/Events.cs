@@ -119,11 +119,18 @@ namespace FiveDaysOfHaze.Core
     public readonly struct CallResolved
     {
         public readonly string CallId;
+        public readonly string ObjectiveId;
         public readonly string ChoiceId;
 
         public CallResolved(string callId, string choiceId)
+            : this(callId, callId, choiceId)
+        {
+        }
+
+        public CallResolved(string callId, string objectiveId, string choiceId)
         {
             CallId = callId;
+            ObjectiveId = objectiveId;
             ChoiceId = choiceId;
         }
     }

@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d37c1953b9040bd47a81a24d6ab856b8, type: 3}
+  m_Name: SO_Ending_WealthyButParanoid
+  m_EditorClassIdentifier: FiveDaysOfHaze.Gameplay::FiveDaysOfHaze.Gameplay.EndingDefinition
+  kind: 3
+  title: Kaya Raya Berbalut Teror
+  description: "Anda mengamankan kekayaan, tetapi hutan terbakar dan warga menanggung akibatnya. Di rumah mewah, setiap sirene dan ketukan pintu membuat Anda gemetar. Malam-malam dipenuhi insomnia dan bayang-bayang audit."
+  sceneName: 

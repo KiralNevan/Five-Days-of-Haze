@@ -11,6 +11,7 @@ namespace FiveDaysOfHaze.Tests.Content
         private EventBus _bus;
         private MeterSystem _meters;
         private GameClock _clock;
+        private GameState _state;
         private PhoneSystem _system;
 
         [SetUp]
@@ -29,7 +30,8 @@ namespace FiveDaysOfHaze.Tests.Content
             config.Configure(540, 1020, 1f);
             _clock = new GameClock(_bus, config);
             _clock.StartDay(1);
-            _system = new PhoneSystem(_bus, _meters, _clock);
+            _state = new GameState(_bus);
+            _system = new PhoneSystem(_bus, _meters, _clock, _state);
         }
 
         [TearDown]
@@ -119,6 +121,7 @@ namespace FiveDaysOfHaze.Tests.Content
             Assert.AreEqual(4f, _meters.Suspicion);
             Assert.AreEqual(1, resolved);
             Assert.IsTrue(flagRaised);
+            Assert.IsTrue(_state.HasFlag("flag_accept"));
             Assert.AreEqual(PhoneState.Idle, _system.State);
         }
 

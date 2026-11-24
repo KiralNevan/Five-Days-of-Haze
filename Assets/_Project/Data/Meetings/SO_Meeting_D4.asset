@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a2b3c4d5e6f708192a3b4c5d6e7f809, type: 3}
+  m_Name: SO_Meeting_D4
+  m_EditorClassIdentifier: FiveDaysOfHaze.Gameplay::FiveDaysOfHaze.Gameplay.MeetingDefinition
+  id: meeting.rapat_d4
+  day: 4
+  startMinute: 690
+  title: Penyerahan Berkas Pemeriksaan
+  location: Ruang 304
+  contextText: BPK meminta berkas lengkap setelah wawancara dan pemeriksaan awal.
+  participants:
+  - Bu Ratna
+  - Pak Hendra
+  - Staf Keuangan
+  agenda:
+  - Serahkan catatan realisasi
+  - Jelaskan selisih
+  - Konfirmasi daftar dokumen
+  choices:
+  - id: lengkap
+    label: Serahkan berkas lengkap
+    detail: Pak Hendra menandai daftar dokumen sebagai diterima.
+    ruleId: meeting.rapat_d4.lengkap
+    responseText: Pak Hendra menandai daftar dokumen sebagai diterima.
+    flagId: BPKKooperatif
+  - id: selektif
+    label: Serahkan secara selektif
+    detail: Auditor meminta pemeriksaan tambahan.
+    ruleId: meeting.rapat_d4.selektif
+    responseText: Auditor meminta pemeriksaan tambahan.
+    flagId: 
+  - id: rapikan
+    label: Ikuti instruksi untuk merapikan
+    detail: Bu Ratna meminta Anda bertanggung jawab atas perubahan.
+    ruleId: meeting.rapat_d4.rapikan
+    responseText: Bu Ratna meminta Anda bertanggung jawab atas perubahan.
+    flagId: 
+  closingText: Daftar berkas yang diterima ditandatangani kedua pihak.
+  missedRuleId: objective.missed.meeting

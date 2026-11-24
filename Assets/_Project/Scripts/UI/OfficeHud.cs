@@ -20,6 +20,7 @@ namespace FiveDaysOfHaze.UI
         [SerializeField] private RectTransform corruptionFill;
         [SerializeField] private RectTransform suspicionFill;
         [SerializeField] private RectTransform fireFill;
+        [SerializeField] private Text investigationWarning;
 
         private static readonly string[] DayNames = { "Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu" };
         private static readonly string[] MonthNames =
@@ -73,6 +74,24 @@ namespace FiveDaysOfHaze.UI
                         objectiveTitle.text = "AGENDA KERJA HARI INI";
                     }
                 }
+            }
+
+            if (investigationWarning == null)
+            {
+                var labels = GetComponentsInChildren<Text>(true);
+                for (var i = 0; i < labels.Length; i++)
+                {
+                    if (labels[i].name == "Suspicion_Foot")
+                    {
+                        investigationWarning = labels[i];
+                        break;
+                    }
+                }
+            }
+
+            if (investigationWarning == null)
+            {
+                investigationWarning = CreateInvestigationWarning();
             }
         }
 
@@ -180,6 +199,31 @@ namespace FiveDaysOfHaze.UI
             }
         }
 
+        public void SetInvestigationWarning(float suspicion, float threshold, bool inspectorScheduled)
+        {
+            if (investigationWarning == null)
+            {
+                return;
+            }
+
+            var warning = inspectorScheduled || suspicion >= threshold;
+            investigationWarning.text = inspectorScheduled
+                ? "INSPEKTUR DIJADWALKAN"
+                : warning
+                    ? "PERINGATAN INVESTIGASI  |  " + Mathf.RoundToInt(suspicion) + "%"
+                    : "AMBANG PENYELIDIKAN  |  " + Mathf.RoundToInt(threshold) + "%";
+
+            var color = warning
+                ? new Color(0.86f, 0.19f, 0.15f, 1f)
+                : new Color(0.56f, 0.61f, 0.68f, 1f);
+            if (warning)
+            {
+                color.a = Mathf.Lerp(0.68f, 1f, (Mathf.Sin(Time.unscaledTime * 5f) + 1f) * 0.5f);
+            }
+
+            investigationWarning.color = color;
+        }
+
         public void SetAgenda(string text, int lineCount)
         {
             if (objectiveText == null)
@@ -237,6 +281,33 @@ namespace FiveDaysOfHaze.UI
                 size.x = maxWidth * (value / MeterSystem.MaxValue);
                 fill.sizeDelta = size;
             }
+        }
+
+        private Text CreateInvestigationWarning()
+        {
+            var parent = suspicionFill != null ? suspicionFill.parent as RectTransform : null;
+            if (parent == null)
+            {
+                return null;
+            }
+
+            var go = new GameObject("InvestigationWarning", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            var rect = go.GetComponent<RectTransform>();
+            rect.SetParent(parent, false);
+            rect.anchorMin = new Vector2(0f, 0f);
+            rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(0f, -14f);
+            rect.sizeDelta = new Vector2(0f, 20f);
+
+            var label = go.GetComponent<Text>();
+            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.fontSize = 10;
+            label.fontStyle = FontStyle.Bold;
+            label.alignment = TextAnchor.MiddleLeft;
+            label.color = new Color(0.56f, 0.61f, 0.68f, 1f);
+            label.raycastTarget = false;
+            return label;
         }
     }
 }

@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Text;
 using FiveDaysOfHaze.Gameplay;
 using UnityEngine;
 
@@ -67,7 +69,47 @@ namespace FiveDaysOfHaze.UI
             "Penyebab dominan        : pembukaan lahan\n" +
             "Daerah terburuk         : Pulang Pisau";
 
+        public static List<HotspotRegionState> CreateHotspots(IReadOnlyList<HotspotRegionData> data)
+        {
+            if (data == null || data.Count == 0)
+            {
+                return CreateDefaultHotspots();
+            }
+
+            var regions = new List<HotspotRegionState>(data.Count);
+            for (var i = 0; i < data.Count; i++)
+            {
+                var region = data[i];
+                if (region == null)
+                {
+                    continue;
+                }
+
+                regions.Add(new HotspotRegionState
+                {
+                    Id = region.Id,
+                    Name = region.RegionName,
+                    Province = region.Province,
+                    MapPos = region.MapPosition,
+                    Hotspots = region.HotspotCount,
+                    Intensity = region.Intensity,
+                    Pm25 = region.Pm25,
+                    Wind = region.Wind,
+                    Status = region.Status,
+                    Trend = region.Trend,
+                    Cost = region.EstimatedCost
+                });
+            }
+
+            return regions;
+        }
+
         public static List<HotspotRegionState> CreateHotspots()
+        {
+            return CreateDefaultHotspots();
+        }
+
+        private static List<HotspotRegionState> CreateDefaultHotspots()
         {
             return new List<HotspotRegionState>
             {
@@ -124,10 +166,95 @@ namespace FiveDaysOfHaze.UI
 
         public static List<ArchiveDayData> CreateArchive()
         {
+            return CreateArchive(1, null);
+        }
+
+        public static List<ArchiveDayData> CreateArchive(int currentDay, Func<int, DayConfig> dayConfigResolver)
+        {
             var days = new List<ArchiveDayData>();
             days.Add(CreateH1());
             days.Add(CreateH2());
+
+            for (var dayNumber = 1; dayNumber < currentDay; dayNumber++)
+            {
+                var config = dayConfigResolver != null ? dayConfigResolver(dayNumber) : null;
+                if (config != null)
+                {
+                    days.Add(CreateCampaignArchive(config));
+                }
+            }
+
             return days;
+        }
+
+        private static ArchiveDayData CreateCampaignArchive(DayConfig config)
+        {
+            var hotspots = new StringBuilder();
+            var regions = config.HotspotRegions;
+            if (regions != null)
+            {
+                for (var i = 0; i < regions.Count; i++)
+                {
+                    var region = regions[i];
+                    if (region == null || region.HotspotCount <= 0)
+                    {
+                        continue;
+                    }
+
+                    if (hotspots.Length > 0)
+                    {
+                        hotspots.Append('\n');
+                    }
+
+                    hotspots.Append(region.RegionName)
+                        .Append(" — ")
+                        .Append(region.HotspotCount)
+                        .Append(" titik, PM2.5 ")
+                        .Append(region.Pm25)
+                        .Append(" µg/m³");
+                }
+            }
+
+            var agenda = new StringBuilder();
+            var objectives = config.Objectives;
+            if (objectives != null)
+            {
+                for (var i = 0; i < objectives.Count; i++)
+                {
+                    var objective = objectives[i];
+                    if (objective == null)
+                    {
+                        continue;
+                    }
+
+                    if (agenda.Length > 0)
+                    {
+                        agenda.Append('\n');
+                    }
+
+                    agenda.Append("• ").Append(objective.Title);
+                }
+            }
+
+            var day = new ArchiveDayData
+            {
+                Label = "HARI " + config.Day,
+                Subtitle = config.Subtitle + "  •  " + config.HotspotCount + " titik panas"
+            };
+
+            day.Reports.Add(MakeReport(
+                "Pusat Kendali",
+                "Arsip Harian • Hari " + config.Day,
+                "Tersedia  •  09:00",
+                config.Subtitle,
+                "Kualitas udara: " + config.AirQuality + "\n" +
+                "Titik panas: " + config.HotspotCount,
+                hotspots.Length > 0 ? hotspots.ToString() : "Tidak ada rincian wilayah pada konfigurasi hari ini.",
+                "Data keputusan dan disposisi tercatat pada agenda harian.",
+                agenda.Length > 0 ? agenda.ToString() : "Tidak ada agenda yang tercatat.",
+                "Gunakan tab Hotspot untuk melihat peta dan data wilayah hari ini."));
+
+            return day;
         }
 
         public static List<DailyClaimData> CreateClaims()
@@ -165,6 +292,30 @@ namespace FiveDaysOfHaze.UI
                     TruthIndex = 0, Weight = 1, Kind = DailyReportFieldKind.Choice, Placeholder = "Sesuai realisasi / 100% / < 50%"
                 }
             };
+        }
+
+        public static List<DailyClaimData> CreateClaims(DayConfig config)
+        {
+            var claims = CreateClaims();
+            if (config == null)
+            {
+                return claims;
+            }
+
+            var count = config.HotspotCount;
+            claims[1].Options = new[] { count + " titik", Math.Max(0, count - 4) + " titik", Math.Max(0, count - 8) + " titik", "0 titik" };
+            claims[1].TruthIndex = 0;
+            claims[1].Placeholder = count.ToString();
+
+            claims[2].Label = "Kualitas udara";
+            claims[2].Options = config.AirQuality == "Sedang"
+                ? new[] { "Sedang", "Buruk", "Kritis" }
+                : config.AirQuality == "Buruk"
+                    ? new[] { "Buruk", "Sedang", "Kritis" }
+                    : new[] { config.AirQuality, "Buruk", "Sedang" };
+            claims[2].TruthIndex = 0;
+            claims[2].Placeholder = config.AirQuality;
+            return claims;
         }
 
         private static ArchiveDayData CreateH1()

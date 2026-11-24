@@ -82,6 +82,16 @@ namespace FiveDaysOfHaze.Tests
         }
 
         [Test]
+        public void PublishedFlagChanged_UpdatesState()
+        {
+            _bus.Publish(new FlagChanged("MayaSekutu", true));
+            Assert.IsTrue(_state.HasFlag("MayaSekutu"));
+
+            _bus.Publish(new FlagChanged("MayaSekutu", false));
+            Assert.IsFalse(_state.HasFlag("MayaSekutu"));
+        }
+
+        [Test]
         public void MarkDocumentProcessed_OnlyAddsOnce()
         {
             Assert.IsTrue(_state.MarkDocumentProcessed("doc.damkar_memo"));

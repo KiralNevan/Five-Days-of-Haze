@@ -201,7 +201,7 @@ namespace FiveDaysOfHaze.Tests.Content
 
             var session = new GameSession(rules, gameConfig, budgetConfig, investigation);
             var docs = new DocumentSystem(session.Bus, session.Meters, session.Clock);
-            var phone = new PhoneSystem(session.Bus, session.Meters, session.Clock);
+            var phone = new PhoneSystem(session.Bus, session.Meters, session.Clock, session.State);
 
             EndingResolved? resolved = null;
             session.Bus.Subscribe<EndingResolved>(e => resolved = e);
