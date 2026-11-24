@@ -7,14 +7,14 @@ W1 (clock, event bus, meter, game state); bagian "Status" menandai apa yang suda
 
 | Komponen | Status |
 | --- | --- |
-| Unity `6000.3.28f1`, URP `17.3.0`, Input System `1.20.0` | Ada (template) |
-| Scene `Assets/Scenes/SampleScene.unity` | Ada (template kosong) |
+| Unity `6000.3.28f1`, URP `17.3.0`, Input System `1.20.0` | Ada |
+| Scene `Assets/_Project/Scenes/Office.unity` | Ada; wiring kampanye lima hari |
 | Aset URP (`Assets/Settings/`) | Ada (PC & Mobile renderer) |
 | GDD | Ada (`Assets/Docs/`) |
-| Script gameplay | Ada (`Core`, `Meters`, `Gameplay` — fondasi W1) |
-| Assembly Definition | Ada (`Core`, `Meters`, `Gameplay`, `UI`, `Audio`, `Editor`, `Tests`) |
-| ScriptableObject data | Ada (`GameConfig`, `MeterConfig`) |
-| Scene kantor / menu / ending | **Belum ada** |
+| Script gameplay | Ada (`Core`, `Meters`, `Gameplay`, `Investigation`, `Environment`) |
+| Assembly Definition | Ada (`Core`, `Meters`, `Gameplay`, `UI`, `Audio`, `Environment`, `Editor`, `Tests`) |
+| ScriptableObject data | Ada (`GameConfig`, `MeterConfig`, `DayConfig` 1–5, hotspot, investigasi, audio, ending) |
+| Scene kantor | Ada; scene menu dan scene ending terpisah belum dibuat |
 
 ## Prinsip Arsitektur
 
@@ -122,7 +122,8 @@ Assets/_Project/
 - **`ApiTertangani`** (bool) — kondisi penanganan karhutla, diturunkan dari efektivitas
   pemadaman (alokasi + realisasi lapangan) dan status kebutuhan warga (mis. `RSDiabaikan`).
   Disimpan di `GameState.Flags` dan dihitung sebelum resolusi ending.
-- `EndingDefinition` (SO) menyimpan teks, scene, dan parameter presentasi.
+- `EndingDefinition` (SO) menyimpan teks dan parameter presentasi. `EndingPresentationView`
+  memuat empat definisi dari `Resources/Endings` sebagai overlay; scene ending terpisah belum ada.
 
 ### UI
 
@@ -132,9 +133,21 @@ Assets/_Project/
 
 ### Audio & Environment
 
-- **`AudioManager`** — musik dark ambient, SFX stempel/telepon, ambience asap.
+- **`AudioManager`** — profil `Resources/OfficeAudioProfile` mengatur musik dark ambient,
+  ambience kantor/asap, dering telepon, stempel, blitz, dobrakan, kerumunan, dan sirene.
 - **`WindowAtmosphere`** — mengubah warna langit, densitas kabut, dan intensitas cahaya
-  berdasarkan tingkat kebakaran (efektivitas pemadaman), memberi umpan balik diegetik.
+  berdasarkan jumlah hotspot dan penanganan kebakaran; tint dan getaran kaca memberi
+  umpan balik diegetik.
+
+### Investigasi & OTT
+
+- **`InvestigationSystem`** — menjadwalkan kedatangan inspektur saat kecurigaan mencapai
+  ambang di hari 1–4, menjeda jam selama dialog, dan menerbitkan event OTT untuk jawaban fatal
+  atau kecurigaan 100%.
+- **`InvestigationOverlayView`** menampilkan nama, peran, pertanyaan, dan tiga opsi jawaban;
+  identitas inspektur ditempatkan di overlay dialog tanpa model 3D.
+- **`OttOverlayView`** memainkan blackout, dobrakan pintu, tiga blitz, lalu konferensi pers.
+- **`OfficeHud`** menandai ambang investigasi 70% dan jadwal kedatangan inspektur.
 
 ## Alur Data (ringkas)
 
@@ -166,8 +179,9 @@ evaluasi akhir hari.
 | `FiveDaysOfHaze.Gameplay` | GameRoot, GameSession | Core, Meters |
 | `FiveDaysOfHaze.Documents.Editor` | ContentValidator (Editor only) | Core, Meters, Documents, Phone |
 | `FiveDaysOfHaze.Tests.Content` | EditMode test Stream B (Editor only) | Core, Meters, Interaction, Documents, Phone, Documents.Editor |
-| `FiveDaysOfHaze.UI` | Semua view/controller | Core, Gameplay |
-| `FiveDaysOfHaze.Audio` | AudioManager, Ambience | Core |
+| `FiveDaysOfHaze.UI` | View/controller kantor, investigasi, OTT, ending | Core, Gameplay, Investigation, Audio, Environment, Documents, Phone, Player |
+| `FiveDaysOfHaze.Audio` | AudioManager, AudioProfile | Core |
+| `FiveDaysOfHaze.Environment` | WindowAtmosphere | Gameplay |
 
 Logika inti (`Core`, `Meters`) harus bebas dependensi `UnityEngine.UI` agar bisa
 diuji lewat EditMode test.

@@ -203,6 +203,28 @@ namespace FiveDaysOfHaze.Tests
         }
 
         [Test]
+        public void DocumentStamped_CompletesForEitherDecision()
+        {
+            _objectives.LoadDay(BuildSingle(Definition(
+                "O1", ObjectiveKind.DocumentStamped, "doc.test", 0L, 1, false, false, "")));
+
+            _bus.Publish(new DocumentStamped("doc.test", false));
+
+            Assert.AreEqual(ObjectiveState.Completed, Find("O1").State);
+        }
+
+        [Test]
+        public void CallResolved_MatchesSharedObjectiveId()
+        {
+            _objectives.LoadDay(BuildSingle(Definition(
+                "O1", ObjectiveKind.CallResolved, "call.final_d5", 0L, 1, false, false, "")));
+
+            _bus.Publish(new CallResolved("call.final.maya_d5", "call.final_d5", "confess"));
+
+            Assert.AreEqual(ObjectiveState.Completed, Find("O1").State);
+        }
+
+        [Test]
         public void MeetingResolved_CompletesMatchingObjective()
         {
             _objectives.LoadDay(BuildSingle(Definition(

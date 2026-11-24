@@ -18,16 +18,18 @@ namespace FiveDaysOfHaze.Phone
         private readonly EventBus _bus;
         private readonly MeterSystem _meters;
         private readonly GameClock _clock;
+        private readonly GameState _state;
         private readonly List<PhoneCallDefinition> _calls = new List<PhoneCallDefinition>();
         private readonly HashSet<string> _handled = new HashSet<string>();
         private readonly Dictionary<string, int> _jitter = new Dictionary<string, int>();
         private int _ringStartedMinute = -1;
 
-        public PhoneSystem(EventBus bus, MeterSystem meters, GameClock clock)
+        public PhoneSystem(EventBus bus, MeterSystem meters, GameClock clock, GameState state)
         {
             _bus = bus ?? throw new ArgumentNullException(nameof(bus));
             _meters = meters ?? throw new ArgumentNullException(nameof(meters));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+            _state = state ?? throw new ArgumentNullException(nameof(state));
         }
 
         public PhoneState State { get; private set; }
@@ -96,6 +98,11 @@ namespace FiveDaysOfHaze.Phone
                     continue;
                 }
 
+                if (!call.IsAvailable(_state))
+                {
+                    continue;
+                }
+
                 var ringMinute = call.RingHour * 60 + call.RingMinute;
                 if (_jitter.TryGetValue(call.Id, out var jitter))
                 {
@@ -142,7 +149,7 @@ namespace FiveDaysOfHaze.Phone
             }
 
             var applied = !string.IsNullOrEmpty(choice.ruleId) && _meters.Apply(choice.ruleId);
-            _bus.Publish(new CallResolved(call.Id, choice.id));
+            _bus.Publish(new CallResolved(call.Id, call.ObjectiveId, choice.id));
 
             if (!string.IsNullOrEmpty(choice.flagId))
             {

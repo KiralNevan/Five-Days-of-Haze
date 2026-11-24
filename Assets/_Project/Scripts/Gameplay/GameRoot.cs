@@ -28,6 +28,11 @@ namespace FiveDaysOfHaze.Gameplay
 
         public BudgetConfig BudgetConfig => budgetConfig;
 
+        public DayConfig GetDayConfig(int day)
+        {
+            return ResolveDay(day);
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)

@@ -36,6 +36,7 @@ namespace FiveDaysOfHaze.Tests
         private EventBus _bus;
         private MeterSystem _meters;
         private GameClock _clock;
+        private GameState _state;
         private PhoneSystem _phone;
 
         [SetUp]
@@ -50,7 +51,8 @@ namespace FiveDaysOfHaze.Tests
             config.Configure(540, 1020, 1f);
             _clock = new GameClock(_bus, config);
             _clock.StartDay(1);
-            _phone = new PhoneSystem(_bus, _meters, _clock);
+            _state = new GameState(_bus);
+            _phone = new PhoneSystem(_bus, _meters, _clock, _state);
             _phone.LoadDay(new[] { MakeCall("call-01", 1, 10, 40, "accept", "reject") });
         }
 
@@ -93,6 +95,41 @@ namespace FiveDaysOfHaze.Tests
             Assert.AreEqual("accept", captured.Value.ChoiceId);
             Assert.AreEqual(PhoneState.Idle, _phone.State);
             Assert.IsNull(_phone.Active);
+        }
+
+        [Test]
+        public void Tick_SelectsFinalCallerFromStoryFlags()
+        {
+            _clock.StartDay(5);
+            var budi = MakeFinalCall(
+                "call.final.budi_d5",
+                new[] { "PelarianDisiapkan" },
+                null);
+            var maya = MakeFinalCall(
+                "call.final.maya_d5",
+                null,
+                new[] { "PelarianDisiapkan" },
+                new[] { "MayaSekutu", "BuktiRekaman" });
+            var hendra = MakeFinalCall(
+                "call.final.hendra_d5",
+                null,
+                new[] { "PelarianDisiapkan", "MayaSekutu", "BuktiRekaman" });
+            var calls = new[] { budi, maya, hendra };
+
+            _phone.LoadDay(calls);
+            _clock.SetMinuteOfDay(14 * 60);
+            _phone.Tick();
+            Assert.AreEqual("call.final.hendra_d5", _phone.Ringing.Id);
+
+            _state.SetFlag("MayaSekutu");
+            _phone.LoadDay(calls);
+            _phone.Tick();
+            Assert.AreEqual("call.final.maya_d5", _phone.Ringing.Id);
+
+            _state.SetFlag("PelarianDisiapkan");
+            _phone.LoadDay(calls);
+            _phone.Tick();
+            Assert.AreEqual("call.final.budi_d5", _phone.Ringing.Id);
         }
 
         [Test]
@@ -162,6 +199,33 @@ namespace FiveDaysOfHaze.Tests
                 0,
                 timeoutMinutes);
             return def;
+        }
+
+        private static PhoneCallDefinition MakeFinalCall(
+            string id,
+            string[] requiredFlags,
+            string[] excludedFlags,
+            string[] requiredAnyFlags = null)
+        {
+            var definition = ScriptableObject.CreateInstance<PhoneCallDefinition>();
+            definition.Configure(
+                id,
+                5,
+                14,
+                0,
+                id,
+                "Penelepon terakhir",
+                "Ini panggilan penutup.",
+                new string[0],
+                new[] { new CallChoice("resolve", "Tanggapi", "call.accept", "", "") },
+                "",
+                0,
+                0,
+                "call.final_d5",
+                requiredFlags,
+                requiredAnyFlags,
+                excludedFlags);
+            return definition;
         }
     }
 }

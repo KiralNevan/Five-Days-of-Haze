@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a2b3c4d5e6f708192a3b4c5d6e7f809, type: 3}
+  m_Name: SO_Meeting_D3
+  m_EditorClassIdentifier: FiveDaysOfHaze.Gameplay::FiveDaysOfHaze.Gameplay.MeetingDefinition
+  id: meeting.rapat_d3
+  day: 3
+  startMinute: 840
+  title: Rapat Audit Internal
+  location: Ruang 304
+  contextText: Pak Hendra meminta kecocokan antara catatan anggaran dan log pemadaman.
+  participants:
+  - Pak Hendra
+  - Bu Ratna
+  - Kepala Dinas
+  agenda:
+  - Periksa log penerbangan
+  - Cocokkan kuitansi
+  - Tentukan tindak lanjut audit
+  choices:
+  - id: buka_data
+    label: Buka data lapangan
+    detail: Auditor mendapatkan dokumen pendukung.
+    ruleId: meeting.rapat_d3.buka_data
+    responseText: Auditor mendapatkan dokumen pendukung.
+    flagId: AuditKooperatif
+  - id: tahan_data
+    label: Tahan sebagian data
+    detail: Pemeriksaan tambahan dijadwalkan.
+    ruleId: meeting.rapat_d3.tahan_data
+    responseText: Pemeriksaan tambahan dijadwalkan.
+    flagId: 
+  - id: alihkan
+    label: Alihkan tanggung jawab ke vendor
+    detail: Nama vendor masuk catatan pemeriksaan.
+    ruleId: meeting.rapat_d3.alihkan
+    responseText: Nama vendor masuk catatan pemeriksaan.
+    flagId: KambingHitam
+  closingText: Pak Hendra meminta salinan log operasi.
+  missedRuleId: objective.missed.meeting

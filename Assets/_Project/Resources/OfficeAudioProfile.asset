@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c0e8a6f5f8640c38cbf687712b71d2a, type: 3}
+  m_Name: OfficeAudioProfile
+  m_EditorClassIdentifier: FiveDaysOfHaze.Audio::FiveDaysOfHaze.Audio.AudioProfile
+  music: {fileID: 8300000, guid: 5183e991dea23eb41a8cf58c31dc46a8, type: 3}
+  officeAmbience: {fileID: 8300000, guid: be1029ba4f7e4774198d6003ba976ab4, type: 3}
+  smokeAmbience: {fileID: 8300000, guid: 8b5acc43dc626d94e9d2973c24e80f45, type: 3}
+  clockTick: {fileID: 8300000, guid: 8893de7651d34844da1d71009a035df8, type: 3}
+  phoneRing: {fileID: 8300000, guid: c6ae3c3498c16fd4dac4f40684e9f4ad, type: 3}
+  stamp: {fileID: 8300000, guid: 614ff0da051d7ca46b4162214d4d990b, type: 3}
+  cameraFlash: {fileID: 8300000, guid: e0c45081eb1773342a35541b15a5e429, type: 3}
+  doorBreach: {fileID: 8300000, guid: 29e7be01f8872464790e9a2f2b0e43b9, type: 3}
+  pressCrowd: {fileID: 8300000, guid: 1d62ace2323a4be42bc4df0b46a4d705, type: 3}
+  siren: {fileID: 8300000, guid: 8e57e42bcfbc67345a229abd661d44e6, type: 3}
+  musicVolume: 0.24
+  officeVolume: 0.18
+  smokeVolume: 0.25
+  clockTickVolume: 0.06
+  sfxVolume: 0.8

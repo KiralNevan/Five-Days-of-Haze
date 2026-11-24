@@ -118,5 +118,32 @@ namespace FiveDaysOfHaze.Tests.Content
             Assert.AreEqual("d1", lastId);
             Assert.IsTrue(lastApproved);
         }
+
+        [Test]
+        public void Stamp_PublishesConfiguredStoryFlag()
+        {
+            var state = new GameState(_bus);
+            var document = ScriptableObject.CreateInstance<DocumentDefinition>();
+            document.Configure(
+                "d1",
+                "d1",
+                DocumentType.Memo,
+                "body",
+                0,
+                "doc.test.approve",
+                "doc.test.reject",
+                "approved",
+                "rejected",
+                0,
+                "KambingHitam",
+                "VendorSelamat");
+            _system.LoadDay(new[] { document });
+            _system.OpenNext();
+
+            _system.Stamp(false);
+
+            Assert.IsTrue(state.HasFlag("VendorSelamat"));
+            Assert.IsFalse(state.HasFlag("KambingHitam"));
+        }
     }
 }

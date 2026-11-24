@@ -13,7 +13,7 @@ namespace FiveDaysOfHaze.Core
         {
             _bus = bus ?? throw new ArgumentNullException(nameof(bus));
             _bus.Subscribe<DayStarted>(evt => Day = evt.Day);
-            _bus.Subscribe<FlagChanged>(OnFlagChanged);
+            _bus.Subscribe<FlagChanged>(ApplyFlagChanged);
             _bus.Subscribe<DocumentStamped>(evt => MarkDocumentProcessed(evt.DocumentId));
         }
 
@@ -100,7 +100,7 @@ namespace FiveDaysOfHaze.Core
             _processedDocuments.Clear();
         }
 
-        private void OnFlagChanged(FlagChanged evt)
+        private void ApplyFlagChanged(FlagChanged evt)
         {
             if (string.IsNullOrEmpty(evt.FlagId))
             {

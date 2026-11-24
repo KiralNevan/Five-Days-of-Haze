@@ -9624,6 +9624,7 @@ MonoBehaviour:
   corruptionFill: {fileID: 762530677}
   suspicionFill: {fileID: 268522879}
   fireFill: {fileID: 0}
+  investigationWarning: {fileID: 0}
 --- !u!1 &399087277
 GameObject:
   m_ObjectHideFlags: 0
