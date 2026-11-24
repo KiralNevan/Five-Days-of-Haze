@@ -61,7 +61,7 @@ namespace FiveDaysOfHaze.UI
             _participants.text = BulletList(meeting.Participants);
             _agenda.text = NumberedList(meeting.Agenda);
             _context.text = meeting.ContextText;
-            _footer.text = "Jam dihentikan selama rapat  \u2022  Pilih satu keputusan untuk melanjutkan.";
+            _footer.text = "Jam kantor tetap berjalan selama rapat  \u2022  Pilih satu keputusan untuk melanjutkan.";
 
             ClearChoices();
             var choices = meeting.Choices;
@@ -91,7 +91,7 @@ namespace FiveDaysOfHaze.UI
             _choiceRoot.gameObject.SetActive(false);
             _resultRoot.SetActive(true);
             _minutes.text = responseText;
-            _footer.text = "Keputusan tercatat  \u2022  Tutup rapat untuk menjalankan jam kembali.";
+            _footer.text = "Keputusan tercatat  \u2022  Tutup rapat untuk melanjutkan.";
         }
 
         public void Hide()

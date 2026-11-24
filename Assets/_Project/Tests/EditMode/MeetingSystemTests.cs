@@ -63,7 +63,7 @@ namespace FiveDaysOfHaze.Tests
         }
 
         [Test]
-        public void Tick_AtStart_PausesClockAndPublishesMeetingStarted()
+        public void Tick_AtStart_PublishesMeetingStartedAndKeepsClockRunning()
         {
             var started = 0;
             _bus.Subscribe<MeetingStarted>(_ => started++);
@@ -75,7 +75,7 @@ namespace FiveDaysOfHaze.Tests
 
             Assert.IsTrue(_meetings.IsStarted);
             Assert.IsTrue(_meetings.IsActive);
-            Assert.IsTrue(_clock.IsPaused);
+            Assert.IsFalse(_clock.IsPaused);
             Assert.AreEqual(1, started);
         }
 
@@ -99,7 +99,7 @@ namespace FiveDaysOfHaze.Tests
         }
 
         [Test]
-        public void Close_ResumesClockAndEndsMeeting()
+        public void Close_EndsMeetingWithoutChangingClockState()
         {
             _meetings.LoadDay(CreateMeeting());
             _clock.StartDay(1);

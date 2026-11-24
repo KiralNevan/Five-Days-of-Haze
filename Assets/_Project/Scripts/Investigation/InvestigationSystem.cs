@@ -91,7 +91,6 @@ namespace FiveDaysOfHaze.Investigation
             IsFinished = false;
             IsArrested = false;
             _questionIndex = 0;
-            _clock.Pause();
             _bus.Publish(new InspectorArrived(_clock.Day, _definition.DefinitionId));
             AskCurrentQuestion();
             return true;
@@ -313,7 +312,6 @@ namespace FiveDaysOfHaze.Investigation
             IsActive = false;
             IsFinished = true;
             ScheduledDay = 0;
-            _clock.Resume();
             _bus.Publish(new InvestigationFinished(_clock.Day, _definition.Questions.Length));
         }
     }

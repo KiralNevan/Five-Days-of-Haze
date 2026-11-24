@@ -1,4 +1,5 @@
 using System.Collections;
+using System.IO;
 using System.Reflection;
 using FiveDaysOfHaze.Core;
 using FiveDaysOfHaze.Meters;
@@ -16,6 +17,43 @@ namespace FiveDaysOfHaze.Tests.PlayMode
     {
         private const string SceneName = "Office";
 
+        private static string SavePath => SaveSystem.DefaultPath;
+        private static string SaveBackupPath => SavePath + ".testbackup";
+        private bool hadSave;
+
+        [OneTimeSetUp]
+        public void BackupSaveFile()
+        {
+            hadSave = File.Exists(SavePath);
+            if (hadSave)
+            {
+                File.Copy(SavePath, SaveBackupPath, true);
+                File.Delete(SavePath);
+            }
+        }
+
+        [OneTimeTearDown]
+        public void RestoreSaveFile()
+        {
+            if (hadSave && File.Exists(SaveBackupPath))
+            {
+                File.Copy(SaveBackupPath, SavePath, true);
+                File.Delete(SaveBackupPath);
+            }
+            else
+            {
+                if (File.Exists(SavePath))
+                {
+                    File.Delete(SavePath);
+                }
+
+                if (File.Exists(SaveBackupPath))
+                {
+                    File.Delete(SaveBackupPath);
+                }
+            }
+        }
+
         [UnityTest]
         public IEnumerator OfficeScene_ApproveDocument_RaisesCorruption()
         {
@@ -26,8 +64,10 @@ namespace FiveDaysOfHaze.Tests.PlayMode
             var office = Object.FindFirstObjectByType<OfficeSession>();
             Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
             Assert.IsNotNull(office.Session, "GameRoot did not create a GameSession.");
+            DismissMorningBriefing(office);
             office.Session.Meetings.LoadDay(null);
             SetClock(office.Session.Clock, 15, 0);
+            office.Session.Clock.Pause();
             office.DeliverDueDocuments();
             yield return null;
 
@@ -52,9 +92,11 @@ namespace FiveDaysOfHaze.Tests.PlayMode
 
             var office = Object.FindFirstObjectByType<OfficeSession>();
             Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
+            DismissMorningBriefing(office);
             office.Session.Meetings.LoadDay(null);
 
             SetClock(office.Session.Clock, 15, 13);
+            office.Session.Clock.Pause();
             yield return null;
 
             Assert.AreEqual(PhoneState.Ringing, office.Phone.State, "Budi should ring by 15:13 on day 1.");
@@ -75,8 +117,10 @@ namespace FiveDaysOfHaze.Tests.PlayMode
 
             var office = Object.FindFirstObjectByType<OfficeSession>();
             Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
+            DismissMorningBriefing(office);
             office.Session.Meetings.LoadDay(null);
             SetClock(office.Session.Clock, 15, 0);
+            office.Session.Clock.Pause();
             office.DeliverDueDocuments();
             yield return null;
 
@@ -95,6 +139,10 @@ namespace FiveDaysOfHaze.Tests.PlayMode
             SceneManager.LoadScene(SceneName);
             yield return null;
             yield return null;
+
+            var office = Object.FindFirstObjectByType<OfficeSession>();
+            Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
+            DismissMorningBriefing(office);
 
             var player = Object.FindFirstObjectByType<FirstPersonController>();
             Assert.IsNotNull(player, "FirstPersonController is missing from the Office scene.");
@@ -126,8 +174,10 @@ namespace FiveDaysOfHaze.Tests.PlayMode
 
             var office = Object.FindFirstObjectByType<OfficeSession>();
             Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
+            DismissMorningBriefing(office);
             office.Session.Meetings.LoadDay(null);
             SetClock(office.Session.Clock, 15, 0);
+            office.Session.Clock.Pause();
 
             Assert.IsFalse(office.ShowNextDocument(), "A document should stay locked until Bu Ratna delivers it.");
             Assert.Greater(office.DeliverDueDocuments(), 0, "Due documents were not delivered.");
@@ -147,6 +197,7 @@ namespace FiveDaysOfHaze.Tests.PlayMode
             Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
             Assert.IsNotNull(presenter, "Bu Ratna is missing from the Office scene.");
             Assert.IsNotNull(view, "AssistantView is missing from the Office scene.");
+            DismissMorningBriefing(office);
             SetClock(office.Session.Clock, 9, 0);
             yield return null;
 
@@ -164,6 +215,69 @@ namespace FiveDaysOfHaze.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator OfficeScene_MorningBriefing_OpensWithoutPausingClock()
+        {
+            SceneManager.LoadScene(SceneName);
+            yield return null;
+            yield return null;
+
+            var office = Object.FindFirstObjectByType<OfficeSession>();
+            var view = Object.FindFirstObjectByType<AssistantView>();
+            Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
+            Assert.IsNotNull(view, "AssistantView is missing from the Office scene.");
+            Assert.IsTrue(view.IsVisible, "The morning briefing should open when the day starts.");
+            Assert.IsFalse(office.Session.Clock.IsPaused, "The morning briefing must not pause the clock.");
+
+            office.CloseAssistantDialog();
+            yield return null;
+            Assert.IsFalse(view.IsVisible, "The morning briefing should close when dismissed.");
+            Assert.IsFalse(office.Session.Clock.IsPaused, "Closing the briefing must leave the clock running.");
+        }
+
+        [UnityTest]
+        public IEnumerator OfficeScene_AssistantBriefing_EndsWithTopicHub()
+        {
+            SceneManager.LoadScene(SceneName);
+            yield return null;
+            yield return null;
+
+            var office = Object.FindFirstObjectByType<OfficeSession>();
+            var presenter = Object.FindFirstObjectByType<AssistantPresenter>();
+            var view = Object.FindFirstObjectByType<AssistantView>();
+            Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
+            Assert.IsNotNull(presenter, "Bu Ratna is missing from the Office scene.");
+            Assert.IsNotNull(view, "AssistantView is missing from the Office scene.");
+            Assert.IsTrue(view.IsVisible, "The morning briefing should open on scene start.");
+
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var modeField = typeof(OfficeSession).GetField("assistantMode", flags);
+            var continueMethod = typeof(OfficeSession).GetMethod("OnAssistantContinue", flags);
+            Assert.IsNotNull(modeField, "OfficeSession.assistantMode not found.");
+            Assert.IsNotNull(continueMethod, "OfficeSession.OnAssistantContinue not found.");
+
+            for (var i = 0; i < 10 && modeField.GetValue(office).ToString() == "Morning"; i++)
+            {
+                continueMethod.Invoke(office, null);
+                yield return null;
+            }
+
+            Assert.IsFalse(view.IsVisible, "The briefing should close after its final line.");
+            presenter.Interact();
+            yield return null;
+
+            Assert.IsTrue(view.IsVisible, "Interacting after the briefing should open the topic hub.");
+            var topicField = typeof(AssistantView).GetField("_topicButtons", flags);
+            Assert.IsNotNull(topicField, "AssistantView topic button list not found.");
+            var topicButtons = topicField.GetValue(view) as System.Collections.IList;
+            Assert.IsNotNull(topicButtons, "AssistantView topic buttons are missing.");
+            Assert.Greater(topicButtons.Count, 0, "The topic hub should offer at least one player question.");
+
+            office.CloseAssistantDialog();
+            yield return null;
+            Assert.IsFalse(view.IsVisible, "The topic hub should close.");
+        }
+
+        [UnityTest]
         public IEnumerator OfficeScene_InspectorTriggersAtSeventyPercent()
         {
             SceneManager.LoadScene(SceneName);
@@ -173,6 +287,7 @@ namespace FiveDaysOfHaze.Tests.PlayMode
             var office = Object.FindFirstObjectByType<OfficeSession>();
             Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
             Assert.IsNotNull(office.Session.Investigation.Definition, "The inspector definition is not wired to GameRoot.");
+            DismissMorningBriefing(office);
             office.Session.Meetings.LoadDay(null);
             SetClock(office.Session.Clock, 10, 0);
             yield return null;
@@ -181,11 +296,19 @@ namespace FiveDaysOfHaze.Tests.PlayMode
             yield return null;
 
             Assert.IsTrue(office.Session.Investigation.IsActive, "The inspector should start at 70% suspicion.");
-            Assert.IsTrue(office.Session.Clock.IsPaused, "The clock should pause while the inspector is present.");
+            Assert.IsFalse(office.Session.Clock.IsPaused, "The inspector dialogue must not pause the office clock.");
 
             var view = Object.FindFirstObjectByType<InspectorView>();
             Assert.IsNotNull(view, "InspectorView is missing from the Office scene.");
             Assert.IsTrue(view.IsVisible, "The inspector panel should be visible.");
+        }
+
+        private static void DismissMorningBriefing(OfficeSession office)
+        {
+            if (office != null)
+            {
+                office.CloseAssistantDialog();
+            }
         }
 
         private static void SetClock(GameClock clock, int hour, int minute)

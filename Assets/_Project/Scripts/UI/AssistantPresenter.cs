@@ -92,6 +92,31 @@ namespace FiveDaysOfHaze.UI
             TalkRequested?.Invoke();
         }
 
+        public void PrepareMorningBriefing()
+        {
+            if (_root == null || _player == null)
+            {
+                return;
+            }
+
+            var seat = _player.transform.position;
+            var point = seat + _player.transform.right * 1.9f + _player.transform.forward * 0.15f;
+            point.y = 0f;
+            _root.transform.position = point;
+
+            var look = seat - point;
+            look.y = 0f;
+            if (look.sqrMagnitude > 0.0001f)
+            {
+                _root.transform.rotation = Quaternion.LookRotation(look.normalized, Vector3.up);
+            }
+
+            _seated = false;
+            _state = State.Talking;
+            _seatBlend = 0f;
+            UpdatePose(1f, false);
+        }
+
         public void BeginTalk()
         {
             if (_talking)

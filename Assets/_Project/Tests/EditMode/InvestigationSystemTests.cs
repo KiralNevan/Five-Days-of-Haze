@@ -153,7 +153,7 @@ namespace FiveDaysOfHaze.Tests
         }
 
         [Test]
-        public void Arrival_PublishesEventAndPausesClock()
+        public void Arrival_PublishesEventAndKeepsClockRunning()
         {
             var arrived = 0;
             _bus.Subscribe<InspectorArrived>(_ => arrived++);
@@ -163,7 +163,7 @@ namespace FiveDaysOfHaze.Tests
 
             Assert.AreEqual(1, arrived);
             Assert.IsTrue(_system.IsActive);
-            Assert.IsTrue(_clock.IsPaused);
+            Assert.IsFalse(_clock.IsPaused);
         }
 
         [Test]
@@ -194,11 +194,11 @@ namespace FiveDaysOfHaze.Tests
             Assert.AreEqual(1, arrested);
             Assert.IsTrue(_system.IsArrested);
             Assert.IsFalse(_system.IsActive);
-            Assert.IsTrue(_clock.IsPaused);
+            Assert.IsFalse(_clock.IsPaused);
         }
 
         [Test]
-        public void LastQuestion_FinishesAndResumesClock()
+        public void LastQuestion_FinishesAndKeepsClockRunning()
         {
             Object.DestroyImmediate(_definition);
             _definition = BuildDefinition(1);
@@ -236,7 +236,7 @@ namespace FiveDaysOfHaze.Tests
         }
 
         [Test]
-        public void ImmediateTrigger_StartsAtThresholdAndPausesClock()
+        public void ImmediateTrigger_StartsAtThresholdAndKeepsClockRunning()
         {
             Rebuild(4, true);
             var arrived = 0;
@@ -247,7 +247,7 @@ namespace FiveDaysOfHaze.Tests
 
             Assert.AreEqual(1, arrived);
             Assert.IsTrue(_system.IsActive);
-            Assert.IsTrue(_clock.IsPaused);
+            Assert.IsFalse(_clock.IsPaused);
         }
 
         [Test]
@@ -264,7 +264,7 @@ namespace FiveDaysOfHaze.Tests
             _clock.Resume();
 
             Assert.IsTrue(_system.IsActive);
-            Assert.IsTrue(_clock.IsPaused);
+            Assert.IsFalse(_clock.IsPaused);
         }
 
         [Test]

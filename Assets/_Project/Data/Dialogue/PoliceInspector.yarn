@@ -1,47 +1,47 @@
 title: Intro
 ---
-Selamat siang, Arya. Saya Inspektur Baskara dari Inspektorat.
-Saya sudah membaca berkas Ruang 304 sebelum berangkat. Kopi di lantai ini selalu sepahit ini, atau hanya kebetulan hari ini?
-Tidak perlu dijawab. Saya hanya ingin tahu apakah Anda masih bisa tersenyum.
-Baik. Kita mulai dari yang paling sederhana. Jawab dengan tenang, dan jangan mengarang.
+Selamat pagi, Arya. Saya Inspektur Baskara dari Inspektorat.
+Saya tidak akan mengambil banyak waktu. Ada empat hal di berkas Ruang 304 yang tidak cocok dengan kenyataan.
+Kopi di lantai ini memang pahit. Tapi angka di berkas Anda lebih pahit.
+Duduk. Jawab dengan tenang. Kalau Anda jujur, kita selesai cepat.
 ===
 
 title: Question_q_damkar
 ---
-Mengapa alokasi damkar dipotong pada hari pertama? #question
--> Saya menaikkan alokasi darurat, bukan memotongnya. #answer:q.damkar.benar
--> Itu keputusan pimpinan, saya hanya menjalankan. #answer:q.damkar.aman
--> Bukan wewenang saya. Cari orang lain. #answer:q.damkar.fatal
+Alokasi damkar dipotong, padahal titik panas bertambah. Siapa yang memutuskan? #question
+-> Saya menaikkan alokasi darurat. Angka lama ada di berkas revisi. #answer:q.damkar.benar
+-> Itu keputusan rapat. Saya hanya menjalankan. #answer:q.damkar.aman
+-> Bukan urusan saya. Tanya pimpinan. #answer:q.damkar.fatal
 ===
 
 title: Question_q_kuitansi
 ---
-Kuitansi CV Cahaya Logistik tidak cocok dengan barang yang diterima. Jelaskan. #question
--> Saya menolak kuitansi itu dan mencatatnya di laporan. #answer:q.kuitansi.benar
--> Ada kekeliruan administrasi, akan saya perbaiki. #answer:q.kuitansi.aman
--> Anda tidak punya bukti untuk menuduh saya. #answer:q.kuitansi.fatal
+Kuitansi CV Cahaya Logistik. Barangnya tidak sesuai, tapi tanda tangan Anda ada. #question
+-> Saya menolak kuitansi itu dan mencatatnya untuk audit. #answer:q.kuitansi.benar
+-> Ada kekeliruan administrasi. Saya akan minta vendor memperbaiki. #answer:q.kuitansi.aman
+-> Vendor itu sudah biasa begini. Bukan hanya saya. #answer:q.kuitansi.fatal
 ===
 
 title: Question_q_koper
 ---
-Ada laporan koper berisi uang yang berpindah tangan di ruang Anda. #question
--> Saya menolak dan melaporkan tawaran itu. #answer:q.koper.benar
--> Saya tidak melihat koper apa pun. #answer:q.koper.aman
--> Itu urusan pribadi, bukan urusan Anda. #answer:q.koper.fatal
+Saksi melihat koper berisi uang di ruang Anda. Siapa yang menawarkannya? #question
+-> Saya menolak dan melaporkannya. Nama saksi ada di laporan saya. #answer:q.koper.benar
+-> Saya tidak melihat koper. Mungkin orang lain. #answer:q.koper.aman
+-> Itu urusan pribadi. Anda tidak punya bukti. #answer:q.koper.fatal
 ===
 
 title: Question_q_segel
 ---
-Segel lahan dibuka tanpa izin. Siapa yang memerintahkan? #question
--> Saya menolak permintaan itu dan meneruskannya ke atasan. #answer:q.segel.benar
--> Saya hanya menerima laporan, tidak memerintahkan. #answer:q.segel.aman
+Segel lahan dibuka tanpa izin. Warga melihat mobil dinas. Siapa yang memerintahkan? #question
+-> Saya menolak dan meneruskannya ke atasan. #answer:q.segel.benar
+-> Saya hanya menerima laporan. Tidak tahu detailnya. #answer:q.segel.aman
 -> Semua orang di sini melakukan hal yang sama. #answer:q.segel.fatal
 ===
 
 title: Closing
 ---
-Baik. Semua sudah saya catat, dan tidak ada yang perlu ditambahkan.
-Anda boleh kembali bekerja. Untuk hari ini, Ruang 304 tetap milik Anda.
-Terima kasih atas waktunya, Arya. Saya harap kita tidak perlu bertemu lagi dalam situasi seperti ini.
-Kalau kopinya terlalu pahit, coba minta gula. Selamat siang.
+Sudah. Semua sudah saya catat.
+Untuk hari ini, Ruang 304 tetap milik Anda.
+Saya tidak ingin kembali dengan pertanyaan yang sama.
+Kalau kopinya terlalu pahit, minta gula. Saya lebih suka teh.
 ===

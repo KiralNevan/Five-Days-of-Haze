@@ -67,7 +67,6 @@ namespace FiveDaysOfHaze.Gameplay
             }
 
             _started = true;
-            _clock.Pause();
             _bus.Publish(new MeetingStarted(_meeting.Id));
             return true;
         }
@@ -104,7 +103,6 @@ namespace FiveDaysOfHaze.Gameplay
             }
 
             _closed = true;
-            _clock.Resume();
         }
     }
 }

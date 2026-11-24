@@ -25,3 +25,13 @@ MonoBehaviour:
     urutkan.
   - Selamat pagi, Pak Arya. Hari terakhir. Saya sudah siapkan semua berkas penutupan.
   modelPrefab: {fileID: 7914709414653201047, guid: 3b440635907cb114fabd19e3fb124779, type: 3}
+  morningClosing: Kalau Bapak perlu sesuatu, tanya saja. Saya ke meja saya dulu.
+  topics:
+  - id: agenda
+    label: Apa yang harus saya kerjakan sekarang?
+  - id: document
+    label: Berkas apa yang berikutnya?
+  - id: time
+    label: Jam berapa sekarang?
+  - id: exit
+    label: Tidak ada. Saya kembali bekerja.
