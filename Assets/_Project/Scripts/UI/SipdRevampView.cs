@@ -123,9 +123,13 @@ namespace FiveDaysOfHaze.UI
         private Button _predictionButton;
         private bool _predictionLocked;
 
+        private const int ArchiveSectionCount = 6;
+        private const int DispositionSectionIndex = 5;
+
         private int _archiveDay;
         private int _archiveReport;
         private int _archiveSection;
+        private int _lastObjectiveVersion = int.MinValue;
         private RectTransform _reportListRoot;
         private Text _archiveTitle;
         private Text _archiveSubtitle;
@@ -199,6 +203,20 @@ namespace FiveDaysOfHaze.UI
         {
             Build();
             HookAllocationEvents();
+            RefreshDispositionIfVersionChanged();
+        }
+
+        private void OnEnable()
+        {
+            if (_built)
+            {
+                RefreshDispositionIfVersionChanged();
+            }
+        }
+
+        private void Update()
+        {
+            RefreshDispositionIfVersionChanged();
         }
 
         private void OnDestroy()
@@ -310,29 +328,35 @@ namespace FiveDaysOfHaze.UI
         {
             RefreshAllocation();
             RefreshKpi();
+            RefreshDispositionIfActive();
         }
 
         private void OnBudgetCommitted(BudgetCommitted evt)
         {
             RefreshAllocation();
             RefreshKpi();
+            RefreshDispositionIfActive();
         }
 
         private void OnDocumentActivity(DocumentOpened evt)
         {
             RefreshKpi();
+            RefreshDispositionIfActive();
         }
 
         private void OnDocumentActivity(DocumentStamped evt)
         {
             RefreshKpi();
+            RefreshDispositionIfActive();
         }
 
         private void OnDayStarted(DayStarted evt)
         {
+            _lastObjectiveVersion = int.MinValue;
             ResetReportForNewDay();
             RefreshAllocation();
             RefreshKpi();
+            RefreshDispositionIfVersionChanged();
         }
 
         private void ResetReportForNewDay()
@@ -1266,16 +1290,22 @@ namespace FiveDaysOfHaze.UI
             var sectionRoot = NewRect(right.transform, "Archive_Sections");
             TopLeft(sectionRoot, 16f, -60f, 1060f, 30f);
 
-            for (var i = 0; i < 5; i++)
+            for (var i = 0; i < ArchiveSectionCount; i++)
             {
                 var index = i;
                 var tab = NewButton(sectionRoot, "Archive_Section_" + i, SectionName(i), i == 0 ? NavyButton : Card, i == 0 ? Color.white : Ink, () => SelectSection(index));
-                TopLeft((RectTransform)tab.transform, i * 212f, 0f, 204f, 28f);
+                TopLeft((RectTransform)tab.transform, i * 178f, 0f, 170f, 28f);
+                var tabLabel = tab.GetComponentInChildren<Text>();
+                if (tabLabel != null)
+                {
+                    tabLabel.fontSize = 11;
+                }
+
                 _sectionTabs.Add(new SectionTabRef
                 {
                     Button = tab,
                     Image = tab.GetComponent<Image>(),
-                    Label = tab.GetComponentInChildren<Text>()
+                    Label = tabLabel
                 });
             }
 
@@ -1375,7 +1405,7 @@ namespace FiveDaysOfHaze.UI
 
         private void SelectSection(int index)
         {
-            if (index < 0 || index >= 5)
+            if (index < 0 || index >= ArchiveSectionCount)
             {
                 return;
             }
@@ -1395,6 +1425,12 @@ namespace FiveDaysOfHaze.UI
 
         private void UpdateArchiveDetail()
         {
+            if (_archiveSection == DispositionSectionIndex)
+            {
+                UpdateDispositionDetail();
+                return;
+            }
+
             if (_archiveDays.Count == 0)
             {
                 return;
@@ -1429,6 +1465,75 @@ namespace FiveDaysOfHaze.UI
             }
         }
 
+        private void UpdateDispositionDetail()
+        {
+            var objectives = _session != null ? _session.Objectives : null;
+            var all = objectives != null ? objectives.All : null;
+            var currentDay = _session != null && _session.Clock != null && _session.Clock.Day > 0
+                ? _session.Clock.Day
+                : objectives != null && objectives.Config != null && objectives.Config.Day > 0
+                    ? objectives.Config.Day
+                    : 1;
+            var daySubtitle = objectives != null && objectives.Config != null
+                ? objectives.Config.Subtitle
+                : string.Empty;
+            var damkarAllocated = _session != null && _session.Budget != null
+                ? _session.Budget.Allocated(BudgetCategory.Damkar)
+                : 0L;
+            var hotspotCount = objectives != null ? objectives.HotspotCount : 0;
+            var airQuality = objectives != null ? objectives.AirQuality : string.Empty;
+
+            if (objectives != null)
+            {
+                _lastObjectiveVersion = objectives.Version;
+            }
+
+            if (_archiveTitle != null)
+            {
+                _archiveTitle.text = "Disposisi Hari Ini  \u2022  Hari " + currentDay;
+            }
+
+            if (_archiveSubtitle != null)
+            {
+                _archiveSubtitle.text = !string.IsNullOrEmpty(daySubtitle)
+                    ? daySubtitle + "  \u2022  Daftar tugas aktif harian"
+                    : "Daftar tugas aktif harian";
+            }
+
+            if (_archiveBody != null)
+            {
+                _archiveBody.text = DispositionReport.FormatBody(all, currentDay, hotspotCount, airQuality, damkarAllocated);
+            }
+
+            if (_archiveSummary != null)
+            {
+                _archiveSummary.text = DispositionReport.FormatSummary(all, currentDay);
+            }
+        }
+
+        private void RefreshDispositionIfVersionChanged()
+        {
+            var objectives = _session != null ? _session.Objectives : null;
+            if (objectives == null || objectives.Version == _lastObjectiveVersion)
+            {
+                return;
+            }
+
+            _lastObjectiveVersion = objectives.Version;
+            if (_archiveSection == DispositionSectionIndex)
+            {
+                UpdateDispositionDetail();
+            }
+        }
+
+        private void RefreshDispositionIfActive()
+        {
+            if (_archiveSection == DispositionSectionIndex)
+            {
+                UpdateDispositionDetail();
+            }
+        }
+
         private static string SectionName(int index)
         {
             switch (index)
@@ -1441,6 +1546,10 @@ namespace FiveDaysOfHaze.UI
                     return "Ditolak";
                 case 3:
                     return "Pertanggungjawaban";
+                case 4:
+                    return "Risiko";
+                case DispositionSectionIndex:
+                    return "Disposisi Hari Ini";
                 default:
                     return "Risiko";
             }
