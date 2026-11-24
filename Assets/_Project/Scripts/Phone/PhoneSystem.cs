@@ -22,6 +22,7 @@ namespace FiveDaysOfHaze.Phone
         private readonly List<PhoneCallDefinition> _calls = new List<PhoneCallDefinition>();
         private readonly HashSet<string> _handled = new HashSet<string>();
         private readonly Dictionary<string, int> _jitter = new Dictionary<string, int>();
+        private int _ringStartedMinute = -1;
 
         public PhoneSystem(EventBus bus, MeterSystem meters, GameClock clock, GameState state)
         {
@@ -42,6 +43,7 @@ namespace FiveDaysOfHaze.Phone
             _calls.Clear();
             _handled.Clear();
             _jitter.Clear();
+            _ringStartedMinute = -1;
             State = PhoneState.Idle;
             Ringing = null;
             Active = null;
@@ -66,6 +68,18 @@ namespace FiveDaysOfHaze.Phone
 
         public void Tick()
         {
+            var currentMinute = _clock.Hour * 60 + _clock.Minute;
+            if (State == PhoneState.Ringing)
+            {
+                if (Ringing != null && Ringing.RingTimeoutMinutes > 0 && _ringStartedMinute >= 0
+                    && currentMinute - _ringStartedMinute >= Ringing.RingTimeoutMinutes)
+                {
+                    DismissMissed();
+                }
+
+                return;
+            }
+
             if (State != PhoneState.Idle)
             {
                 return;
@@ -95,13 +109,13 @@ namespace FiveDaysOfHaze.Phone
                     ringMinute += jitter;
                 }
 
-                var currentMinute = _clock.Hour * 60 + _clock.Minute;
                 if (ringMinute > currentMinute)
                 {
                     continue;
                 }
 
                 Ringing = call;
+                _ringStartedMinute = currentMinute;
                 State = PhoneState.Ringing;
                 return;
             }
@@ -115,6 +129,7 @@ namespace FiveDaysOfHaze.Phone
             }
 
             Active = Ringing;
+            _ringStartedMinute = -1;
             State = PhoneState.InDialog;
             return true;
         }
@@ -154,6 +169,7 @@ namespace FiveDaysOfHaze.Phone
             }
 
             var applied = !string.IsNullOrEmpty(call.MissedRuleId) && _meters.Apply(call.MissedRuleId);
+            _bus.Publish(new CallMissed(call.Id, call.MissedRuleId));
             Complete(call);
             return new CallResult(call.Id, null, call.MissedRuleId, applied);
         }
@@ -165,6 +181,7 @@ namespace FiveDaysOfHaze.Phone
                 _handled.Add(call.Id);
             }
 
+            _ringStartedMinute = -1;
             Active = null;
             Ringing = null;
             State = PhoneState.Idle;

@@ -43,6 +43,10 @@ namespace FiveDaysOfHaze.Documents
 
         public int AvailableMinute => availableMinute;
 
+        public string ApproveFlagId => approveFlagId;
+
+        public string RejectFlagId => rejectFlagId;
+
         public bool HasRule(bool approved)
         {
             return !string.IsNullOrEmpty(RuleIdFor(approved));
@@ -64,8 +68,8 @@ namespace FiveDaysOfHaze.Documents
             string consequenceApprove,
             string consequenceReject,
             int minuteOfDay = 0,
-            string approveFlag = null,
-            string rejectFlag = null)
+            string flagOnApprove = null,
+            string flagOnReject = null)
         {
             id = documentId;
             title = documentTitle;
@@ -74,11 +78,11 @@ namespace FiveDaysOfHaze.Documents
             amountRupiah = amount;
             approveRuleId = approveRule;
             rejectRuleId = rejectRule;
-            approveFlagId = approveFlag;
-            rejectFlagId = rejectFlag;
             consequenceOnApprove = consequenceApprove;
             consequenceOnReject = consequenceReject;
             availableMinute = minuteOfDay;
+            approveFlagId = flagOnApprove ?? string.Empty;
+            rejectFlagId = flagOnReject ?? string.Empty;
         }
     }
 }

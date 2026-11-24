@@ -84,7 +84,13 @@ namespace FiveDaysOfHaze.Core
 
         public void Resume()
         {
+            if (!_isPaused)
+            {
+                return;
+            }
+
             _isPaused = false;
+            _bus.Publish(new ClockResumed(Day));
         }
 
         public void Stop()

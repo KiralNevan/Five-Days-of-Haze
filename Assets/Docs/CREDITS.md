@@ -9,7 +9,8 @@ untuk proyek komersial.
 | Aset | Pembuat | Lisensi | Pemakaian | Sumber |
 | --- | --- | --- | --- | --- |
 | Barlow | The Barlow Project Authors (Jeremy Tribby) | SIL Open Font License 1.1 | HUD, aplikasi komputer, label umum | https://github.com/jpt/barlow |
-| Courier Prime | The Courier Prime Project Authors (Quote-Unquote Apps) | SIL Open Font License 1.1 | Dokumen, badan surat, telepon | https://github.com/quoteunquoteapps/CourierPrime |
+| Courier Prime | The Courier Prime Project Authors (Quote-Unquote Apps) | SIL Open Font License 1.1 | Dokumen, badan surat, telepon; role/progres dialog interogasi | https://github.com/quoteunquoteapps/CourierPrime |
+| Crimson Text | Sebastian Kosch | SIL Open Font License 1.1 | Badan teks dialog interogasi | https://github.com/google/fonts/tree/main/ofl/crimsontext |
 | IBM Plex Mono | IBM Corp. | SIL Open Font License 1.1 | Monitor, label teknis, nominal | https://github.com/IBM/plex |
 | Special Elite | Astigmatic (Brian J. Bonislawsky) | Apache License 2.0 | Stempel/cap dokumen | https://fonts.google.com/specimen/Special+Elite |
 
@@ -24,6 +25,7 @@ lisensi lengkap tersedia pada tautan sumber masing-masing font.
 | --- | --- | --- | --- | --- |
 | Paper001 (2K Color) | AmbientCG (Lennart Demes) | CC0 1.0 Universal | Tekstur kertas dokumen dan memo | https://ambientcg.com/view?id=Paper001 |
 | Kenney UI Pack (`input_rectangle`, `input_outline_square`) | Kenney | CC0 1.0 Universal | Basis 9-slice `Form_Panel` dan `Form_Key` | https://kenney.nl/assets/ui-pack |
+| Night Desk kit (`ink`, `paper`, `interrogation-left`) + Kenney UI Pack RPG Expansion | Night Desk; Kenney (komponen dasar) | Kit: bebas dipakai/ubah/distribusi untuk proyek komersial, kredit opsional; komponen Kenney: CC0 1.0 Universal | Panel 9-slice dan nameplate dialog interogasi | `Assets/_Project/UI/ThirdParty/NightDesk/SOURCES.txt` (tanpa URL publik; ikuti register & `LICENSE.txt`) |
 
 ## Aset yang Dihasilkan Prosedural
 
@@ -78,5 +80,15 @@ dan tidak memerlukan atribusi pihak ketiga.
 | Message board | Poly by Google | CC-BY 3.0 | Papan tulis/pengumuman (`Env_NoticeBoard`) | https://poly.pizza/m/fDpegPgEB0j |
 | Cup | Poly by Google | CC-BY 3.0 | Cangkir kopi meja tamu (`Env_CoffeeMug`) | https://poly.pizza/m/dqGq-Rlzv2V |
 | Kenney Furniture Kit (`coatRackStanding`, `trashcan`) | Kenney | CC0 1.0 Universal | Gantungan baju & tempat sampah (`Env_CoatRack`, `Env_TrashBin`) | https://kenney.nl/assets/furniture-kit |
+
+## Model 3D Karakter
+
+| Aset | Pembuat | Lisensi | Pemakaian | Sumber |
+| --- | --- | --- | --- | --- |
+| Detektif “Character 1” | Tidak diketahui (aset pengguna) | **Belum dikonfirmasi** | Inspektur 3D (`DetectiveModel.prefab`) | `D:\Assets_Game\character-type-detective` |
+| Man in Suit | Quaternius | CC0 1.0 Universal | Fallback model inspektur | https://poly.pizza/m/mQnGoME1ez |
+
+> Lisensi aset detektif belum disertakan di folder sumber. Konfirmasi lisensi sebelum
+> distribusi build; jangan menganggapnya CC0.
 
 Catatan CC-BY 3.0: aset Poly.pizza bertanda CC-BY 3.0 wajib menyertakan kredit pembuat & tautan lisensi pada rilis build. Seluruh aset Poly Haven, AmbientCG, Kenney, dan Quaternius di atas berlisensi CC0 1.0 Universal (bebas atribusi & komersial).

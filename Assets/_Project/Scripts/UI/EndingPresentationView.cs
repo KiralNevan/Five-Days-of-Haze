@@ -35,7 +35,7 @@ namespace FiveDaysOfHaze.UI
             return host;
         }
 
-        public void Show(EndingResolved result)
+        public void Show(EndingResolved result, string additionalDetails = null)
         {
             var definition = FindDefinition(result.Kind);
             if (definition == null)
@@ -49,6 +49,10 @@ namespace FiveDaysOfHaze.UI
                 definition.Description + "\n\n" +
                 "Korupsi akhir: " + Mathf.RoundToInt(result.Corruption) + "%\n" +
                 "Karhutla: " + (result.ApiTertangani ? "tertangani" : "belum tertangani");
+            if (!string.IsNullOrEmpty(additionalDetails))
+            {
+                _body.text += "\n\n" + additionalDetails;
+            }
 
             var accent = AccentFor(result.Kind);
             var bar = _window.Find("Accent").GetComponent<Image>();

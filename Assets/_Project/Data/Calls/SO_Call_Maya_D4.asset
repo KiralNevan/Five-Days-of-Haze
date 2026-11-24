@@ -16,33 +16,30 @@ MonoBehaviour:
   day: 4
   ringHour: 10
   ringMinute: 30
-  callerName: Maya
-  callerRole: Jurnalis investigasi
-  openingLine: Saya punya bukti bahwa angka realisasi tidak cocok dengan laporan
-    lapangan.
+  callerName: Maya Putri
+  callerRole: Jurnalis Investigasi
+  openingLine: Pak Arya, artikel kami soal dugaan kebocoran dana karhutla siap terbit
+    siang ini. Saya ingin memberi ruang hak jawab untuk Bapak.
   dialogLines:
-  - Saya akan menjelaskan apa yang terjadi.
-  - Saya tidak akan memberi komentar.
-  - Berhenti menyelidiki urusan kantor ini.
+  - Jika Bapak punya bukti tekanan dari pemodal sawit atau vendor fiktif, saya bisa
+    muat sisi Bapak.
   choices:
-  - id: jujur
-    label: Bicara jujur
-    ruleId: call.maya_d4.jujur
-    responseText: Maya menawarkan ruang untuk mengungkapkan bukti.
+  - id: honest
+    label: Bicara jujur & serahkan informasi
+    ruleId: call.maya_d4.honest
+    responseText: Baik Maya, saya akan buka data penolakan kuitansi fiktif agar publik
+      tahu faktanya.
     flagId: MayaSekutu
-  - id: bungkam
-    label: Bungkam
-    ruleId: call.maya_d4.bungkam
-    responseText: Maya melanjutkan penyelidikan tanpa bantuan Anda.
+  - id: silent
+    label: Bungkam & tutup informasi
+    ruleId: call.maya_d4.silent
+    responseText: Saya tidak punya komentar apa pun untuk media saat ini.
     flagId: 
-  - id: ancam
-    label: Ancaman
-    ruleId: call.maya_d4.ancam
-    responseText: Maya menyimpan rekaman percakapan.
+  - id: threaten
+    label: Peringatkan agar berita ditahan
+    ruleId: call.maya_d4.threaten
+    responseText: Hati-hati menulis berita saat status darurat provinsi belum selesai.
     flagId: 
   missedRuleId: call.maya_d4.missed
-  ringJitterMinutes: 0
-  objectiveId: 
-  requiredFlagIds: []
-  requiredAnyFlagIds: []
-  excludedFlagIds: []
+  ringJitterMinutes: 3
+  ringTimeoutMinutes: 30

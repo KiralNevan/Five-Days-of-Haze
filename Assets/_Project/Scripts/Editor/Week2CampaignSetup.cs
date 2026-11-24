@@ -22,6 +22,15 @@ namespace FiveDaysOfHaze.Editor
         [MenuItem("FiveDaysOfHaze/Setup/Create Week 2 Content")]
         public static void CreateContent()
         {
+            for (var day = 2; day <= 5; day++)
+            {
+                if (AssetDatabase.LoadAssetAtPath<DayConfig>(DayPath(day)) != null)
+                {
+                    Debug.LogWarning("Week 2 content already exists; local setup was skipped to preserve the existing campaign assets.");
+                    return;
+                }
+            }
+
             CreateDay(2, "Hari kedua: tekanan dari atas dan jejak kuitansi", 18, "Sedang", new[]
             {
                 Objective("O2-01", "Tinjau dan stempel memo pembatalan segel", ObjectiveKind.DocumentStamped, "doc.memo_d2", 0L, 1, "objective.missed.proposal", 540, 1),
@@ -673,6 +682,7 @@ namespace FiveDaysOfHaze.Editor
                 choices,
                 missedRule,
                 0,
+                0,
                 objectiveId,
                 requiredFlags,
                 requiredAnyFlags,
@@ -919,7 +929,8 @@ namespace FiveDaysOfHaze.Editor
                 70f,
                 1,
                 4,
-                9);
+                9,
+                true);
 
             AssetDatabase.CreateAsset(definition, path);
             EditorUtility.SetDirty(definition);

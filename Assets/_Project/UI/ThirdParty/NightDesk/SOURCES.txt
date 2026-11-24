@@ -1,0 +1,57 @@
+NIGHT DESK  /  SOURCE REGISTER
+Union Station edition
+
+PHOTOGRAPHY
+Jack Delano, Chicago Union Station, January 1943. United States Office of War Information. The Library of Congress identifies this collection as public domain and free to use and reuse. Credit is optional.
+Rights advisory: https://www.loc.gov/rr/print/res/071_fsab.html
+
+Each JPG comes from the original TIFF via edge trimming, a grayscale levels adjustment, 16:9 cropping and downsampling. No synthesized scenery, inpainting or upscaling. The cover uses a taller crop of the waiting-room scan.
+
+Waiting room  |  Demo/scenes/waiting.jpg
+Original 4836 × 5040 TIFF. Included 2560 × 1440 JPEG.
+Item: https://www.loc.gov/item/2017843798/
+Master: https://tile.loc.gov/storage-services/master/pnp/fsa/8d24000/8d24800/8d24864a.tif
+Original TIFF SHA-256: 27a36d100483eea439721937b9d3dff41a1d27533ce1a652c21090a2139dd4f5
+
+Train concourse  |  Demo/scenes/concourse.jpg
+Original 4774 × 4969 TIFF. Included 2560 × 1440 JPEG.
+Item: https://www.loc.gov/item/2017843806/
+Master: https://tile.loc.gov/storage-services/master/pnp/fsa/8d24000/8d24800/8d24872a.tif
+Original TIFF SHA-256: ab7acc038e1fbfd3323cc9415744bdea89e19824f6e26caf46024dbf116d667c
+
+Arrival platform  |  Demo/scenes/train.jpg
+Original 4948 × 4858 TIFF. Included 2560 × 1440 JPEG.
+Item: https://www.loc.gov/item/2017843796/
+Master: https://tile.loc.gov/storage-services/master/pnp/fsa/8d24000/8d24800/8d24862a.tif
+Original TIFF SHA-256: 245af42ac4ac5850c61c4463fa39cd740f314073361bce23afa5f7118a475ba5
+
+Telegraph switchboard  |  Demo/scenes/switchboard.jpg
+Original 4908 × 5268 TIFF. Included 2560 × 1440 JPEG.
+Item: https://www.loc.gov/item/2017843914/
+Master: https://tile.loc.gov/storage-services/master/pnp/fsa/8d24000/8d24900/8d24981a.tif
+Original TIFF SHA-256: b56b822247b27ff315e986dc0f5f4b07e32866950f6c2c149bc3d5a0ca9d50c3
+
+INTERFACE COMPONENTS
+Kenney — UI Pack RPG Expansion (2014). CC0. Its barBack_horizontalMid contour was resized and arranged into a telegraph key. Panel surfaces, bevels, clipped tabs, choice borders and control housings are simple SVG geometry.
+Author: https://kenney.nl/assets/ui-pack-rpg-expansion
+Release: https://opengameart.org/node/23448
+Free download: https://opengameart.org/sites/default/files/UIpack_RPG.zip
+
+Kenney — Game Icons (2014). CC0. Source pictograms supply the role markers, choice arrows and lock, and playback symbols.
+Author: https://kenney.nl/assets/game-icons
+Release: https://opengameart.org/content/game-icons
+Free download: https://opengameart.org/sites/default/files/Kenney_gameIcons.zip
+
+Role markers: Testimony = singleplayer, Interrogation = question, Evidence = zoom, Dispatch = telegraph-key, Field notes = ledger, Deduction = medal1.
+Choice and control marks: arrowRight, locked, forward, fastForward, previous and pause.
+Sourced vector groups include a data-source attribute identifying the original component. The PNGs are renders of these same vector files. Previews show the same photographs and graphics used in the product.
+CC0: https://creativecommons.org/publicdomain/zero/1.0/
+Original package notices are included under Sources/. The photographic and interface-art sources require no credit.
+
+
+TYPE
+Crimson Text (regular, italic, semibold) and Courier Prime (regular, bold). These are unmodified TTF files from the Google Fonts repository. The offline demo embeds the same files. Their SIL Open Font Licenses permit bundling with games. Include the supplied copyright and license notices when redistributing the fonts.
+https://github.com/google/fonts/tree/main/ofl/crimsontext
+https://github.com/google/fonts/tree/main/ofl/courierprime
+
+The ledger emblem and telegraph key use the original CC0 bar component. Additional Kenney marks used in this edition include medal1 (finding), return (revisit / auto-read), next (skip), menuList (history), minus, cross and checkmark. Frame borders, index bands and resize guides are layout geometry. The photographed scene files retain their original grayscale treatment.

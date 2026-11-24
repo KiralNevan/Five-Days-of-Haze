@@ -432,8 +432,47 @@ namespace FiveDaysOfHaze.UI
         private void OnDayStarted(DayStarted evt)
         {
             RefreshCampaignDay();
+            ResetReportForNewDay();
             RefreshAllocation();
             RefreshKpi();
+        }
+
+        private void ResetReportForNewDay()
+        {
+            _reportSubmitted = false;
+
+            for (var i = 0; i < _claimInputs.Count; i++)
+            {
+                var row = _claimInputs[i];
+                if (row?.Field != null)
+                {
+                    row.Field.SetTextWithoutNotify(string.Empty);
+                }
+            }
+
+            if (_reportSubmitLabel != null)
+            {
+                _reportSubmitLabel.text = "KIRIM LAPORAN";
+            }
+
+            if (_reportSubmit != null)
+            {
+                _reportSubmit.interactable = true;
+            }
+
+            if (_reportStatus != null)
+            {
+                _reportStatus.text = "Belum dikirim. Lengkapi 6 isian manual.";
+                _reportStatus.color = Muted;
+            }
+
+            if (_reportSummary != null)
+            {
+                _reportSummary.text = "Status: draf laporan.\nBelum ada isian yang dikirim.";
+                _reportSummary.color = Muted;
+            }
+
+            RefreshReportInputs();
         }
 
         public void RefreshAll()

@@ -16,120 +16,31 @@ MonoBehaviour:
   subtitle: 'Hari kedua: tekanan dari atas dan jejak kuitansi'
   hotspotCount: 18
   airQuality: Sedang
-  hotspotRegions:
-  - id: palangka
-    regionName: Kota Palangka Raya
-    province: Kalimantan Tengah
-    mapPosition: {x: 0.52, y: 0.45}
-    hotspotCount: 4
-    intensity: 4
-    pm25: 86
-    wind: Tenggara 10 km/j
-    status: WASPADA
-    trend: +3
-    estimatedCost: 48000000
-  - id: pulang_pisau
-    regionName: Kab. Pulang Pisau
-    province: Kalimantan Tengah
-    mapPosition: {x: 0.56, y: 0.37}
-    hotspotCount: 5
-    intensity: 5
-    pm25: 171
-    wind: Timur 8 km/j
-    status: KRITIS / GAMBUT
-    trend: +4
-    estimatedCost: 60000000
-  - id: kapuas
-    regionName: Kab. Kapuas
-    province: Kalimantan Tengah
-    mapPosition: {x: 0.49, y: 0.3}
-    hotspotCount: 3
-    intensity: 4
-    pm25: 94
-    wind: Tenggara 10 km/j
-    status: WASPADA
-    trend: +3
-    estimatedCost: 36000000
-  - id: kotim
-    regionName: Kab. Kotawaringin Timur
-    province: Kalimantan Tengah
-    mapPosition: {x: 0.65, y: 0.44}
-    hotspotCount: 2
-    intensity: 3
-    pm25: 58
-    wind: Timur 8 km/j
-    status: WASPADA
-    trend: +2
-    estimatedCost: 24000000
-  - id: barito_selatan
-    regionName: Kab. Barito Selatan
-    province: Kalimantan Tengah
-    mapPosition: {x: 0.55, y: 0.55}
-    hotspotCount: 2
-    intensity: 2
-    pm25: 77
-    wind: Tenggara 10 km/j
-    status: PANTAU
-    trend: +1
-    estimatedCost: 24000000
-  - id: katingan
-    regionName: Kab. Katingan
-    province: Kalimantan Tengah
-    mapPosition: {x: 0.44, y: 0.5}
-    hotspotCount: 1
-    intensity: 3
-    pm25: 69
-    wind: Timur 8 km/j
-    status: WASPADA
-    trend: +2
-    estimatedCost: 12000000
-  - id: gunung_mas
-    regionName: Kab. Gunung Mas
-    province: Kalimantan Tengah
-    mapPosition: {x: 0.58, y: 0.62}
-    hotspotCount: 1
-    intensity: 2
-    pm25: 62
-    wind: Tenggara 10 km/j
-    status: PANTAU
-    trend: +1
-    estimatedCost: 12000000
-  - id: barito_timur
-    regionName: Kab. Barito Timur
-    province: Kalimantan Tengah
-    mapPosition: {x: 0.67, y: 0.55}
-    hotspotCount: 0
-    intensity: 1
-    pm25: 54
-    wind: Timur 8 km/j
-    status: PANTAU
-    trend: 0
-    estimatedCost: 0
   objectives:
   - id: O2-01
-    title: Tinjau dan stempel memo pembatalan segel
-    kind: 10
+    title: Baca arsip dan sahkan anggaran hari ini
+    kind: 6
+    targetId: 
+    targetAmount: 0
+    targetCount: 1
+    optional: 0
+    hidden: 0
+    missedRuleId: objective.missed.briefing
+    scheduledMinute: 540
+    order: 1
+  - id: O2-02
+    title: Periksa berkas baru di meja
+    kind: 7
     targetId: doc.memo_d2
     targetAmount: 0
     targetCount: 1
     optional: 0
     hidden: 0
     missedRuleId: objective.missed.proposal
-    scheduledMinute: 540
-    order: 1
-  - id: O2-02
-    title: Tangani panggilan jurnalis Maya
-    kind: 4
-    targetId: call.maya_d2
-    targetAmount: 0
-    targetCount: 1
-    optional: 0
-    hidden: 0
-    missedRuleId: objective.missed.dedi_d1
-    scheduledMinute: 680
+    scheduledMinute: 600
     order: 2
   - id: O2-03
-    title: Ikuti rapat koordinasi darurat
+    title: Ikuti rapat koordinasi
     kind: 8
     targetId: meeting.rapat_d2
     targetAmount: 0
@@ -137,42 +48,20 @@ MonoBehaviour:
     optional: 0
     hidden: 0
     missedRuleId: objective.missed.meeting
-    scheduledMinute: 720
+    scheduledMinute: 660
     order: 3
   - id: O2-04
-    title: Proses empat dokumen hari ini
-    kind: 2
-    targetId: ""
-    targetAmount: 0
-    targetCount: 4
-    optional: 0
-    hidden: 0
-    missedRuleId: objective.missed.documents
-    scheduledMinute: 720
-    order: 4
-  - id: O2-05
-    title: Pastikan bantuan masker tersalurkan
-    kind: 3
-    targetId: doc.masker_d2
-    targetAmount: 0
-    targetCount: 1
-    optional: 1
-    hidden: 0
-    missedRuleId: objective.missed.rs_oxygen
-    scheduledMinute: 780
-    order: 5
-  - id: O2-06
-    title: Periksa Laporan Realisasi sebelum pukul 16.00
+    title: Pantau sebaran titik panas
     kind: 0
-    targetId: arsip
+    targetId: hotspot
     targetAmount: 0
     targetCount: 1
     optional: 0
     hidden: 0
     missedRuleId: objective.missed.hotspot
-    scheduledMinute: 900
-    order: 6
-  - id: O2-07
+    scheduledMinute: 720
+    order: 4
+  - id: O2-05
     title: Kirim laporan harian
     kind: 9
     targetId: 
@@ -182,16 +71,15 @@ MonoBehaviour:
     hidden: 0
     missedRuleId: objective.missed.report
     scheduledMinute: 930
-    order: 7
+    order: 5
   reportOpenMinute: 930
-  meeting: {fileID: 11400000, guid: 619acd5de8c39a04f830a3a818fac37b, type: 2}
+  meeting: {fileID: 11400000, guid: 42d63e4f375e0424da934f0a0c8cc8a8, type: 2}
   documents:
-  - {fileID: 11400000, guid: 1c570d4d271db87468af6b4a035577fd, type: 2}
-  - {fileID: 11400000, guid: 1afdbc05a376d5d4da82b4064af07fd1, type: 2}
-  - {fileID: 11400000, guid: 3655e40492cf02342b8547eec8a932d6, type: 2}
-  - {fileID: 11400000, guid: 96d1fc13382057744bc442f3d9f466dc, type: 2}
-  - {fileID: 11400000, guid: 255d3fc6df59dc944b8b1829c716004d, type: 2}
+  - {fileID: 11400000, guid: 6af7344c6bb105c46b594068b1a6dedf, type: 2}
+  - {fileID: 11400000, guid: fdc08288707de774a8afe102ed51ad95, type: 2}
+  - {fileID: 11400000, guid: 2a5fb34fff695bc4282a0e1638ea9eba, type: 2}
+  - {fileID: 11400000, guid: e579e5e81f14c2b4d94ac0ce5daeacea, type: 2}
   calls:
-  - {fileID: 11400000, guid: 33ff2c7cb47a4c747bc65981fd81e7b8, type: 2}
-  - {fileID: 11400000, guid: b53d930b970c6964bb183be86f72281a, type: 2}
-  - {fileID: 11400000, guid: 904e3328f7f2c19429af45ce4232d7d7, type: 2}
+  - {fileID: 11400000, guid: e7bf01207dc13c044971e053bc5202f6, type: 2}
+  - {fileID: 11400000, guid: 87b46005580114648a44e6789b215e16, type: 2}
+  - {fileID: 11400000, guid: e3ac7360ab957824292481f89c726efa, type: 2}

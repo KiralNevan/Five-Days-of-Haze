@@ -13,15 +13,20 @@ MonoBehaviour:
   m_Name: SO_Document_RsOxygen_D3
   m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.DocumentDefinition
   id: doc.rs_oxygen_d3
-  title: Permohonan Oksigen RS Darurat
+  title: Permohonan Oksigen Darurat Tahap II RSUD
   type: 3
-  bodyText: Permintaan 80 tabung oksigen untuk pasien ISPA. Persediaan rumah sakit
-    diperkirakan habis sore ini.
-  amountRupiah: 300000000
+  bodyText: 'Dari: dr. Sari (IGD RS Darurat ISPA).
+
+    Perihal: Pasien anak dan
+    lansia bertambah. Dibutuhkan 80 tabung oksigen medis serta nebulizer segera sebelum
+    persediaan habis malam ini.'
+  amountRupiah: 320000000
   approveRuleId: doc.rs_oxygen_d3.approve
   rejectRuleId: doc.rs_oxygen_d3.reject
-  approveFlagId: OksigenDikirim
+  consequenceOnApprove: Pasokan oksigen RS Darurat dikirim sore ini. Tekanan medis
+    di IGD mereda.
+  consequenceOnReject: Pengadaan oksigen ditolak. RS Darurat kehabisan cadangan untuk
+    pasien sesak berat.
+  availableMinute: 570
+  approveFlagId: 
   rejectFlagId: RSDiabaikan
-  consequenceOnApprove: Menyetujui bantuan oksigen penuh.
-  consequenceOnReject: Menolak permohonan rumah sakit.
-  availableMinute: 555

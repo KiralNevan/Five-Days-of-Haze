@@ -17,31 +17,22 @@ MonoBehaviour:
   ringHour: 11
   ringMinute: 0
   callerName: dr. Sari
-  callerRole: Dokter RS darurat
-  openingLine: Pasien terakhir membutuhkan masker dan oksigen untuk melewati malam.
+  callerRole: Kepala IGD RS Darurat ISPA
+  openingLine: Pak Arya, pasien masih berdatangan dengan status kualitas udara Kritis.
+    Kami butuh konfirmasi bantuan logistik medis terakhir hari ini.
   dialogLines:
-  - Kirim dukungan penuh.
-  - Kirim sebagian persediaan.
-  - Tolak permintaan terakhir.
+  - Tolong pastikan pengiriman masker dan oksigen hari kelima tidak terputus.
   choices:
-  - id: penuh
-    label: Kirim dukungan penuh
-    ruleId: call.sari_d5.penuh
-    responseText: dr. Sari mengonfirmasi bantuan diterima.
-    flagId: BantuanRS_D5
-  - id: sebagian
-    label: Kirim sebagian
-    ruleId: call.sari_d5.sebagian
-    responseText: RS tetap harus membatasi pelayanan.
+  - id: approve
+    label: Kirim bantuan medis penutup
+    ruleId: call.sari_d5.approve
+    responseText: Bantuan medis akhir saya pastikan berangkat siang ini, Dok.
     flagId: 
-  - id: tolak
-    label: Tolak permintaan
-    ruleId: call.sari_d5.tolak
-    responseText: dr. Sari mengakhiri panggilan.
+  - id: reject
+    label: Tolak karena kas ditutup
+    ruleId: call.sari_d5.reject
+    responseText: Pos medis sudah ditutup untuk penyusunan laporan likuidasi akhir.
     flagId: RSDiabaikan
   missedRuleId: call.sari_d5.missed
-  ringJitterMinutes: 0
-  objectiveId: 
-  requiredFlagIds: []
-  requiredAnyFlagIds: []
-  excludedFlagIds: []
+  ringJitterMinutes: 3
+  ringTimeoutMinutes: 30

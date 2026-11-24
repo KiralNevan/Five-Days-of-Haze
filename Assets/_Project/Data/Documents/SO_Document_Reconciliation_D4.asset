@@ -13,15 +13,20 @@ MonoBehaviour:
   m_Name: SO_Document_Reconciliation_D4
   m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.DocumentDefinition
   id: doc.rekonsiliasi_d4
-  title: Berkas Rekonsiliasi
+  title: Berita Acara Rekonsiliasi Selisih Kas
   type: 0
-  bodyText: Selisih antara buku anggaran dan catatan lapangan harus ditutup sebelum
-    audit.
-  amountRupiah: 0
+  bodyText: 'Dari: Subbagian Verifikasi Keuangan.
+
+    Perihal: Ditemukan selisih
+    kas senilai Rp 450.000.000 antara laporan transfer posko dan bukti fisik di meja.
+    Perlu pengesahan penyesuaian.'
+  amountRupiah: 450000000
   approveRuleId: doc.rekonsiliasi_d4.approve
   rejectRuleId: doc.rekonsiliasi_d4.reject
+  consequenceOnApprove: Berita acara penutup selisih disahkan. Jejak angka tersamarkan
+    namun tetap dicurigai inspektorat.
+  consequenceOnReject: Penutupan paksa ditolak; selisih dicatat apa adanya untuk
+    audit terbuka.
+  availableMinute: 870
   approveFlagId: 
-  rejectFlagId: RekonsiliasiJujur
-  consequenceOnApprove: Memalsukan angka agar selisih tampak selesai.
-  consequenceOnReject: Mencatat selisih secara jujur.
-  availableMinute: 780
+  rejectFlagId: 

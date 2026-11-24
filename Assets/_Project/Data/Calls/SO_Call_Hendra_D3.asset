@@ -17,32 +17,30 @@ MonoBehaviour:
   ringHour: 13
   ringMinute: 30
   callerName: Pak Hendra
-  callerRole: Auditor BPK
-  openingLine: Saya membutuhkan catatan anggaran dan log operasi pemadaman sebelum
-    audit resmi dimulai.
+  callerRole: Ketua Tim Audit BPK
+  openingLine: Selamat siang Pak Arya. Saya Hendra dari tim audit awal. Ada perbedaan
+    angka klaim sorti udara dan harga perlengkapan posko.
   dialogLines:
-  - Saya akan menyerahkan catatan yang tersedia.
-  - Saya belum bisa membuka semua berkas.
-  - Kita bisa mencari jalan damai.
+  - Kami perlu penjelasan awal sebelum turun ke pemeriksaan berkas fisik besok.
   choices:
-  - id: kooperatif
-    label: Bersikap kooperatif
-    ruleId: call.hendra_d3.kooperatif
-    responseText: Pak Hendra menjadwalkan pemeriksaan lanjutan.
+  - id: coop
+    label: Kooperatif & siap serahkan bukti
+    ruleId: call.hendra_d3.coop
+    responseText: Silakan Pak Hendra, seluruh arsip transaksi akan saya buka selengkap
+      mungkin.
     flagId: AuditKooperatif
-  - id: defensif
-    label: Bersikap defensif
-    ruleId: call.hendra_d3.defensif
-    responseText: Pak Hendra meminta dokumen resmi.
+  - id: defensive
+    label: Kilas balik kesalahan ke vendor
+    ruleId: call.hendra_d3.defensive
+    responseText: Angka itu murni dari pengajuan vendor lapangan, bukan dari meja
+      saya.
     flagId: 
-  - id: suap
-    label: Tawarkan jalan damai
-    ruleId: call.hendra_d3.suap
-    responseText: Percakapan berubah menjadi bukti baru.
+  - id: bribe
+    label: Tawarkan penyelesaian 'kekeluargaan'
+    ruleId: call.hendra_d3.bribe
+    responseText: Barangkali bisa kita atur koordinasi internal supaya tidak melebar,
+      Pak.
     flagId: 
   missedRuleId: call.hendra_d3.missed
-  ringJitterMinutes: 0
-  objectiveId: 
-  requiredFlagIds: []
-  requiredAnyFlagIds: []
-  excludedFlagIds: []
+  ringJitterMinutes: 3
+  ringTimeoutMinutes: 30

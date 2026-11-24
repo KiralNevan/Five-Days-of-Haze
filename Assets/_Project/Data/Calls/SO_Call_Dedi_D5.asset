@@ -17,25 +17,23 @@ MonoBehaviour:
   ringHour: 9
   ringMinute: 30
   callerName: Pak Dedi
-  callerRole: Koordinator pemadam
-  openingLine: Kami bisa menahan api hari ini kalau dana darurat segera dicairkan.
+  callerRole: Komandan Lapangan Damkar
+  openingLine: Pagi terakhir pekan ini Pak Arya. Ada 41 titik panas terdata, namun
+    kalau pasokan pompa dan air masuk sebelum siang, kita masih bisa tekan api sebelum
+    hujan sore.
   dialogLines:
-  - Cairkan dana untuk operasi lapangan.
-  - Tunda sampai semua prosedur selesai.
+  - Semua tergantung keputusan pengesahan anggaran Bapak pagi ini.
   choices:
-  - id: cairkan
-    label: Cairkan dana
-    ruleId: call.dedi_d5.cairkan
-    responseText: Pak Dedi mengerahkan regu pemadam.
-    flagId: DediTrust
-  - id: tunda
-    label: Tunda pencairan
-    ruleId: call.dedi_d5.tunda
-    responseText: Regu lapangan menunggu keputusan.
+  - id: release
+    label: Cairkan dukungan penuh ke lapangan
+    ruleId: call.dedi_d5.release
+    responseText: Laksanakan pemadaman total hari ini Pak Dedi, dana akhir saya sahkan.
+    flagId: 
+  - id: hold
+    label: Tahan dana untuk likuidasi kas
+    ruleId: call.dedi_d5.hold
+    responseText: Dana ditahan dulu agar neraca penutupan hari kelima tidak defisit.
     flagId: 
   missedRuleId: call.dedi_d5.missed
-  ringJitterMinutes: 0
-  objectiveId: 
-  requiredFlagIds: []
-  requiredAnyFlagIds: []
-  excludedFlagIds: []
+  ringJitterMinutes: 3
+  ringTimeoutMinutes: 30

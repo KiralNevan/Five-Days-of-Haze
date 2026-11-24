@@ -10,6 +10,8 @@
         "FiveDaysOfHaze.Phone",
         "FiveDaysOfHaze.Investigation",
         "FiveDaysOfHaze.Environment",
+        "FiveDaysOfHaze.UI",
+        "YarnSpinner.Unity",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
@@ -20,7 +22,8 @@
     "allowUnsafeCode": false,
     "overrideReferences": true,
     "precompiledReferences": [
-        "nunit.framework.dll"
+        "nunit.framework.dll",
+        "YarnSpinner.dll"
     ],
     "autoReferenced": false,
     "defineConstraints": [

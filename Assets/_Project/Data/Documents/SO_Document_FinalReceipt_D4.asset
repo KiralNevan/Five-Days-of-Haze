@@ -12,16 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10107530aa11e28429e58a098b60032b, type: 3}
   m_Name: SO_Document_FinalReceipt_D4
   m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.DocumentDefinition
-  id: doc.kuitansi_d4
-  title: Kuitansi Besar Terakhir
+  id: doc.kuitansi_besar_d4
+  title: Klaim Akhir Pengadaan Logistik Terpadu
   type: 1
-  bodyText: Kuitansi Rp 2 miliar untuk dana yang belum terserap dan tidak memiliki
-    bukti penerimaan.
+  bodyText: 'Dari: PT Mega Sawit Nusantara & Rekanan.
+
+    Perihal: Pencairan sisa
+    kontrak pengadaan terpadu sebesar Rp 2.000.000.000 atas pos yang belum terserap
+    di lapangan.'
   amountRupiah: 2000000000
-  approveRuleId: doc.kuitansi_d4.approve
-  rejectRuleId: doc.kuitansi_d4.reject
+  approveRuleId: doc.kuitansi_besar_d4.approve
+  rejectRuleId: doc.kuitansi_besar_d4.reject
+  consequenceOnApprove: Pencairan Rp 2 Miliar ditandatangani. Porsi besar dialihkan
+    sebagai komisi penutupan.
+  consequenceOnReject: Klaim pencairan bernilai Rp 2 Miliar dibatalkan karena tidak
+    memiliki bukti serah terima.
+  availableMinute: 780
   approveFlagId: 
   rejectFlagId: 
-  consequenceOnApprove: Mengesahkan kuitansi tanpa bukti penerimaan.
-  consequenceOnReject: Menolak kuitansi dan meminta rekonsiliasi.
-  availableMinute: 690

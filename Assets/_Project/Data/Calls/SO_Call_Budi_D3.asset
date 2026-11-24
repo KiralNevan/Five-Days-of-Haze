@@ -15,28 +15,24 @@ MonoBehaviour:
   id: call.budi_d3
   day: 3
   ringHour: 15
-  ringMinute: 40
+  ringMinute: 10
   callerName: Budi Santoso
-  callerRole: Perantara vendor
-  openingLine: Ini tawaran terakhir. Terima paket besar atau hentikan semua urusan
-    kita.
+  callerRole: PT Mega Sawit Nusantara
+  openingLine: Pak Arya, waktu kita sempit. Kuitansi water bombing Rp 1,2 Miliar
+    butuh tanda tangan Anda sore ini juga sebelum audit menyentuh pos itu.
   dialogLines:
-  - Terima paket dan lanjutkan kerja sama.
-  - Putus kerja sama dan simpan seluruh bukti.
+  - Kalau Bapak ikut amankan hari ini, kompensasi Bapak kami lipatgandakan.
   choices:
-  - id: paket
-    label: Terima paket
-    ruleId: call.budi_d3.paket
-    responseText: Budi mengirim paket melalui kurir.
-    flagId: KoperDiterima
-  - id: putus
-    label: Putus kerja sama
-    ruleId: call.budi_d3.putus
-    responseText: Budi mengakhiri percakapan dengan ancaman.
+  - id: accept
+    label: Setuju amankan klaim
+    ruleId: call.budi_d3.accept
+    responseText: Baik, saya proses kuitansinya sesuai jadwal meja.
+    flagId: 
+  - id: cut
+    label: Putus kerja sama dengan konsorsium
+    ruleId: call.budi_d3.cut
+    responseText: Cukup Pak Budi. Jangan hubungi ruang kerja saya lagi.
     flagId: BudiPutus
   missedRuleId: call.budi_d3.missed
-  ringJitterMinutes: 0
-  objectiveId: 
-  requiredFlagIds: []
-  requiredAnyFlagIds: []
-  excludedFlagIds: []
+  ringJitterMinutes: 3
+  ringTimeoutMinutes: 30

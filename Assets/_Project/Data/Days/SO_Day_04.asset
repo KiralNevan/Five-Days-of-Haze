@@ -16,120 +16,31 @@ MonoBehaviour:
   subtitle: 'Hari keempat: telepon yang tidak seharusnya dijawab'
   hotspotCount: 34
   airQuality: Sangat Buruk
-  hotspotRegions:
-  - id: palangka
-    regionName: Kota Palangka Raya
-    province: Kalimantan Tengah
-    mapPosition: {x: 0.52, y: 0.45}
-    hotspotCount: 8
-    intensity: 5
-    pm25: 168
-    wind: Tenggara 14 km/j
-    status: KRITIS
-    trend: +5
-    estimatedCost: 96000000
-  - id: pulang_pisau
-    regionName: Kab. Pulang Pisau
-    province: Kalimantan Tengah
-    mapPosition: {x: 0.56, y: 0.37}
-    hotspotCount: 9
-    intensity: 5
-    pm25: 280
-    wind: Timur 12 km/j
-    status: KRITIS / GAMBUT
-    trend: +5
-    estimatedCost: 108000000
-  - id: kapuas
-    regionName: Kab. Kapuas
-    province: Kalimantan Tengah
-    mapPosition: {x: 0.49, y: 0.3}
-    hotspotCount: 6
-    intensity: 5
-    pm25: 204
-    wind: Tenggara 14 km/j
-    status: KRITIS
-    trend: +5
-    estimatedCost: 72000000
-  - id: kotim
-    regionName: Kab. Kotawaringin Timur
-    province: Kalimantan Tengah
-    mapPosition: {x: 0.65, y: 0.44}
-    hotspotCount: 4
-    intensity: 4
-    pm25: 150
-    wind: Timur 12 km/j
-    status: WASPADA
-    trend: +5
-    estimatedCost: 48000000
-  - id: barito_selatan
-    regionName: Kab. Barito Selatan
-    province: Kalimantan Tengah
-    mapPosition: {x: 0.55, y: 0.55}
-    hotspotCount: 3
-    intensity: 4
-    pm25: 144
-    wind: Tenggara 14 km/j
-    status: WASPADA
-    trend: +5
-    estimatedCost: 36000000
-  - id: katingan
-    regionName: Kab. Katingan
-    province: Kalimantan Tengah
-    mapPosition: {x: 0.44, y: 0.5}
-    hotspotCount: 2
-    intensity: 3
-    pm25: 122
-    wind: Timur 12 km/j
-    status: WASPADA
-    trend: +4
-    estimatedCost: 24000000
-  - id: gunung_mas
-    regionName: Kab. Gunung Mas
-    province: Kalimantan Tengah
-    mapPosition: {x: 0.58, y: 0.62}
-    hotspotCount: 1
-    intensity: 3
-    pm25: 116
-    wind: Tenggara 14 km/j
-    status: WASPADA
-    trend: +4
-    estimatedCost: 12000000
-  - id: barito_timur
-    regionName: Kab. Barito Timur
-    province: Kalimantan Tengah
-    mapPosition: {x: 0.67, y: 0.55}
-    hotspotCount: 1
-    intensity: 2
-    pm25: 95
-    wind: Timur 12 km/j
-    status: PANTAU
-    trend: +3
-    estimatedCost: 12000000
   objectives:
   - id: O4-01
-    title: Serahkan berkas yang diminta BPK
-    kind: 10
-    targetId: doc.bpk_d4
+    title: Baca arsip dan sahkan anggaran
+    kind: 6
+    targetId: 
     targetAmount: 0
     targetCount: 1
     optional: 0
     hidden: 0
-    missedRuleId: objective.missed.proposal
+    missedRuleId: objective.missed.briefing
     scheduledMinute: 540
     order: 1
   - id: O4-02
-    title: Hadapi wawancara Maya
-    kind: 4
-    targetId: call.maya_d4
+    title: Selesaikan tiga berkas hari ini
+    kind: 2
+    targetId: 
     targetAmount: 0
-    targetCount: 1
+    targetCount: 3
     optional: 0
     hidden: 0
-    missedRuleId: objective.missed.dedi_d1
-    scheduledMinute: 630
+    missedRuleId: objective.missed.documents
+    scheduledMinute: 600
     order: 2
   - id: O4-03
-    title: Ikuti rapat penyerahan berkas
+    title: Ikuti rapat koordinasi
     kind: 8
     targetId: meeting.rapat_d4
     targetAmount: 0
@@ -137,42 +48,20 @@ MonoBehaviour:
     optional: 0
     hidden: 0
     missedRuleId: objective.missed.meeting
-    scheduledMinute: 690
+    scheduledMinute: 660
     order: 3
   - id: O4-04
-    title: Rekonsiliasi selisih anggaran
-    kind: 10
-    targetId: doc.rekonsiliasi_d4
+    title: Tangani panggilan darurat
+    kind: 4
+    targetId: call.dedi_d4
     targetAmount: 0
     targetCount: 1
     optional: 0
     hidden: 0
-    missedRuleId: objective.missed.new_proposals
+    missedRuleId: objective.missed.dedi_d1
     scheduledMinute: 780
     order: 4
   - id: O4-05
-    title: Yakinkan Bu Ratna
-    kind: 4
-    targetId: call.ratna_d4
-    targetAmount: 0
-    targetCount: 1
-    optional: 1
-    hidden: 0
-    missedRuleId: objective.missed.atasan
-    scheduledMinute: 860
-    order: 5
-  - id: O4-06
-    title: Proses tiga dokumen hari ini
-    kind: 2
-    targetId: ""
-    targetAmount: 0
-    targetCount: 3
-    optional: 0
-    hidden: 0
-    missedRuleId: objective.missed.documents
-    scheduledMinute: 900
-    order: 6
-  - id: O4-07
     title: Kirim laporan harian
     kind: 9
     targetId: 
@@ -182,17 +71,15 @@ MonoBehaviour:
     hidden: 0
     missedRuleId: objective.missed.report
     scheduledMinute: 930
-    order: 7
+    order: 5
   reportOpenMinute: 930
-  meeting: {fileID: 11400000, guid: 20f31c6ff26a25548a0623376c2c1c75, type: 2}
+  meeting: {fileID: 11400000, guid: b5a4085e4a4126f41ba9873b630d46a9, type: 2}
   documents:
-  - {fileID: 11400000, guid: 8ef556985af41a74f8f95ffd9b5bc6ad, type: 2}
-  - {fileID: 11400000, guid: 26dea8b3b6570b340a9190d16ac8e8df, type: 2}
-  - {fileID: 11400000, guid: b00552ba50c0bb74bb355b782ef142ec, type: 2}
-  - {fileID: 11400000, guid: 242df9425a48ed74d91b5765e34abe78, type: 2}
-  - {fileID: 11400000, guid: 61253f479dadb954eaf42f25ad8a46c2, type: 2}
+  - {fileID: 11400000, guid: 6c47242da41e5b24ebc691a1d9dd7d6b, type: 2}
+  - {fileID: 11400000, guid: 85c69c0f1f7795c478895242ad898b06, type: 2}
+  - {fileID: 11400000, guid: b47f2f93590898d41af1e823b3507090, type: 2}
+  - {fileID: 11400000, guid: 6aa65f4b80c08f04a93e6ea17adc979c, type: 2}
   calls:
-  - {fileID: 11400000, guid: 08c62ef2845198f4fb5d63d417d088b4, type: 2}
-  - {fileID: 11400000, guid: c69ccf7da3490f34d8c8aac93be81b4c, type: 2}
-  - {fileID: 11400000, guid: 7348808999ea5e34589a409af79bf0c2, type: 2}
-  - {fileID: 11400000, guid: 02b75d002af52414181982f40eff6ca3, type: 2}
+  - {fileID: 11400000, guid: e01fd3255c422b04699da7426c2d5040, type: 2}
+  - {fileID: 11400000, guid: ce94bd2f861474146a06f08fff9b6b31, type: 2}
+  - {fileID: 11400000, guid: ba9b4b28df338f84291a442ae01f0fae, type: 2}

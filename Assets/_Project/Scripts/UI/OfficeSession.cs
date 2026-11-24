@@ -8,12 +8,14 @@ using FiveDaysOfHaze.Documents;
 using FiveDaysOfHaze.Environment;
 using FiveDaysOfHaze.Gameplay;
 using FiveDaysOfHaze.Investigation;
+using FiveDaysOfHaze.Interaction;
 using FiveDaysOfHaze.Meters;
 using FiveDaysOfHaze.Phone;
 using FiveDaysOfHaze.Player;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
+using Yarn.Unity;
 
 namespace FiveDaysOfHaze.UI
 {
@@ -22,14 +24,18 @@ namespace FiveDaysOfHaze.UI
         [SerializeField] private GameRoot gameRoot;
         [SerializeField] private DocumentDefinition[] documents = Array.Empty<DocumentDefinition>();
         [SerializeField] private PhoneCallDefinition[] calls = Array.Empty<PhoneCallDefinition>();
+        [SerializeField] private EndingDefinition[] endings = Array.Empty<EndingDefinition>();
         [SerializeField] private OfficeHud hud;
         [SerializeField] private DocumentView documentView;
         [SerializeField] private PhoneView phoneView;
         [SerializeField] private MonitorShell monitorShell;
         [SerializeField] private FirstPersonController player;
+        [SerializeField] private Transform inspectorStandPoint;
+        [SerializeField] private GameObject inspectorModelPrefab;
         [SerializeField] private GameObject documentCanvas;
         [SerializeField] private GameObject phoneCanvas;
         [SerializeField] private OverlaySkin overlaySkin = new OverlaySkin();
+        [SerializeField] private YarnProject yarnProject;
 
         private GameSession session;
         private DocumentSystem documentSystem;
@@ -47,7 +53,22 @@ namespace FiveDaysOfHaze.UI
         private AudioManager audioManager;
         private SipdRevampView sipdRevamp;
         private MeetingView meetingView;
+        private InspectorView inspectorView;
+        private InspectorPresenter inspectorPresenter;
+        private DialogueRunner inspectorDialogueRunner;
+        private InspectorYarnPresenter inspectorYarnPresenter;
+        private InspectorQuestionAsked? pendingInspectorRun;
+        private string pendingInspectorAnswerId;
+        private string inspectorArrestReason;
+        private bool inspectorIntroActive;
+        private bool inspectorClosingPending;
+        private bool inspectorClosingRunning;
+        private bool inspectorResultArrested;
+        private string inspectorResultReason;
+        private int inspectorResultAnswered;
+        private int inspectorResultTotal;
         private bool ottShown;
+        private int loadedDay = -1;
 
         public GameSession Session => session;
 
@@ -82,12 +103,8 @@ namespace FiveDaysOfHaze.UI
             phoneController = gameObject.AddComponent<PhoneDeskController>();
             phoneController.Initialize(session.Bus, phone);
 
-            session.Bus.Subscribe<DayEnded>(OnDayEnded);
             session.Bus.Subscribe<DayStarted>(OnDayStarted);
-            session.Bus.Subscribe<PlayerArrested>(OnPlayerArrested);
-            session.Bus.Subscribe<InspectorArrived>(OnInspectorArrived);
-            session.Bus.Subscribe<InspectorQuestionAsked>(OnInspectorQuestionAsked);
-            session.Bus.Subscribe<InvestigationFinished>(OnInvestigationFinished);
+            session.Bus.Subscribe<DayEnded>(OnDayEnded);
             session.Bus.Subscribe<EndingResolved>(OnEndingResolved);
             session.Bus.Subscribe<BudgetCommitted>(OnBudgetCommitted);
             session.Bus.Subscribe<BudgetChanged>(OnBudgetChanged);
@@ -97,13 +114,33 @@ namespace FiveDaysOfHaze.UI
             monitorShell?.BindBus(session.Bus);
             sipdRevamp = SipdRevampView.Attach(monitorShell, session, overlaySkin, documentSystem, gameRoot);
 
+            var deskItems = FindObjectsByType<DeskInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (var i = 0; i < deskItems.Length; i++)
+            {
+                deskItems[i].Initialize(session.Bus);
+            }
+
             summaryView = DaySummaryView.Attach(transform, overlaySkin);
+            summaryView.Closed += OnSummaryClosed;
             ottView = OttOverlayView.Attach(transform, overlaySkin);
             investigationView = InvestigationOverlayView.Attach(transform, overlaySkin, AnswerInvestigation);
             endingView = EndingPresentationView.Attach(transform, overlaySkin, gameRoot, player);
             meetingView = MeetingView.Attach(transform, overlaySkin);
             meetingView.ChoiceRequested += OnMeetingChoice;
             meetingView.CloseRequested += OnMeetingClose;
+
+            inspectorView = InspectorView.Attach(transform, overlaySkin);
+            inspectorView.AnswerRequested += OnInspectorAnswer;
+            inspectorView.ContinueRequested += OnInspectorContinue;
+            inspectorView.CloseRequested += OnInspectorClose;
+            inspectorPresenter = InspectorPresenter.Attach(transform, player, inspectorStandPoint, inspectorModelPrefab);
+            inspectorView.SetPortrait(inspectorPresenter.PortraitTexture);
+            BuildInspectorDialogue();
+
+            session.Bus.Subscribe<InspectorArrived>(OnInspectorArrived);
+            session.Bus.Subscribe<InspectorQuestionAsked>(OnInspectorQuestionAsked);
+            session.Bus.Subscribe<InvestigationFinished>(OnInvestigationFinished);
+            session.Bus.Subscribe<PlayerArrested>(OnPlayerArrested);
 
             if (documentView != null)
             {
@@ -120,10 +157,9 @@ namespace FiveDaysOfHaze.UI
 
         private void Start()
         {
-            LoadDayContent(session.Objectives.Config);
-            if (session.Objectives.Config != null)
+            if (loadedDay <= 0)
             {
-                session.Meetings.LoadDay(session.Objectives.Config.Meeting);
+                LoadCurrentDayContent();
             }
 
             Refresh();
@@ -137,6 +173,7 @@ namespace FiveDaysOfHaze.UI
                 return;
             }
 
+            TickInspectorDialogue();
             session.Meetings.Tick();
             audioManager?.SetPhoneRinging(phone != null && phone.State == PhoneState.Ringing);
             Refresh();
@@ -147,17 +184,29 @@ namespace FiveDaysOfHaze.UI
         {
             if (session != null)
             {
-                session.Bus.Unsubscribe<DayEnded>(OnDayEnded);
                 session.Bus.Unsubscribe<DayStarted>(OnDayStarted);
-                session.Bus.Unsubscribe<PlayerArrested>(OnPlayerArrested);
-                session.Bus.Unsubscribe<InspectorArrived>(OnInspectorArrived);
-                session.Bus.Unsubscribe<InspectorQuestionAsked>(OnInspectorQuestionAsked);
-                session.Bus.Unsubscribe<InvestigationFinished>(OnInvestigationFinished);
+                session.Bus.Unsubscribe<DayEnded>(OnDayEnded);
                 session.Bus.Unsubscribe<EndingResolved>(OnEndingResolved);
                 session.Bus.Unsubscribe<BudgetCommitted>(OnBudgetCommitted);
                 session.Bus.Unsubscribe<BudgetChanged>(OnBudgetChanged);
                 session.Bus.Unsubscribe<MeterMaxed>(OnMeterMaxed);
                 session.Bus.Unsubscribe<MeetingStarted>(OnMeetingStarted);
+                session.Bus.Unsubscribe<InspectorArrived>(OnInspectorArrived);
+                session.Bus.Unsubscribe<InspectorQuestionAsked>(OnInspectorQuestionAsked);
+                session.Bus.Unsubscribe<InvestigationFinished>(OnInvestigationFinished);
+                session.Bus.Unsubscribe<PlayerArrested>(OnPlayerArrested);
+            }
+
+            if (inspectorView != null)
+            {
+                inspectorView.AnswerRequested -= OnInspectorAnswer;
+                inspectorView.ContinueRequested -= OnInspectorContinue;
+                inspectorView.CloseRequested -= OnInspectorClose;
+            }
+
+            if (summaryView != null)
+            {
+                summaryView.Closed -= OnSummaryClosed;
             }
 
             if (meetingView != null)
@@ -327,26 +376,51 @@ namespace FiveDaysOfHaze.UI
 
         private void OnInspectorArrived(InspectorArrived evt)
         {
-            if (session == null)
-            {
-                return;
-            }
-
+            pendingInspectorRun = null;
+            pendingInspectorAnswerId = null;
+            inspectorArrestReason = null;
+            inspectorIntroActive = false;
+            inspectorClosingPending = false;
+            inspectorClosingRunning = false;
+            inspectorResultArrested = false;
+            inspectorResultReason = null;
+            inspectorResultAnswered = 0;
+            inspectorResultTotal = 0;
             CloseOverlay();
-            investigationView?.Show(session.Investigation);
             player?.SetModalOverlay(true);
+            var definition = session != null ? session.Investigation.Definition : null;
+            inspectorPresenter?.Show(definition != null ? definition.InspectorName : "Inspektur");
+            StartInspectorIntro();
         }
 
         private void OnInspectorQuestionAsked(InspectorQuestionAsked evt)
         {
-            investigationView?.Show(session != null ? session.Investigation : null);
-            player?.SetModalOverlay(true);
+            BeginInspectorQuestion(evt);
         }
 
-        private void OnInvestigationFinished(InvestigationFinished evt)
+        private void BeginInspectorQuestion(InspectorQuestionAsked evt)
         {
-            investigationView?.Hide();
-            player?.SetModalOverlay(false);
+            var definition = session != null ? session.Investigation.Definition : null;
+            var question = definition != null ? definition.FindQuestion(evt.QuestionId) : null;
+            if (question == null)
+            {
+                return;
+            }
+
+            if (inspectorDialogueRunner != null && inspectorYarnPresenter != null && HasInspectorNode(question.Id))
+            {
+                pendingInspectorRun = evt;
+                return;
+            }
+
+            if (inspectorView != null)
+            {
+                inspectorView.ShowQuestion(definition, question, evt.Index, evt.Total);
+            }
+            else
+            {
+                investigationView?.Show(session != null ? session.Investigation : null);
+            }
         }
 
         private void AnswerInvestigation(string answerId)
@@ -357,21 +431,255 @@ namespace FiveDaysOfHaze.UI
             }
         }
 
-        private void OnPlayerArrested(PlayerArrested evt)
+        private bool HasInspectorNode(string questionId)
         {
-            BeginOtt(evt.Reason);
+            return HasInspectorNodeName(InspectorNodeName(questionId));
         }
 
-        private void OnEndingResolved(EndingResolved evt)
+        private bool HasInspectorNodeName(string nodeName)
         {
-            if (ottShown)
+            if (yarnProject == null || yarnProject.Program == null)
+            {
+                return false;
+            }
+
+            var names = yarnProject.NodeNames;
+            for (var i = 0; i < names.Length; i++)
+            {
+                if (string.Equals(names[i], nodeName, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static string InspectorNodeName(string questionId)
+        {
+            return "Question_" + (questionId ?? string.Empty).Replace('.', '_');
+        }
+
+        private void OnInspectorAnswer(string answerId)
+        {
+            if (session == null || string.IsNullOrEmpty(answerId) || !string.IsNullOrEmpty(pendingInspectorAnswerId))
             {
                 return;
             }
 
+            if (inspectorYarnPresenter != null && inspectorYarnPresenter.IsAwaitingChoice)
+            {
+                if (inspectorYarnPresenter.TrySelect(answerId))
+                {
+                    pendingInspectorAnswerId = answerId;
+                }
+
+                return;
+            }
+
+            session.Investigation.Answer(answerId);
+        }
+
+        private void OnInspectorContinue()
+        {
+            inspectorYarnPresenter?.TryContinue();
+        }
+
+        private void BuildInspectorDialogue()
+        {
+            if (yarnProject == null || inspectorView == null)
+            {
+                return;
+            }
+
+            var definition = session != null ? session.Investigation.Definition : null;
+            var runnerObject = new GameObject("InspectorDialogueRunner");
+            runnerObject.SetActive(false);
+            runnerObject.transform.SetParent(transform, false);
+
+            inspectorYarnPresenter = runnerObject.AddComponent<InspectorYarnPresenter>();
+            inspectorYarnPresenter.Bind(inspectorView, definition);
+
+            inspectorDialogueRunner = runnerObject.AddComponent<DialogueRunner>();
+            inspectorDialogueRunner.autoStart = false;
+            inspectorDialogueRunner.SetProject(yarnProject);
+            inspectorDialogueRunner.AddPresenter(inspectorYarnPresenter);
+
+            runnerObject.SetActive(true);
+        }
+
+        private void TickInspectorDialogue()
+        {
+            if (inspectorDialogueRunner == null)
+            {
+                if (inspectorClosingPending)
+                {
+                    inspectorClosingPending = false;
+                    ShowInspectorResult();
+                }
+
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(pendingInspectorAnswerId))
+            {
+                if (inspectorDialogueRunner.IsDialogueRunning)
+                {
+                    return;
+                }
+
+                var answerId = pendingInspectorAnswerId;
+                pendingInspectorAnswerId = null;
+                session.Investigation.Answer(answerId);
+                return;
+            }
+
+            if (inspectorIntroActive)
+            {
+                if (inspectorDialogueRunner.IsDialogueRunning)
+                {
+                    return;
+                }
+
+                inspectorIntroActive = false;
+            }
+
+            if (inspectorClosingPending && !inspectorClosingRunning)
+            {
+                if (inspectorDialogueRunner.IsDialogueRunning)
+                {
+                    return;
+                }
+
+                if (HasInspectorNodeName("Closing"))
+                {
+                    inspectorClosingPending = false;
+                    inspectorClosingRunning = true;
+                    inspectorYarnPresenter?.SetPhase(null);
+                    inspectorDialogueRunner.RunDialogue("Closing").Forget();
+                    return;
+                }
+
+                inspectorClosingPending = false;
+                ShowInspectorResult();
+                return;
+            }
+
+            if (inspectorClosingRunning)
+            {
+                if (inspectorDialogueRunner.IsDialogueRunning)
+                {
+                    return;
+                }
+
+                inspectorClosingRunning = false;
+                ShowInspectorResult();
+                return;
+            }
+
+            if (pendingInspectorRun.HasValue)
+            {
+                if (inspectorDialogueRunner.IsDialogueRunning)
+                {
+                    return;
+                }
+
+                var evt = pendingInspectorRun.Value;
+                pendingInspectorRun = null;
+                StartInspectorQuestion(evt);
+            }
+        }
+
+        private void StartInspectorIntro()
+        {
+            if (inspectorDialogueRunner == null || inspectorYarnPresenter == null || !HasInspectorNodeName("Intro"))
+            {
+                return;
+            }
+
+            inspectorIntroActive = true;
+            inspectorYarnPresenter.SetPhase("PEMERIKSAAN");
+            inspectorDialogueRunner.RunDialogue("Intro").Forget();
+        }
+
+        private void StartInspectorQuestion(InspectorQuestionAsked evt)
+        {
+            if (inspectorYarnPresenter != null)
+            {
+                inspectorYarnPresenter.SetPhase(null);
+                inspectorYarnPresenter.SetQuestion(evt.Index, evt.Total);
+            }
+
+            inspectorDialogueRunner.RunDialogue(InspectorNodeName(evt.QuestionId)).Forget();
+        }
+
+        private void OnInvestigationFinished(InvestigationFinished evt)
+        {
             investigationView?.Hide();
-            CloseOverlay();
-            endingView?.Show(evt);
+            session?.Clock.Pause();
+            var definition = session != null ? session.Investigation.Definition : null;
+            inspectorResultArrested = false;
+            inspectorResultReason = null;
+            inspectorResultAnswered = evt.QuestionsAnswered;
+            inspectorResultTotal = definition != null && definition.Questions != null ? definition.Questions.Length : evt.QuestionsAnswered;
+            inspectorClosingPending = true;
+            inspectorClosingRunning = false;
+        }
+
+        private void OnPlayerArrested(PlayerArrested evt)
+        {
+            inspectorArrestReason = evt.Reason;
+            inspectorIntroActive = false;
+            inspectorClosingPending = false;
+            inspectorClosingRunning = false;
+            session?.Clock.Pause();
+
+            if (inspectorDialogueRunner != null && inspectorDialogueRunner.IsDialogueRunning)
+            {
+                inspectorDialogueRunner.Stop();
+            }
+
+            var definition = session != null ? session.Investigation.Definition : null;
+            inspectorResultArrested = true;
+            inspectorResultReason = evt.Reason;
+            inspectorResultAnswered = session != null ? Mathf.Max(1, session.Investigation.CurrentIndex + 1) : 1;
+            inspectorResultTotal = definition != null && definition.Questions != null ? definition.Questions.Length : 0;
+            ShowInspectorResult();
+        }
+
+        private void ShowInspectorResult()
+        {
+            inspectorView?.ShowResult(inspectorResultArrested, inspectorResultReason, inspectorResultAnswered, inspectorResultTotal);
+        }
+
+        private void OnInspectorClose()
+        {
+            inspectorView?.Hide();
+            inspectorPresenter?.Hide();
+            investigationView?.Hide();
+            pendingInspectorRun = null;
+            pendingInspectorAnswerId = null;
+            inspectorIntroActive = false;
+            inspectorClosingPending = false;
+            inspectorClosingRunning = false;
+            inspectorResultArrested = false;
+            inspectorResultReason = null;
+            inspectorResultAnswered = 0;
+            inspectorResultTotal = 0;
+
+            if (session != null && session.Investigation.IsArrested)
+            {
+                ShowArrestOverlay(inspectorArrestReason);
+                return;
+            }
+
+            player?.SetModalOverlay(false);
+            session?.Clock.Resume();
+        }
+
+        private void ShowArrestOverlay(string reason)
+        {
+            BeginOtt(reason);
         }
 
         private void BeginOtt(string reason)
@@ -703,6 +1011,67 @@ namespace FiveDaysOfHaze.UI
             module?.AssignDefaultActions();
         }
 
+        private void OnDayStarted(DayStarted evt)
+        {
+            LoadCurrentDayContent();
+        }
+
+        private void LoadCurrentDayContent()
+        {
+            if (session == null)
+            {
+                return;
+            }
+
+            loadedDay = session.Clock.Day;
+            var config = session.Objectives.Config;
+
+            // Keep scene-wired Day 1 call order ([Budi, Dedi, Atasan]) when present so jumping straight to 15:13 rings Budi first.
+            var preferSceneDay1Content = loadedDay <= 1;
+
+            if ((!preferSceneDay1Content || documents == null || documents.Length == 0)
+                && config != null && config.Documents != null && config.Documents.Count > 0)
+            {
+                documentSystem.LoadDay(config.Documents);
+                documentTotal = config.Documents.Count;
+            }
+            else
+            {
+                documentSystem.LoadDay(documents);
+                documentTotal = documents != null ? documents.Length : 0;
+            }
+
+            if ((!preferSceneDay1Content || calls == null || calls.Length == 0)
+                && config != null && config.Calls != null && config.Calls.Count > 0)
+            {
+                phone.LoadDay(config.Calls);
+            }
+            else
+            {
+                phone.LoadDay(calls);
+            }
+
+            if (config != null)
+            {
+                session.Meetings.LoadDay(config.Meeting);
+            }
+
+            documentOpen = false;
+            phoneOpen = false;
+            lastObjectiveVersion = int.MinValue;
+            CloseOverlay();
+            Refresh();
+            sipdRevamp?.RefreshAll();
+        }
+
+        private void OnSummaryClosed()
+        {
+            if (session != null && !session.CurrentEnding.HasValue && session.Clock.IsShiftEnded && session.Clock.Day < 5 && !ottShown)
+            {
+                gameRoot?.ContinueToNextDay();
+            }
+        }
+
         private void OnDayEnded(DayEnded evt)
         {
             if (phone != null && phone.State == PhoneState.Ringing)
@@ -710,65 +1079,102 @@ namespace FiveDaysOfHaze.UI
                 phone.DismissMissed();
             }
 
-            summaryView?.Show("RINGKASAN HARI " + evt.Day, BuildSummary(evt.Day));
-        }
-
-        private void OnDayStarted(DayStarted evt)
-        {
-            if (session == null)
+            if (evt.Day >= 5 && session != null && session.CurrentEnding.HasValue)
             {
                 return;
             }
 
-            var config = session.Objectives.Config;
-            LoadDayContent(config);
-            CloseOverlay();
-            documentOpen = false;
-            phoneOpen = false;
-            if (session.Investigation.IsActive)
-            {
-                investigationView?.Show(session.Investigation);
-                player?.SetModalOverlay(true);
-            }
-
-            sipdRevamp?.RefreshAll();
-            Refresh();
+            var buttonLabel = evt.Day < 5 ? "Lanjut ke Hari Berikutnya" : "Tutup Ringkasan";
+            summaryView?.Show("RINGKASAN HARI " + evt.Day, BuildSummary(evt.Day), buttonLabel);
         }
 
-        private void LoadDayContent(DayConfig config)
+        private void OnEndingResolved(EndingResolved evt)
         {
-            var dayDocuments = config != null ? ToArray(config.Documents) : documents;
-            var dayCalls = config != null ? ToArray(config.Calls) : calls;
-
-            if (config != null && config.Day == 1 && dayDocuments.Length == 0)
+            if (ottShown)
             {
-                dayDocuments = documents;
+                return;
             }
 
-            if (config != null && config.Day == 1 && dayCalls.Length == 0)
+            var builder = new StringBuilder();
+            AppendEpilogueVariants(builder);
+            if (session != null)
             {
-                dayCalls = calls;
+                if (builder.Length > 0)
+                {
+                    builder.AppendLine();
+                }
+
+                builder.AppendLine("Kecurigaan Akhir: " + Mathf.RoundToInt(session.Meters.Suspicion) + "%");
             }
 
-            documentSystem.LoadDay(dayDocuments ?? Array.Empty<DocumentDefinition>());
-            phone.LoadDay(dayCalls ?? Array.Empty<PhoneCallDefinition>());
-            documentTotal = dayDocuments != null ? dayDocuments.Length : 0;
+            endingView?.Show(evt, builder.ToString());
         }
 
-        private static T[] ToArray<T>(IReadOnlyList<T> items)
+        private EndingDefinition FindEnding(EndingKind kind)
         {
-            if (items == null || items.Count == 0)
+            if (endings == null)
             {
-                return Array.Empty<T>();
+                return null;
             }
 
-            var result = new T[items.Count];
-            for (var i = 0; i < items.Count; i++)
+            for (var i = 0; i < endings.Length; i++)
             {
-                result[i] = items[i];
+                if (endings[i] != null && endings[i].Kind == kind)
+                {
+                    return endings[i];
+                }
             }
 
-            return result;
+            return null;
+        }
+
+        private void AppendEpilogueVariants(StringBuilder builder)
+        {
+            if (session?.State == null)
+            {
+                return;
+            }
+
+            var state = session.State;
+            var addedHeader = false;
+
+            void AddNote(string flagId, string note)
+            {
+                if (!state.HasFlag(flagId))
+                {
+                    return;
+                }
+
+                if (!addedHeader)
+                {
+                    builder.AppendLine();
+                    builder.AppendLine("Catatan Epilog:");
+                    addedHeader = true;
+                }
+
+                builder.AppendLine("- " + note);
+            }
+
+            AddNote("MayaSekutu", "Maya Putri menerbitkan laporan khusus yang memposisikan Arya sebagai pelapor.");
+            AddNote("RatnaSekutu", "Bu Ratna hadir sebagai saksi yang membela integritas administrasi Anda.");
+            AddNote("KambingHitam", "CV Cahaya Logistik dijadikan terdakwa utama meski jejak lama mulai terendus.");
+            AddNote("RSDiabaikan", "Daftar korban ISPA yang kekurangan oksigen dicatat dalam laporan kemanusiaan.");
+            AddNote("PelarianDisiapkan", "Tiket sekali jalan di bandara menanti untuk pelarian malam ini.");
+        }
+
+        private static string DefaultEndingTitle(EndingKind kind)
+        {
+            switch (kind)
+            {
+                case EndingKind.Happy:
+                    return "Sang Penjaga Rimba";
+                case EndingKind.NegeriDalamKabut:
+                    return "Negeri dalam Kabut";
+                case EndingKind.Bad:
+                    return "Tanggung & Rugi";
+                default:
+                    return "Wealthy but Paranoid";
+            }
         }
 
         private void OnMeterMaxed(MeterMaxed evt)
@@ -778,7 +1184,12 @@ namespace FiveDaysOfHaze.UI
                 return;
             }
 
-            BeginOtt("Kecurigaan publik mencapai 100%. Inspektorat menemukan aliran dana yang tidak wajar dan memulai Operasi Tangkap Tangan.");
+            if (session != null && (session.Investigation.IsActive || session.Investigation.IsArrested))
+            {
+                return;
+            }
+
+            BeginOtt("Kecurigaan publik mencapai 100%. Inspektorat menemukan aliran dana yang tidak wajar di meja Anda. Operasi Tangkap Tangan dilakukan sore ini.");
         }
 
         private string BuildSummary(int day)
@@ -819,7 +1230,9 @@ namespace FiveDaysOfHaze.UI
             builder.AppendLine("Anggaran tersalur: " + FormatRupiah(session.Budget.TotalAllocated) + " dari " + FormatRupiah(session.Budget.TotalBudget));
             builder.AppendLine("Dana efektif: " + FormatRupiah(session.Budget.EffectiveTotal) + " (potongan " + Mathf.RoundToInt(session.Budget.SkimPercent) + "%)");
             builder.AppendLine();
-            builder.Append("Hari " + day + " selesai pukul 17:00. Demo Day 1 berakhir di sini.");
+            builder.Append(day < 5
+                ? "Hari " + day + " selesai pukul 17:00. Tekan tombol di bawah untuk melanjutkan ke hari berikutnya."
+                : "Hari 5 selesai pukul 17:00. Evaluasi akhir masa krisis telah dicatat.");
             return builder.ToString();
         }
 

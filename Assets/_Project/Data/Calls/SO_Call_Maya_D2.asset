@@ -16,33 +16,32 @@ MonoBehaviour:
   day: 2
   ringHour: 11
   ringMinute: 20
-  callerName: Maya
-  callerRole: Jurnalis investigasi
-  openingLine: Saya ingin memastikan apakah kantor Anda menerima memo pembatalan
-    segel.
+  callerName: Maya Putri
+  callerRole: Jurnalis Investigasi
+  openingLine: Selamat siang Pak Arya. Saya Maya dari Redaksi Borneo. Warga mengeluhkan
+    asap menebal sementara ada rumor segel lahan konsesi akan dibuka.
   dialogLines:
-  - Saya akan menjelaskan dokumen dan prosesnya secara terbuka.
-  - Saya belum bisa berkomentar sebelum memeriksa berkas.
-  - Tidak ada yang perlu Anda ketahui.
+  - Kami mendapat salinan foto udara titik api di sekitar Blok B-04. Bagaimana sikap
+    resmi Bapak?
+  - Jawaban Bapak akan kami muat di edisi sore nanti.
   choices:
-  - id: transparan
-    label: Jawab transparan
-    ruleId: call.maya_d2.transparan
-    responseText: Maya meminta salinan bukti.
+  - id: transparent
+    label: Jawab transparan & tegaskan prosedur
+    ruleId: call.maya_d2.transparent
+    responseText: Semua penyaluran dana darurat terbuka dan segel pelanggar tidak
+      kami kompromikan.
     flagId: MayaTrust
-  - id: defensif
-    label: Jawab defensif
-    ruleId: call.maya_d2.defensif
-    responseText: Maya mencatat perubahan sikap Anda.
+  - id: defensive
+    label: Jawab normatif & hindari detail
+    ruleId: call.maya_d2.defensive
+    responseText: Proses lapangan masih berjalan, kami belum bisa memberi rincian
+      pos anggaran.
     flagId: 
-  - id: tutup
-    label: Tutup telepon
-    ruleId: call.maya_d2.tutup
-    responseText: Maya menerbitkan pertanyaan tanpa jawaban.
+  - id: hangup
+    label: Tutup telepon sepihak
+    ruleId: call.maya_d2.hangup
+    responseText: Maaf, saya sedang sibuk rapat darurat.
     flagId: 
   missedRuleId: call.maya_d2.missed
-  ringJitterMinutes: 0
-  objectiveId: 
-  requiredFlagIds: []
-  requiredAnyFlagIds: []
-  excludedFlagIds: []
+  ringJitterMinutes: 3
+  ringTimeoutMinutes: 30

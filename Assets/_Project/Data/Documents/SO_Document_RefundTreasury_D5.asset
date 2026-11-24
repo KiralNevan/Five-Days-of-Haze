@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10107530aa11e28429e58a098b60032b, type: 3}
+  m_Name: SO_Document_RefundTreasury_D5
+  m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.DocumentDefinition
+  id: doc.pengembalian_d5
+  title: Surat Setoran Pengembalian Sisa Kas Negara
+  type: 1
+  bodyText: 'Dari: BPKAD Provinsi Kalimantan Tengah.
+
+    Perihal: Formulir penyetoran
+    kembali sisa anggaran Rp 750.000.000 serta dana titipan ke rekening Kas Umum
+    Daerah sebelum pukul 17:00 WIB.'
+  amountRupiah: 750000000
+  approveRuleId: doc.pengembalian_d5.approve
+  rejectRuleId: doc.pengembalian_d5.reject
+  consequenceOnApprove: Dana sisa disetorkan kembali ke kas daerah. Beban dugaan
+    penyelewengan berkurang.
+  consequenceOnReject: Penyetoran sisa kas ditolak. Dana tetap bertahan di pos internal.
+  availableMinute: 870
+  approveFlagId: 
+  rejectFlagId: 

@@ -13,15 +13,20 @@ MonoBehaviour:
   m_Name: SO_Document_Evacuation_D2
   m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.DocumentDefinition
   id: doc.evakuasi_d2
-  title: Surat Evakuasi Warga
+  title: Surat Permohonan Evakuasi Warga Terdampak
   type: 3
-  bodyText: Permintaan transportasi untuk mengevakuasi warga dari dua desa dengan
-    PM2.5 tertinggi.
-  amountRupiah: 180000000
+  bodyText: 'Dari: BPBD Kabupaten Pulang Pisau.
+
+    Perihal: Permintaan dana sewa
+    truk dan tenda darurat untuk memindahkan 180 kepala keluarga dari dua desa yang
+    dikepung asap pekat.'
+  amountRupiah: 220000000
   approveRuleId: doc.evakuasi_d2.approve
   rejectRuleId: doc.evakuasi_d2.reject
-  approveFlagId: EvakuasiDidukung
+  consequenceOnApprove: Anggaran evakuasi dicairkan. Warga rentan dipindahkan ke
+    posko aman.
+  consequenceOnReject: Permohonan evakuasi ditolak. Relawan melaporkan keterbatasan
+    kendaraan lapangan.
+  availableMinute: 870
+  approveFlagId: 
   rejectFlagId: 
-  consequenceOnApprove: Menyetujui dukungan evakuasi.
-  consequenceOnReject: Menolak transportasi untuk warga terdampak.
-  availableMinute: 910

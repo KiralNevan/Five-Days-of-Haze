@@ -17,31 +17,28 @@ MonoBehaviour:
   ringHour: 9
   ringMinute: 50
   callerName: dr. Sari
-  callerRole: Dokter RS darurat
-  openingLine: Pasien ISPA bertambah dan persediaan oksigen hampir habis.
+  callerRole: Kepala IGD RS Darurat ISPA
+  openingLine: Pak Arya, maaf mendesak! Ruang triase penuh pasien anak dan lansia
+    akibat kabut asap pekat. Stok oksigen tinggal cukup empat jam.
   dialogLines:
-  - Kirim dana penuh untuk oksigen.
-  - Kirim sebagian dana dan cari persediaan tambahan.
-  - Saya tidak dapat membantu rumah sakit.
+  - Kami sudah kirim surat permohonan oksigen tadi pagi. Tolong segera dipastikan
+    dananya.
   choices:
-  - id: penuh
-    label: Kirim dana penuh
-    ruleId: call.sari_d3.penuh
-    responseText: RS mengonfirmasi pengiriman tabung.
-    flagId: OksigenDikirim
-  - id: sebagian
-    label: Kirim sebagian
-    ruleId: call.sari_d3.sebagian
-    responseText: RS harus membatasi pelayanan.
+  - id: full
+    label: Pastikan kirim dana penuh sekarang
+    ruleId: call.sari_d3.full
+    responseText: Dana oksigen tahap dua saya prioritaskan hari ini juga, Dok.
     flagId: 
-  - id: tolak
-    label: Tolak permintaan
-    ruleId: call.sari_d3.tolak
-    responseText: dr. Sari menutup telepon dengan kecewa.
+  - id: partial
+    label: Kirim bertahap sesuai sisa kas
+    ruleId: call.sari_d3.partial
+    responseText: Kami kirim separuh dulu sambil menunggu pos lain cair.
+    flagId: 
+  - id: reject
+    label: Tangguhkan karena anggaran ketat
+    ruleId: call.sari_d3.reject
+    responseText: Maaf Dok, anggaran medis belum bisa kami buka sekarang.
     flagId: RSDiabaikan
   missedRuleId: call.sari_d3.missed
-  ringJitterMinutes: 0
-  objectiveId: 
-  requiredFlagIds: []
-  requiredAnyFlagIds: []
-  excludedFlagIds: []
+  ringJitterMinutes: 3
+  ringTimeoutMinutes: 30

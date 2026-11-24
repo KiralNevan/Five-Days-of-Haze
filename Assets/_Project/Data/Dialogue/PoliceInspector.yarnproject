@@ -1,0 +1,7 @@
+{
+    "projectFileVersion": 5,
+    "sourceFiles": ["**/*.yarn"],
+    "excludeFiles": [],
+    "baseLanguage": "id",
+    "localisation": {}
+}

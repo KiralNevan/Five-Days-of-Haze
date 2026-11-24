@@ -17,31 +17,28 @@ MonoBehaviour:
   ringHour: 14
   ringMinute: 20
   callerName: Bu Ratna
-  callerRole: Atasan langsung
-  openingLine: Pak, saya perlu tahu siapa pemilik uang yang ditemukan di kantor.
+  callerRole: Bendahara Pengeluaran
+  openingLine: Pak Arya, saya menelpon dari lantai bawah. Pemeriksa BPK dan Inspektorat
+    sedang memeriksa berkas selisih kas di ruang arsip.
   dialogLines:
-  - Saya akan menjawab dengan jujur.
-  - Saya tidak tahu apa-apa.
-  - Jangan ikut campur.
+  - Saya harus menandatangani berita acara fisik. Jujur saja Pak, angka selisih kemarin
+    diarahkan ke mana?
   choices:
-  - id: jujur
-    label: Jawab jujur
-    ruleId: call.ratna_d4.jujur
-    responseText: Bu Ratna berjanji membantu sebagai saksi.
+  - id: honest
+    label: Akui fakta & minta bantu tertibkan
+    ruleId: call.ratna_d4.honest
+    responseText: Catat apa adanya Bu Ratna, jangan tutup-tutupi lembar yang janggal.
     flagId: RatnaSekutu
-  - id: bohong
-    label: Berbohong
-    ruleId: call.ratna_d4.bohong
-    responseText: Bu Ratna menyimpan kecurigaannya.
+  - id: lie
+    label: Bilang semua hanya salah ketik sistem
+    ruleId: call.ratna_d4.lie
+    responseText: Bilang saja itu kesalahan input dari aplikasi lama.
     flagId: 
-  - id: bentak
-    label: Bentak Bu Ratna
-    ruleId: call.ratna_d4.bentak
-    responseText: Bu Ratna mengakhiri panggilan.
+  - id: scold
+    label: Larang Bu Ratna bicara ke BPK
+    ruleId: call.ratna_d4.scold
+    responseText: Jangan beri keterangan apa pun tanpa izin saya!
     flagId: 
   missedRuleId: call.ratna_d4.missed
-  ringJitterMinutes: 0
-  objectiveId: 
-  requiredFlagIds: []
-  requiredAnyFlagIds: []
-  excludedFlagIds: []
+  ringJitterMinutes: 3
+  ringTimeoutMinutes: 30

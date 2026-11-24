@@ -12,16 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10107530aa11e28429e58a098b60032b, type: 3}
   m_Name: SO_Document_Scapegoat_D3
   m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.DocumentDefinition
-  id: doc.kambing_d3
-  title: Berkas Penyerahan CV Cahaya
+  id: doc.kambing_hitam_d3
+  title: Berita Acara Pelimpahan Kasus CV Cahaya
   type: 0
-  bodyText: Berkas pengaduan terhadap CV Cahaya Logistik. Menyerahkannya akan meredakan
-    tekanan, tetapi belum tentu mengungkap seluruh jaringan.
+  bodyText: 'Dari: Biro Pengawasan Pengadaan.
+
+    Perihal: Opsi melimpahkan seluruh
+    temuan selisih harga kepada CV Cahaya Logistik agar berkas pemeriksaan di dinas
+    segera ditutup.'
   amountRupiah: 0
-  approveRuleId: doc.kambing_d3.approve
-  rejectRuleId: doc.kambing_d3.reject
+  approveRuleId: doc.kambing_hitam_d3.approve
+  rejectRuleId: doc.kambing_hitam_d3.reject
+  consequenceOnApprove: CV Cahaya Logistik ditetapkan sebagai pihak bertanggung jawab
+    tunggal. Sorotan sementara bergeser.
+  consequenceOnReject: Pelimpahan sepihak ditolak. Pemeriksaan tetap mengarah ke
+    struktur pengadaan pusat.
+  availableMinute: 870
   approveFlagId: KambingHitam
   rejectFlagId: VendorSelamat
-  consequenceOnApprove: Menyerahkan CV Cahaya sebagai pihak yang bertanggung jawab.
-  consequenceOnReject: Menolak menjadikan vendor sebagai kambing hitam.
-  availableMinute: 870

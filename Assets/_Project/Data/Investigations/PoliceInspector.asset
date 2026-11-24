@@ -21,6 +21,7 @@ MonoBehaviour:
   firstTriggerDay: 1
   lastTriggerDay: 4
   arrivalHour: 9
+  immediateTrigger: 1
   questions:
   - id: q.damkar
     text: Mengapa alokasi damkar dipotong pada hari pertama?

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10107530aa11e28429e58a098b60032b, type: 3}
+  m_Name: SO_Document_BpkAudit_D4
+  m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.DocumentDefinition
+  id: doc.bpk_d4
+  title: Surat Perintah Penyerahan Berkas BPK
+  type: 0
+  bodyText: 'Dari: Tim Pemeriksaan Khusus BPK.
+
+    Perihal: Wajib menyerahkan seluruh
+    bundel kuitansi asli, nota dinas, dan notulen rapat sejak hari pertama paling
+    lambat sore ini.'
+  amountRupiah: 0
+  approveRuleId: doc.bpk_d4.approve
+  rejectRuleId: doc.bpk_d4.reject
+  consequenceOnApprove: Seluruh bundel asli diserahkan secara resmi kepada tim pemeriksa
+    BPK.
+  consequenceOnReject: Penyerahan berkas ditunda dengan alasan masih direkapitulasi.
+    Kecurigaan naik tajam.
+  availableMinute: 570
+  approveFlagId: AuditKooperatif
+  rejectFlagId: 

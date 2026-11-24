@@ -17,6 +17,7 @@ namespace FiveDaysOfHaze.Phone
         [SerializeField] private CallChoice[] choices = new CallChoice[0];
         [SerializeField] private string missedRuleId;
         [SerializeField] private int ringJitterMinutes;
+        [SerializeField] private int ringTimeoutMinutes;
         [SerializeField] private string objectiveId;
         [SerializeField] private string[] requiredFlagIds = new string[0];
         [SerializeField] private string[] requiredAnyFlagIds = new string[0];
@@ -45,6 +46,8 @@ namespace FiveDaysOfHaze.Phone
         public int RingJitterMinutes => ringJitterMinutes;
 
         public string ObjectiveId => string.IsNullOrEmpty(objectiveId) ? id : objectiveId;
+
+        public int RingTimeoutMinutes => ringTimeoutMinutes;
 
         public bool TryGetChoice(string choiceId, out CallChoice choice)
         {
@@ -76,6 +79,7 @@ namespace FiveDaysOfHaze.Phone
             CallChoice[] callChoices,
             string missedRule,
             int jitterMinutes = 0,
+            int timeoutMinutes = 0,
             string callObjectiveId = null,
             string[] requiredFlags = null,
             string[] requiredAnyFlags = null,
@@ -92,6 +96,7 @@ namespace FiveDaysOfHaze.Phone
             choices = callChoices ?? new CallChoice[0];
             missedRuleId = missedRule;
             ringJitterMinutes = Mathf.Max(0, jitterMinutes);
+            ringTimeoutMinutes = Mathf.Max(0, timeoutMinutes);
             objectiveId = callObjectiveId;
             requiredFlagIds = requiredFlags ?? new string[0];
             requiredAnyFlagIds = requiredAnyFlags ?? new string[0];

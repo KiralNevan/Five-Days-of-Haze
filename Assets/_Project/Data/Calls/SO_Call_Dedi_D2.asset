@@ -17,25 +17,23 @@ MonoBehaviour:
   ringHour: 13
   ringMinute: 10
   callerName: Pak Dedi
-  callerRole: Koordinator pemadam
-  openingLine: Sektor B hampir tidak terkendali. Kami perlu keputusan alokasi sekarang.
+  callerRole: Komandan Lapangan Damkar
+  openingLine: Pak Arya, sektor B di Pulang Pisau apinya merembet ke dua desa! Pompa
+    air di posko lama mati dua unit.
   dialogLines:
-  - Saya akan realokasikan dana untuk operasi lapangan.
-  - Bertahan dulu; keputusan harus menunggu prosedur.
+  - Angin siang ini kencang ke arah pemukiman. Kami butuh dukungan secepatnya sebelum
+    sore.
   choices:
-  - id: realokasi
-    label: Setujui realokasi
-    ruleId: call.dedi_d2.realokasi
-    responseText: Pak Dedi segera mengerahkan regu.
+  - id: reroute
+    label: Kirim dukungan & prioritas cepat
+    ruleId: call.dedi_d2.reroute
+    responseText: Siap Pak Dedi, saya dorong realokasi logistik dan masker hari ini.
     flagId: DediTrust
-  - id: tunggu
-    label: Minta menunggu
-    ruleId: call.dedi_d2.tunggu
-    responseText: Regu lapangan menunda pengerahan.
+  - id: hold
+    label: Minta tim bertahan seadanya
+    ruleId: call.dedi_d2.hold
+    responseText: Bertahan dulu dengan armada yang ada sampai evaluasi sore nanti.
     flagId: 
   missedRuleId: call.dedi_d2.missed
-  ringJitterMinutes: 0
-  objectiveId: 
-  requiredFlagIds: []
-  requiredAnyFlagIds: []
-  excludedFlagIds: []
+  ringJitterMinutes: 3
+  ringTimeoutMinutes: 30

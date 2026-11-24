@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10107530aa11e28429e58a098b60032b, type: 3}
+  m_Name: SO_Document_SealRevocation_D2
+  m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.DocumentDefinition
+  id: doc.memo_d2
+  title: Memo Pencabutan Segel Lahan Konsesi
+  type: 2
+  bodyText: 'Dari: Biro Hukum & Perizinan.
+
+    Perihal: Permohonan pencabutan sementara
+    segel pengawasan pada Blok B-04 PT Mega Sawit Nusantara untuk akses alat berat
+    pemadam.'
+  amountRupiah: 0
+  approveRuleId: doc.memo_d2.approve
+  rejectRuleId: doc.memo_d2.reject
+  consequenceOnApprove: Segel lahan konsesi dicabut. PT Mega Sawit mencatat jasa
+    baik Anda, namun tim pengawas mempertanyakan dasar hukumnya.
+  consequenceOnReject: Permohonan pencabutan segel ditolak. Konsesi tetap dalam status
+    penyidikan.
+  availableMinute: 570
+  approveFlagId: SealRevoked_D2
+  rejectFlagId: 
