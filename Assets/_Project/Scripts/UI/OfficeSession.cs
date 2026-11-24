@@ -146,7 +146,7 @@ namespace FiveDaysOfHaze.UI
 
             assistantView = AssistantView.Attach(transform, overlaySkin);
             assistantView.CloseRequested += OnAssistantClose;
-            assistantPresenter = AssistantPresenter.Attach(transform, player, assistantSystem);
+            assistantPresenter = AssistantPresenter.Attach(transform, player, assistantSystem, assistantDefinition);
             assistantPresenter.TalkRequested += OnAssistantTalkRequested;
 
             session.Bus.Subscribe<InspectorArrived>(OnInspectorArrived);

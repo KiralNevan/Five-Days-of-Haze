@@ -11,9 +11,11 @@ namespace FiveDaysOfHaze.UI
         private enum State
         {
             Seated,
+            StandingUp,
             Walking,
             Placing,
             Returning,
+            SittingDown,
             Talking
         }
 
@@ -28,15 +30,21 @@ namespace FiveDaysOfHaze.UI
 
         private FirstPersonController _player;
         private AssistantSystem _assistant;
+        private AssistantDefinition _definition;
         private GameObject _root;
         private Transform _model;
         private Transform _focus;
+        private Transform _tagRoot;
         private Transform _leftArm;
         private Transform _rightArm;
         private Transform _leftLeg;
         private Transform _rightLeg;
         private Transform _paper;
         private Material _paperMaterial;
+        private Animator _animator;
+        private bool _usingModel;
+        private string _animationState;
+        private float _transitionTimer;
         private Vector3 _sitPoint;
         private Quaternion _sitRotation;
         private Vector3 _deliveryStandPoint;
@@ -56,12 +64,17 @@ namespace FiveDaysOfHaze.UI
 
         public Transform FocusTarget => _focus;
 
-        public static AssistantPresenter Attach(Transform parent, FirstPersonController player, AssistantSystem assistant)
+        public static AssistantPresenter Attach(
+            Transform parent,
+            FirstPersonController player,
+            AssistantSystem assistant,
+            AssistantDefinition definition = null)
         {
             var host = new GameObject("AssistantPresenter").AddComponent<AssistantPresenter>();
             host.transform.SetParent(parent, false);
             host._player = player;
             host._assistant = assistant;
+            host._definition = definition;
             host.Build();
             return host;
         }
@@ -73,10 +86,20 @@ namespace FiveDaysOfHaze.UI
 
         public void BeginTalk()
         {
+            if (_talking)
+            {
+                return;
+            }
+
             CancelDelivery();
             _talking = true;
             _state = State.Talking;
-            _seated = false;
+            if (_animator != null)
+            {
+                _animator.speed = 1f;
+            }
+
+            PlayAnimation(_seated ? "SittingTalking" : "StandingIdle");
         }
 
         public void EndTalk()
@@ -87,8 +110,21 @@ namespace FiveDaysOfHaze.UI
             }
 
             _talking = false;
-            _state = State.Returning;
-            _seated = false;
+            if (_animator != null)
+            {
+                _animator.speed = 1f;
+            }
+
+            if (_seated)
+            {
+                _state = State.Seated;
+                PlayAnimation("SittingIdle");
+            }
+            else
+            {
+                _state = State.Returning;
+                PlayAnimation("Walk");
+            }
         }
 
         public void ResetForDay()
@@ -99,16 +135,26 @@ namespace FiveDaysOfHaze.UI
             _seated = true;
             _seatBlend = 1f;
             _placeTimer = 0f;
+            _transitionTimer = 0f;
+            if (_animator != null)
+            {
+                _animator.speed = 1f;
+            }
+
             if (_root != null)
             {
                 _root.transform.position = _sitPoint;
                 _root.transform.rotation = _sitRotation;
             }
 
-            if (_model != null)
+            if (_model != null && !_usingModel)
             {
                 _model.localPosition = new Vector3(0f, -0.38f, 0f);
             }
+
+            _animationState = null;
+            PlayAnimation("SittingIdle", 0f);
+            UpdatePose(1f, false);
         }
 
         public void Tick(bool deliveryBlocked)
@@ -131,12 +177,35 @@ namespace FiveDaysOfHaze.UI
                 case State.Seated:
                     _root.transform.rotation = Quaternion.Slerp(_root.transform.rotation, _sitRotation, Mathf.Clamp01(delta * 6f));
                     _seated = true;
+                    PlayAnimation("SittingIdle");
                     if (!deliveryBlocked && _assistant != null && _assistant.TryBeginDelivery(out var document))
                     {
                         _delivering = document;
-                        _state = State.Walking;
+                        _state = State.StandingUp;
                         _seated = false;
+                        _transitionTimer = 2.2f;
+                        if (_animator != null)
+                        {
+                            _animator.speed = 2.2f;
+                        }
+
+                        PlayAnimation("StandUp", 0.1f);
                         CreatePaper();
+                    }
+
+                    break;
+
+                case State.StandingUp:
+                    _transitionTimer -= delta;
+                    if (_transitionTimer <= 0f)
+                    {
+                        if (_animator != null)
+                        {
+                            _animator.speed = 1f;
+                        }
+
+                        _state = State.Walking;
+                        PlayAnimation("Walk");
                     }
 
                     break;
@@ -144,14 +213,17 @@ namespace FiveDaysOfHaze.UI
                 case State.Walking:
                     if (deliveryBlocked)
                     {
+                        PlayAnimation("StandingIdle");
                         UpdatePose(delta, false);
                         return;
                     }
 
+                    PlayAnimation("Walk");
                     if (MoveTowards(_deliveryStandPoint, 1.35f, delta))
                     {
                         _state = State.Placing;
                         _placeTimer = 0f;
+                        PlayAnimation("StandingIdle");
                     }
 
                     break;
@@ -167,10 +239,33 @@ namespace FiveDaysOfHaze.UI
                     break;
 
                 case State.Returning:
+                    PlayAnimation("Walk");
                     if (MoveTowards(_sitPoint, 1.45f, delta))
                     {
-                        _state = State.Seated;
+                        _state = State.SittingDown;
                         _seated = true;
+                        _transitionTimer = 2.2f;
+                        if (_animator != null)
+                        {
+                            _animator.speed = 2.2f;
+                        }
+
+                        PlayAnimation("SitDown", 0.1f);
+                    }
+
+                    break;
+
+                case State.SittingDown:
+                    _transitionTimer -= delta;
+                    if (_transitionTimer <= 0f)
+                    {
+                        if (_animator != null)
+                        {
+                            _animator.speed = 1f;
+                        }
+
+                        _state = State.Seated;
+                        PlayAnimation("SittingIdle");
                     }
 
                     break;
@@ -220,13 +315,46 @@ namespace FiveDaysOfHaze.UI
             collider.height = 1.9f;
             collider.radius = 0.30f;
 
-            _model = new GameObject("AssistantModel").transform;
-            _model.SetParent(_root.transform, false);
-            _model.localPosition = new Vector3(0f, -0.38f, 0f);
+            var fillObject = new GameObject("Assistant_FillLight");
+            fillObject.transform.SetParent(_root.transform, false);
+            fillObject.transform.localPosition = new Vector3(0f, 1.45f, 0.75f);
+            var fillLight = fillObject.AddComponent<Light>();
+            fillLight.type = LightType.Point;
+            fillLight.range = 2.8f;
+            fillLight.intensity = 2.0f;
+            fillLight.color = new Color(1f, 0.88f, 0.72f, 1f);
+            fillLight.shadows = LightShadows.None;
 
-            BuildBody();
+            var prefab = _definition != null ? _definition.ModelPrefab : null;
+            if (prefab != null)
+            {
+                var instance = Instantiate(prefab, _root.transform, false);
+                instance.name = "AssistantModel";
+                instance.transform.localPosition = Vector3.zero;
+                instance.transform.localRotation = Quaternion.identity;
+                _model = instance.transform;
+                _usingModel = true;
+                _animator = instance.GetComponent<Animator>();
+                if (_animator == null)
+                {
+                    _animator = instance.AddComponent<Animator>();
+                }
+
+                _animator.applyRootMotion = false;
+                _animationState = null;
+                PlayAnimation("SittingIdle", 0f);
+            }
+            else
+            {
+                _model = new GameObject("AssistantModel").transform;
+                _model.SetParent(_root.transform, false);
+                _model.localPosition = new Vector3(0f, -0.38f, 0f);
+                BuildBody();
+            }
+
             BuildNameTag();
             BuildFocus();
+            UpdatePose(1f, false);
         }
 
         private void BuildDesk(Vector3 deskPoint)
@@ -245,6 +373,33 @@ namespace FiveDaysOfHaze.UI
 
             Part(PrimitiveType.Cube, desk.transform, new Vector3(-0.08f, 0.795f, 0.42f), new Vector3(0.34f, 0.025f, 0.44f), _paperMaterial, false);
             Part(PrimitiveType.Cube, desk.transform, new Vector3(-0.06f, 0.815f, 0.41f), new Vector3(0.30f, 0.025f, 0.40f), _paperMaterial, false);
+
+            var brass = CreateMaterial(new Color(0.55f, 0.38f, 0.18f, 1f), 0.45f);
+            var shadeMaterial = CreateMaterial(new Color(0.95f, 0.84f, 0.62f, 1f), 0.12f);
+            Part(PrimitiveType.Cylinder, desk.transform, new Vector3(-0.22f, 0.80f, -0.42f), new Vector3(0.10f, 0.035f, 0.10f), brass, false);
+            Part(PrimitiveType.Cylinder, desk.transform, new Vector3(-0.22f, 0.94f, -0.42f), new Vector3(0.020f, 0.16f, 0.020f), brass, false);
+            Part(PrimitiveType.Cylinder, desk.transform, new Vector3(-0.22f, 1.10f, -0.42f), new Vector3(0.15f, 0.10f, 0.15f), shadeMaterial, false);
+
+            var lightObject = new GameObject("Assistant_DeskLight");
+            lightObject.transform.SetParent(desk.transform, false);
+            lightObject.transform.localPosition = new Vector3(-0.22f, 1.08f, -0.28f);
+            var lampLight = lightObject.AddComponent<Light>();
+            lampLight.type = LightType.Point;
+            lampLight.range = 4.0f;
+            lampLight.intensity = 2.8f;
+            lampLight.color = new Color(1f, 0.86f, 0.66f, 1f);
+            lampLight.shadows = LightShadows.None;
+
+            var chair = new GameObject("Assistant_Chair");
+            chair.transform.SetParent(transform, false);
+            chair.transform.position = _sitPoint;
+            var fabric = CreateMaterial(new Color(0.110f, 0.130f, 0.170f, 1f), 0.08f);
+            Part(PrimitiveType.Cube, chair.transform, new Vector3(0f, 0.46f, 0f), new Vector3(0.50f, 0.08f, 0.50f), fabric, true);
+            Part(PrimitiveType.Cube, chair.transform, new Vector3(0.27f, 0.78f, 0f), new Vector3(0.08f, 0.62f, 0.50f), fabric, true);
+            Part(PrimitiveType.Cube, chair.transform, new Vector3(-0.20f, 0.22f, -0.20f), new Vector3(0.06f, 0.44f, 0.06f), legs, true);
+            Part(PrimitiveType.Cube, chair.transform, new Vector3(0.20f, 0.22f, -0.20f), new Vector3(0.06f, 0.44f, 0.06f), legs, true);
+            Part(PrimitiveType.Cube, chair.transform, new Vector3(-0.20f, 0.22f, 0.20f), new Vector3(0.06f, 0.44f, 0.06f), legs, true);
+            Part(PrimitiveType.Cube, chair.transform, new Vector3(0.20f, 0.22f, 0.20f), new Vector3(0.06f, 0.44f, 0.06f), legs, true);
         }
 
         private void BuildBody()
@@ -283,8 +438,9 @@ namespace FiveDaysOfHaze.UI
         private void BuildNameTag()
         {
             var tag = new GameObject("Assistant_NameTag").transform;
-            tag.SetParent(_model, false);
-            tag.localPosition = new Vector3(0f, 1.98f, 0.02f);
+            tag.SetParent(_root.transform, false);
+            tag.localPosition = new Vector3(0f, 1.95f, 0.02f);
+            _tagRoot = tag;
 
             var tagMaterial = CreateMaterial(TagColor, 0.12f);
             Part(PrimitiveType.Cube, tag, Vector3.zero, new Vector3(0.58f, 0.13f, 0.02f), tagMaterial, false);
@@ -312,8 +468,8 @@ namespace FiveDaysOfHaze.UI
         private void BuildFocus()
         {
             var focus = new GameObject("Assistant_Focus").transform;
-            focus.SetParent(_model, false);
-            focus.localPosition = new Vector3(0f, 1.58f, 0.10f);
+            focus.SetParent(_root.transform, false);
+            focus.localPosition = new Vector3(0f, 1.60f, 0.10f);
             _focus = focus;
         }
 
@@ -324,16 +480,49 @@ namespace FiveDaysOfHaze.UI
                 Destroy(_paper.gameObject);
             }
 
+            Transform parent = _model;
+            var localPosition = new Vector3(0.28f, 0.98f, 0.22f);
+            var localRotation = Quaternion.Euler(0f, 12f, 0f);
+            if (_usingModel)
+            {
+                var hand = FindBone("RightHand");
+                if (hand != null)
+                {
+                    parent = hand;
+                    localPosition = new Vector3(0f, 0.02f, 0.12f);
+                    localRotation = Quaternion.Euler(90f, 0f, 0f);
+                }
+            }
+
             var paper = Part(
                 PrimitiveType.Cube,
-                _model,
-                new Vector3(0.28f, 0.98f, 0.22f),
+                parent,
+                localPosition,
                 new Vector3(0.20f, 0.02f, 0.28f),
                 _paperMaterial,
                 false);
             paper.name = "Assistant_DeliveredPaper";
-            paper.transform.localRotation = Quaternion.Euler(0f, 12f, 0f);
+            paper.transform.localRotation = localRotation;
             _paper = paper.transform;
+        }
+
+        private Transform FindBone(string suffix)
+        {
+            if (_model == null)
+            {
+                return null;
+            }
+
+            var transforms = _model.GetComponentsInChildren<Transform>(true);
+            for (var i = 0; i < transforms.Length; i++)
+            {
+                if (transforms[i].name.EndsWith(suffix, StringComparison.Ordinal))
+                {
+                    return transforms[i];
+                }
+            }
+
+            return null;
         }
 
         private void CompletePlacement()
@@ -347,6 +536,7 @@ namespace FiveDaysOfHaze.UI
             PlacePaper();
             _state = State.Returning;
             _seated = false;
+            PlayAnimation("Walk");
         }
 
         private void PlacePaper()
@@ -375,12 +565,33 @@ namespace FiveDaysOfHaze.UI
 
         private void UpdatePose(float delta, bool walking)
         {
+            _seatBlend = Mathf.MoveTowards(_seatBlend, _seated ? 1f : 0f, delta * 4f);
+
+            if (_tagRoot != null)
+            {
+                _tagRoot.localPosition = new Vector3(0f, Mathf.Lerp(1.95f, 1.55f, _seatBlend), 0.02f);
+            }
+
+            if (_focus != null)
+            {
+                _focus.localPosition = new Vector3(0f, Mathf.Lerp(1.60f, 1.35f, _seatBlend), 0.10f);
+            }
+
+            if (_usingModel)
+            {
+                if (_model != null)
+                {
+                    _model.localPosition = Vector3.zero;
+                }
+
+                return;
+            }
+
             if (_model == null)
             {
                 return;
             }
 
-            _seatBlend = Mathf.MoveTowards(_seatBlend, _seated ? 1f : 0f, delta * 4f);
             _model.localPosition = new Vector3(0f, Mathf.Lerp(0f, -0.38f, _seatBlend), 0f);
 
             if (walking)
@@ -413,6 +624,22 @@ namespace FiveDaysOfHaze.UI
             {
                 _rightArm.localRotation = Quaternion.Euler(rightArm, 0f, 0f);
             }
+        }
+
+        private void PlayAnimation(string stateName, float fade = 0.2f)
+        {
+            if (!_usingModel || _animator == null || _animator.runtimeAnimatorController == null)
+            {
+                return;
+            }
+
+            if (_animationState == stateName)
+            {
+                return;
+            }
+
+            _animationState = stateName;
+            _animator.CrossFadeInFixedTime(stateName, fade);
         }
 
         private void FacePlayer(float delta)

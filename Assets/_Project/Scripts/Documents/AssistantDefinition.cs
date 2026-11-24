@@ -9,10 +9,13 @@ namespace FiveDaysOfHaze.Documents
         [SerializeField] private string assistantName = "Bu Ratna";
         [SerializeField] private string role = "Asisten Pimpinan";
         [SerializeField, TextArea(2, 4)] private string[] greetings = Array.Empty<string>();
+        [SerializeField] private GameObject modelPrefab;
 
         public string AssistantName => assistantName;
 
         public string Role => role;
+
+        public GameObject ModelPrefab => modelPrefab;
 
         public string Greeting(int day)
         {
