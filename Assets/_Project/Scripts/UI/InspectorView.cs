@@ -1,6 +1,5 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Text;
 using FiveDaysOfHaze.Investigation;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,48 +8,50 @@ namespace FiveDaysOfHaze.UI
 {
     public sealed class InspectorView : MonoBehaviour
     {
+        private enum Mode
+        {
+            Hidden,
+            Question,
+            Narration,
+            Result
+        }
+
         private static readonly Color PanelColor = new Color(0.055f, 0.072f, 0.095f, 1f);
-        private static readonly Color GoldColor = new Color(0.820f, 0.678f, 0.439f, 1f);
-        private static readonly Color AccentColor = new Color(0.792f, 0.325f, 0.243f, 1f);
-        private static readonly Color TextColor = new Color(0.973f, 0.945f, 0.867f, 1f);
-        private static readonly Color BodyColor = new Color(0.945f, 0.918f, 0.836f, 1f);
-        private static readonly Color MutedColor = new Color(0.718f, 0.694f, 0.612f, 1f);
-        private static readonly Color NameText = new Color(1f, 0.957f, 0.875f, 1f);
-        private static readonly Color ChoiceText = new Color(0.125f, 0.157f, 0.125f, 1f);
-        private static readonly Color PaperHover = new Color(1f, 0.972f, 0.855f, 1f);
-        private static readonly Color PaperPressed = new Color(0.824f, 0.733f, 0.518f, 1f);
-        private static readonly Color ShadeColor = new Color(0.008f, 0.012f, 0.010f, 0.55f);
-        private static readonly Color DividerColor = new Color(0.945f, 0.929f, 0.867f, 0.16f);
-        private static readonly Color LegacyChoiceColor = new Color(0.105f, 0.145f, 0.195f, 1f);
+        private static readonly Color BodyColor = new Color(0.945f, 0.930f, 0.895f, 1f);
+        private static readonly Color MutedText = new Color(0.700f, 0.680f, 0.650f, 1f);
+        private static readonly Color NameText = new Color(1f, 0.975f, 0.955f, 1f);
+        private static readonly Color PaperHover = new Color(1f, 0.930f, 0.900f, 1f);
+        private static readonly Color PaperPressed = new Color(0.900f, 0.760f, 0.740f, 1f);
+        private static readonly Color ShadeColor = new Color(0.008f, 0.010f, 0.012f, 0.30f);
+        private static readonly Color OutlineColor = new Color(0.220f, 0.470f, 0.360f, 1f);
 
         private readonly List<GameObject> _answerButtons = new List<GameObject>();
 
         private OverlaySkin _skin;
         private GameObject _root;
-        private GameObject _questionState;
-        private GameObject _narrationState;
-        private GameObject _resultState;
-        private RectTransform _answerRoot;
-        private RawImage _portrait;
-        private Text _portraitFallback;
         private Text _name;
         private Text _role;
         private Text _progress;
-        private Text _opening;
-        private Text _question;
-        private Text _narration;
-        private Text _resultTitle;
-        private Text _resultBody;
-        private Font _serif;
-        private Font _serifBold;
-        private Font _serifItalic;
+        private Text _body;
+        private Button _action;
+        private Text _actionLabel;
+        private RawImage _portrait;
+        private Text _portraitFallback;
+        private RectTransform _answerRoot;
+        private Font _sans;
+        private Font _sansBold;
         private Font _mono;
         private Font _monoBold;
+        private Sprite _panelSprite;
+        private Sprite _nameplateSprite;
+        private Sprite _buttonSprite;
+        private InvestigationDefinition _definition;
+        private Mode _mode = Mode.Hidden;
+        private int _index;
+        private int _total;
 
         public event Action<string> AnswerRequested;
-
         public event Action ContinueRequested;
-
         public event Action CloseRequested;
 
         public bool IsVisible => _root != null && _root.activeSelf;
@@ -78,11 +79,7 @@ namespace FiveDaysOfHaze.UI
             }
         }
 
-        public void ShowQuestion(
-            InvestigationDefinition definition,
-            InvestigationQuestion question,
-            int index,
-            int total)
+        public void ShowQuestion(InvestigationDefinition definition, InvestigationQuestion question, int index, int total)
         {
             if (definition == null || question == null)
             {
@@ -90,19 +87,23 @@ namespace FiveDaysOfHaze.UI
                 return;
             }
 
-            _name.text = definition.InspectorName;
-            _role.text = definition.InspectorRole;
-            _progress.text = "PERTANYAAN " + (index + 1) + " / " + total;
-            _opening.text = index == 0 ? definition.OpeningText : string.Empty;
-            _opening.gameObject.SetActive(index == 0 && !string.IsNullOrEmpty(definition.OpeningText));
-            _question.text = question.Text;
-            SetQuestionOffset(_opening.gameObject.activeSelf);
+            BeginDialogue(definition, index, total);
+            _body.text = question.Text;
 
-            BuildAnswers(question);
-            _questionState.SetActive(true);
-            _narrationState.SetActive(false);
-            _resultState.SetActive(false);
-            _root.SetActive(true);
+            var options = new List<InspectorOption>();
+            var answers = question.Answers;
+            if (answers != null)
+            {
+                for (var i = 0; i < answers.Length; i++)
+                {
+                    if (answers[i] != null)
+                    {
+                        options.Add(new InspectorOption(answers[i].Id, answers[i].Text));
+                    }
+                }
+            }
+
+            ShowOptions(options);
         }
 
         public void BeginDialogue(InvestigationDefinition definition, int index, int total)
@@ -113,39 +114,34 @@ namespace FiveDaysOfHaze.UI
                 return;
             }
 
-            _name.text = definition.InspectorName;
-            _role.text = definition.InspectorRole;
-            _progress.text = "PERTANYAAN " + (index + 1) + " / " + total;
-            _opening.text = string.Empty;
-            _opening.gameObject.SetActive(false);
-            _question.text = string.Empty;
-            SetQuestionOffset(false);
-
+            _definition = definition;
+            _index = index;
+            _total = total;
+            _mode = Mode.Question;
+            ShowFrame(definition, "PERTANYAAN " + (index + 1) + " / " + total);
+            _body.text = string.Empty;
+            _action.gameObject.SetActive(false);
             ClearAnswers();
-            _questionState.SetActive(true);
-            _narrationState.SetActive(false);
-            _resultState.SetActive(false);
-            _root.SetActive(true);
         }
 
         public void ShowDialogueLine(string text)
         {
-            _question.text = text ?? string.Empty;
+            _body.text = text ?? string.Empty;
         }
 
         public void ShowOptions(IReadOnlyList<InspectorOption> options)
         {
             ClearAnswers();
-
-            if (options == null)
+            if (options != null)
             {
-                return;
+                for (var i = 0; i < options.Count; i++)
+                {
+                    CreateAnswerButton(options[i].AnswerId, options[i].Text, i);
+                }
             }
 
-            for (var i = 0; i < options.Count; i++)
-            {
-                CreateAnswerButton(options[i].AnswerId, options[i].Text, i);
-            }
+            _action.gameObject.SetActive(false);
+            _root.SetActive(true);
         }
 
         public void BeginNarration(InvestigationDefinition definition, string phase)
@@ -156,35 +152,36 @@ namespace FiveDaysOfHaze.UI
                 return;
             }
 
-            _name.text = definition.InspectorName;
-            _role.text = definition.InspectorRole;
-            _progress.text = string.IsNullOrEmpty(phase) ? string.Empty : phase;
-            _opening.text = string.Empty;
-            _opening.gameObject.SetActive(false);
-            _question.text = string.Empty;
-            _narration.text = string.Empty;
-
+            _definition = definition;
+            _mode = Mode.Narration;
+            ShowFrame(definition, string.IsNullOrEmpty(phase) ? "PEMERIKSAAN" : phase);
+            _body.text = string.Empty;
             ClearAnswers();
-            _questionState.SetActive(false);
-            _narrationState.SetActive(true);
-            _resultState.SetActive(false);
-            _root.SetActive(true);
+            _action.gameObject.SetActive(true);
+            _actionLabel.text = "LANJUT";
         }
 
         public void ShowNarrationLine(string text)
         {
-            _narration.text = text ?? string.Empty;
+            _body.text = text ?? string.Empty;
         }
 
         public void ShowResult(bool arrested, string reason, int questionsAnswered, int total)
         {
+            _mode = Mode.Result;
+            var definitionName = _definition != null ? _definition.InspectorName : "Inspektur Baskara";
+            var role = _definition != null ? _definition.InspectorRole : "Inspektorat Kepolisian";
+            _name.text = definitionName.ToUpperInvariant();
+            _role.text = role;
             _progress.text = "SELESAI";
-            _questionState.SetActive(false);
-            _narrationState.SetActive(false);
-            _resultState.SetActive(true);
-            _resultTitle.color = arrested ? AccentColor : GoldColor;
-            _resultTitle.text = arrested ? "DITANGKAP" : "INTEROGASI SELESAI";
-            _resultBody.text = BuildResultBody(arrested, reason, questionsAnswered, total);
+            ClearAnswers();
+            _body.text = (arrested ? "DITANGKAP" : "INTEROGASI SELESAI") + "\n\n" +
+                         (string.IsNullOrEmpty(reason)
+                             ? (arrested ? "Inspektur memberi isyarat kepada petugas." : "Semua pertanyaan selesai.")
+                             : reason) +
+                         "\n\nPertanyaan terjawab: " + Mathf.Clamp(questionsAnswered, 0, total) + " / " + total;
+            _action.gameObject.SetActive(true);
+            _actionLabel.text = "TUTUP";
             _root.SetActive(true);
         }
 
@@ -195,19 +192,35 @@ namespace FiveDaysOfHaze.UI
                 _root.SetActive(false);
             }
 
+            _mode = Mode.Hidden;
             ClearAnswers();
+        }
+
+        private void ShowFrame(InvestigationDefinition definition, string progress)
+        {
+            _name.text = string.IsNullOrEmpty(definition.InspectorName)
+                ? "INSPEKTUR"
+                : definition.InspectorName.ToUpperInvariant();
+            _role.text = definition.InspectorRole;
+            _progress.text = progress;
+            _root.SetActive(true);
         }
 
         private void Build()
         {
-            _serif = OverlayFactory.ResolveFont(_skin.noirSerif != null ? _skin.noirSerif : _skin.sans);
-            _serifBold = OverlayFactory.ResolveFont(_skin.noirSerifBold != null ? _skin.noirSerifBold : _skin.sansBold);
-            _serifItalic = OverlayFactory.ResolveFont(_skin.noirSerifItalic != null ? _skin.noirSerifItalic : _serif);
+            _sans = OverlayFactory.ResolveFont(_skin.sans);
+            _sansBold = OverlayFactory.ResolveFont(_skin.sansBold);
             _mono = OverlayFactory.ResolveFont(_skin.noirMono != null ? _skin.noirMono : _skin.sans);
             _monoBold = OverlayFactory.ResolveFont(_skin.noirMonoBold != null ? _skin.noirMonoBold : _skin.sansBold);
-
-            var panelSprite = _skin.noirPanel != null ? _skin.noirPanel : _skin.panel;
-            var nameplateSprite = _skin.noirNameplate != null ? _skin.noirNameplate : _skin.button;
+            _panelSprite = _skin.investigationPanel != null
+                ? _skin.investigationPanel
+                : (_skin.noirPanel != null ? _skin.noirPanel : _skin.panel);
+            _nameplateSprite = _skin.investigationNameplate != null
+                ? _skin.investigationNameplate
+                : (_skin.noirNameplate != null ? _skin.noirNameplate : _skin.button);
+            _buttonSprite = _skin.investigationButton != null
+                ? _skin.investigationButton
+                : (_skin.noirButton != null ? _skin.noirButton : _skin.button);
 
             _root = new GameObject("InspectorCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             _root.transform.SetParent(transform, false);
@@ -222,185 +235,132 @@ namespace FiveDaysOfHaze.UI
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
 
-            var shade = OverlayFactory.NewImage(_root.transform, "BottomShade", ShadeColor, null);
+            var shade = OverlayFactory.NewImage(_root.transform, "InvestigationShade", ShadeColor, null);
             shade.raycastTarget = false;
-            Place(shade.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 620f));
+            OverlayFactory.Stretch(shade.rectTransform);
 
-            var panel = OverlayFactory.NewImage(_root.transform, "Panel", _skin.noirPanel != null ? Color.white : PanelColor, panelSprite);
-            panel.pixelsPerUnitMultiplier = _skin.noirPanel != null ? 1.75f : 1f;
-            Place(panel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 26f), new Vector2(1480f, 420f));
-
-            BuildPortrait(panel.transform);
-
-            var namePlate = OverlayFactory.NewImage(panel.transform, "NamePlate", Color.white, nameplateSprite);
-            Place(namePlate.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(340f, -4f), new Vector2(360f, 51f));
-
-            _name = OverlayFactory.NewText(namePlate.transform, "Name", string.Empty, 24, FontStyle.Bold, TextAnchor.MiddleLeft, _serifBold, NameText);
-            _name.raycastTarget = false;
-            Place(_name.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-44f, -10f));
-
-            _role = AddText(panel.transform, "Role", string.Empty, 14, FontStyle.Normal, TextAnchor.MiddleLeft, _mono, MutedColor, 364f, -62f, 520f, 20f);
-            _role.raycastTarget = false;
-
-            _progress = OverlayFactory.NewText(panel.transform, "Progress", string.Empty, 15, FontStyle.Bold, TextAnchor.MiddleRight, _monoBold, GoldColor);
-            _progress.raycastTarget = false;
-            Place(_progress.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-32f, -26f), new Vector2(380f, 24f));
-
-            var divider = OverlayFactory.NewImage(panel.transform, "Divider", DividerColor, null);
-            divider.raycastTarget = false;
-            Place(divider.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(160f, -96f), new Vector2(-408f, 1f));
-
-            _questionState = CreateState(panel.transform, "QuestionState");
-            _opening = AddStretchText(_questionState.transform, "Opening", string.Empty, 15, FontStyle.Italic, TextAnchor.UpperLeft, _serifItalic, MutedColor, 364f, 106f, 44f, 28f);
-            _opening.raycastTarget = false;
-            _question = AddStretchText(_questionState.transform, "Question", string.Empty, 27, FontStyle.Normal, TextAnchor.UpperLeft, _serif, TextColor, 364f, 112f, 44f, 104f);
-            _question.lineSpacing = 1.20f;
-            _question.raycastTarget = false;
-
-            var answerHost = new GameObject("Answers", typeof(RectTransform));
-            answerHost.transform.SetParent(_questionState.transform, false);
-            _answerRoot = answerHost.GetComponent<RectTransform>();
-            Place(_answerRoot, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(160f, -226f), new Vector2(-408f, 178f));
-
-            _narrationState = CreateState(panel.transform, "NarrationState");
-            _narration = AddStretchText(_narrationState.transform, "Narration", string.Empty, 25, FontStyle.Normal, TextAnchor.UpperLeft, _serif, BodyColor, 364f, 118f, 44f, 200f);
-            _narration.lineSpacing = 1.22f;
-            _narration.raycastTarget = false;
-            CreateActionButton(_narrationState.transform, "Continue", "LANJUT", () => ContinueRequested?.Invoke());
-
-            _resultState = CreateState(panel.transform, "ResultState");
-            _resultTitle = AddStretchText(_resultState.transform, "ResultTitle", string.Empty, 30, FontStyle.Bold, TextAnchor.MiddleLeft, _serifBold, GoldColor, 364f, 118f, 44f, 44f);
-            _resultTitle.raycastTarget = false;
-            _resultBody = AddStretchText(_resultState.transform, "ResultBody", string.Empty, 20, FontStyle.Normal, TextAnchor.UpperLeft, _serif, BodyColor, 364f, 172f, 44f, 150f);
-            _resultBody.lineSpacing = 1.20f;
-            _resultBody.raycastTarget = false;
-            CreateActionButton(_resultState.transform, "Close", "TUTUP", () => CloseRequested?.Invoke());
-
+            BuildPortrait(_root.transform);
+            BuildDialogueBox(_root.transform);
+            BuildAnswerRoot(_root.transform);
             _root.SetActive(false);
         }
 
-        private void BuildPortrait(Transform panel)
+        private void BuildPortrait(Transform parent)
         {
-            var portraitRect = new Vector2(300f, 375f);
-            var portraitPosition = new Vector2(24f, 24f);
-
-            var portraitHost = new GameObject("Portrait", typeof(RectTransform), typeof(RawImage));
-            portraitHost.transform.SetParent(panel, false);
-            _portrait = portraitHost.GetComponent<RawImage>();
+            var host = new GameObject("Portrait", typeof(RectTransform), typeof(RawImage));
+            host.transform.SetParent(parent, false);
+            _portrait = host.GetComponent<RawImage>();
             _portrait.color = Color.white;
             _portrait.raycastTarget = false;
             _portrait.enabled = false;
-            Place(_portrait.rectTransform, Vector2.zero, Vector2.zero, Vector2.zero, portraitPosition, portraitRect);
+            Place(_portrait.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(16f, 0f), new Vector2(560f, 840f));
 
-            _portraitFallback = OverlayFactory.NewText(panel, "Initials", "IB", 64, FontStyle.Bold, TextAnchor.MiddleCenter, _serifBold, new Color(0.945f, 0.929f, 0.867f, 0.18f));
+            _portraitFallback = OverlayFactory.NewText(parent, "Initials", "IB", 110, FontStyle.Bold, TextAnchor.LowerCenter, _sansBold, new Color(0.90f, 0.88f, 0.82f, 0.20f));
             _portraitFallback.raycastTarget = false;
-            Place(_portraitFallback.rectTransform, Vector2.zero, Vector2.zero, Vector2.zero, portraitPosition, portraitRect);
-
-            var portraitRule = OverlayFactory.NewImage(panel, "PortraitRule", GoldColor, null);
-            portraitRule.raycastTarget = false;
-            Place(portraitRule.rectTransform, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(24f, 15f), new Vector2(300f, 3f));
+            Place(_portraitFallback.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(16f, 0f), new Vector2(560f, 840f));
         }
 
-        private static GameObject CreateState(Transform parent, string name)
+        private void BuildDialogueBox(Transform parent)
         {
-            var state = new GameObject(name, typeof(RectTransform));
-            state.transform.SetParent(parent, false);
-            OverlayFactory.Stretch(state.GetComponent<RectTransform>());
-            return state;
-        }
+            var panelBack = OverlayFactory.NewImage(parent, "DialogueBoxBack", new Color(0.012f, 0.014f, 0.018f, 0.985f), null);
+            panelBack.raycastTarget = false;
+            Place(panelBack.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(1440f, 230f));
 
-        private void SetQuestionOffset(bool withOpening)
-        {
-            var rect = _question.rectTransform;
-            rect.anchoredPosition = new Vector2(160f, withOpening ? -146f : -112f);
-            rect.sizeDelta = new Vector2(-408f, withOpening ? 72f : 104f);
-        }
+            var panel = OverlayFactory.NewImage(parent, "DialogueBox", _panelSprite != null ? Color.white : PanelColor, _panelSprite);
+            panel.pixelsPerUnitMultiplier = _panelSprite != null ? 1.75f : 1f;
+            Place(panel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(1480f, 270f));
 
-        private void BuildAnswers(InvestigationQuestion question)
-        {
-            ClearAnswers();
+            var namePlate = OverlayFactory.NewImage(panel.transform, "NamePlate", _nameplateSprite != null ? Color.white : new Color(0.55f, 0.18f, 0.18f, 1f), _nameplateSprite);
+            namePlate.pixelsPerUnitMultiplier = _nameplateSprite != null ? 1.4f : 1f;
+            Place(namePlate.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(0f, -12f), new Vector2(320f, 54f));
 
-            var answers = question != null ? question.Answers : null;
-            if (answers == null)
+            _name = OverlayFactory.NewText(namePlate.transform, "Name", string.Empty, 22, FontStyle.Bold, TextAnchor.MiddleLeft, _sansBold, NameText);
+            _name.raycastTarget = false;
+            Place(_name.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-32f, -8f));
+
+            _progress = OverlayFactory.NewText(panel.transform, "Progress", string.Empty, 13, FontStyle.Bold, TextAnchor.MiddleRight, _monoBold, MutedText);
+            _progress.raycastTarget = false;
+            Place(_progress.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-36f, -24f), new Vector2(340f, 20f));
+
+            _role = OverlayFactory.NewText(panel.transform, "Role", string.Empty, 13, FontStyle.Normal, TextAnchor.MiddleRight, _mono, MutedText);
+            _role.raycastTarget = false;
+            Place(_role.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-36f, -44f), new Vector2(340f, 20f));
+
+            _body = OverlayFactory.NewText(panel.transform, "Body", string.Empty, 21, FontStyle.Normal, TextAnchor.UpperLeft, _sans, BodyColor);
+            _body.lineSpacing = 1.14f;
+            _body.raycastTarget = false;
+            Place(_body.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(-88f, 150f));
+
+            var actionHost = OverlayFactory.NewImage(panel.transform, "Action", _buttonSprite != null ? Color.white : new Color(0.55f, 0.18f, 0.18f, 1f), _buttonSprite);
+            actionHost.pixelsPerUnitMultiplier = _buttonSprite != null ? 1.4f : 1f;
+            Place(actionHost.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 22f), new Vector2(200f, 48f));
+
+            AddOutline(actionHost);
+            _action = actionHost.gameObject.AddComponent<Button>();
+            _action.targetGraphic = actionHost;
+            var colors = _action.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = PaperHover;
+            colors.pressedColor = PaperPressed;
+            colors.fadeDuration = 0.08f;
+            _action.colors = colors;
+            _action.onClick.AddListener(() =>
             {
-                return;
-            }
-
-            for (var i = 0; i < answers.Length; i++)
-            {
-                var answer = answers[i];
-                if (answer == null)
+                if (_mode == Mode.Result)
                 {
-                    continue;
+                    CloseRequested?.Invoke();
                 }
+                else
+                {
+                    ContinueRequested?.Invoke();
+                }
+            });
 
-                CreateAnswerButton(answer.Id, answer.Text, i);
-            }
+            _actionLabel = OverlayFactory.NewText(actionHost.transform, "Label", "LANJUT", 18, FontStyle.Bold, TextAnchor.MiddleCenter, _monoBold, NameText);
+            _actionLabel.raycastTarget = false;
+            OverlayFactory.Stretch(_actionLabel.rectTransform);
+        }
+
+        private void BuildAnswerRoot(Transform parent)
+        {
+            var host = new GameObject("Answers", typeof(RectTransform));
+            host.transform.SetParent(parent, false);
+            _answerRoot = host.GetComponent<RectTransform>();
+            Place(_answerRoot, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-36f, -36f), new Vector2(560f, 300f));
+            _answerRoot.gameObject.SetActive(false);
         }
 
         private void CreateAnswerButton(string answerId, string text, int index)
         {
-            var sprite = _skin.noirButton != null ? _skin.noirButton : _skin.button;
-            var background = OverlayFactory.NewImage(_answerRoot, "Answer_" + index, _skin.noirButton != null ? Color.white : LegacyChoiceColor, sprite);
+            _answerRoot.gameObject.SetActive(true);
+            var background = OverlayFactory.NewImage(_answerRoot, "Answer_" + index, _buttonSprite != null ? Color.white : new Color(0.96f, 0.94f, 0.90f, 1f), _buttonSprite);
+            background.pixelsPerUnitMultiplier = _buttonSprite != null ? 1.4f : 1f;
             Place(
                 background.rectTransform,
                 new Vector2(0f, 1f),
                 new Vector2(1f, 1f),
                 new Vector2(0.5f, 1f),
-                new Vector2(0f, -index * 62f),
-                new Vector2(0f, 54f));
-            background.pixelsPerUnitMultiplier = _skin.noirButton != null ? 1.4f : 1f;
+                new Vector2(0f, -index * 66f),
+                new Vector2(0f, 56f));
 
+            AddOutline(background);
             var button = background.gameObject.AddComponent<Button>();
             button.targetGraphic = background;
             var colors = button.colors;
             colors.normalColor = Color.white;
             colors.highlightedColor = PaperHover;
             colors.pressedColor = PaperPressed;
-            colors.selectedColor = PaperHover;
-            colors.colorMultiplier = 1f;
             colors.fadeDuration = 0.08f;
             button.colors = colors;
+            button.onClick.AddListener(() => AnswerRequested?.Invoke(answerId));
 
-            var label = OverlayFactory.NewText(
-                background.transform,
-                "Label",
-                text,
-                20,
-                FontStyle.Normal,
-                TextAnchor.MiddleLeft,
-                _serif,
-                ChoiceText);
+            var label = OverlayFactory.NewText(background.transform, "Label", text, 20, FontStyle.Normal, TextAnchor.MiddleLeft, _sans, NameText);
             label.raycastTarget = false;
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.verticalOverflow = VerticalWrapMode.Truncate;
-            Place(label.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-44f, -8f));
+            Place(label.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-48f, -6f));
 
-            button.onClick.AddListener(() => AnswerRequested?.Invoke(answerId));
             _answerButtons.Add(background.gameObject);
-        }
-
-        private void CreateActionButton(Transform parent, string name, string labelText, Action onClick)
-        {
-            var sprite = _skin.noirButton != null ? _skin.noirButton : _skin.button;
-            var background = OverlayFactory.NewImage(parent, name, _skin.noirButton != null ? Color.white : GoldColor, sprite);
-            background.pixelsPerUnitMultiplier = _skin.noirButton != null ? 1.4f : 1f;
-            Place(background.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-36f, 28f), new Vector2(196f, 48f));
-
-            var button = background.gameObject.AddComponent<Button>();
-            button.targetGraphic = background;
-            var colors = button.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = PaperHover;
-            colors.pressedColor = PaperPressed;
-            colors.colorMultiplier = 1f;
-            colors.fadeDuration = 0.08f;
-            button.colors = colors;
-            button.onClick.AddListener(() => onClick?.Invoke());
-
-            var label = OverlayFactory.NewText(background.transform, "Label", labelText, 18, FontStyle.Bold, TextAnchor.MiddleCenter, _monoBold, ChoiceText);
-            label.raycastTarget = false;
-            OverlayFactory.Stretch(label.rectTransform);
         }
 
         private void ClearAnswers()
@@ -414,70 +374,18 @@ namespace FiveDaysOfHaze.UI
             }
 
             _answerButtons.Clear();
-        }
-
-        private static string BuildResultBody(bool arrested, string reason, int questionsAnswered, int total)
-        {
-            var builder = new StringBuilder();
-            if (arrested)
+            if (_answerRoot != null)
             {
-                builder.AppendLine("Inspektur menghentikan interogasi dan memerintahkan penangkapan.");
-                if (!string.IsNullOrEmpty(reason))
-                {
-                    builder.AppendLine(reason);
-                }
+                _answerRoot.gameObject.SetActive(false);
             }
-            else
-            {
-                builder.AppendLine("Semua pertanyaan selesai. Inspektur menutup buku catatannya.");
-                builder.AppendLine("Pertanyaan terjawab: " + Mathf.Clamp(questionsAnswered, 0, total) + " / " + total);
-            }
-
-            return builder.ToString();
         }
 
-        private static Text AddText(
-            Transform parent,
-            string name,
-            string content,
-            int fontSize,
-            FontStyle style,
-            TextAnchor anchor,
-            Font font,
-            Color color,
-            float x,
-            float y,
-            float width,
-            float height)
+        private static void AddOutline(Graphic graphic)
         {
-            var text = OverlayFactory.NewText(parent, name, content, fontSize, style, anchor, font, color);
-            Place(text.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, y), new Vector2(width, height));
-            return text;
-        }
-
-        private static Text AddStretchText(
-            Transform parent,
-            string name,
-            string content,
-            int fontSize,
-            FontStyle style,
-            TextAnchor anchor,
-            Font font,
-            Color color,
-            float left,
-            float top,
-            float right,
-            float height)
-        {
-            var text = OverlayFactory.NewText(parent, name, content, fontSize, style, anchor, font, color);
-            Place(
-                text.rectTransform,
-                new Vector2(0f, 1f),
-                new Vector2(1f, 1f),
-                new Vector2(0.5f, 1f),
-                new Vector2((left - right) * 0.5f, -top),
-                new Vector2(-(left + right), height));
-            return text;
+            var outline = graphic.gameObject.AddComponent<Outline>();
+            outline.effectColor = OutlineColor;
+            outline.effectDistance = new Vector2(2f, -2f);
+            outline.useGraphicAlpha = true;
         }
 
         private static void Place(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 position, Vector2 size)
@@ -487,6 +395,16 @@ namespace FiveDaysOfHaze.UI
             rect.pivot = pivot;
             rect.anchoredPosition = position;
             rect.sizeDelta = size;
+        }
+
+        private void OnDestroy()
+        {
+            if (_action != null)
+            {
+                _action.onClick.RemoveAllListeners();
+            }
+
+            ClearAnswers();
         }
     }
 
@@ -503,3 +421,5 @@ namespace FiveDaysOfHaze.UI
         public string Text { get; }
     }
 }
+
+

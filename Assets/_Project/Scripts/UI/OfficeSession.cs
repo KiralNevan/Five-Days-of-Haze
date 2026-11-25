@@ -21,6 +21,14 @@ namespace FiveDaysOfHaze.UI
 {
     public sealed class OfficeSession : MonoBehaviour
     {
+        private enum AssistantDialogueMode
+        {
+            None,
+            Morning,
+            Topics,
+            Response
+        }
+
         [SerializeField] private GameRoot gameRoot;
         [SerializeField] private DocumentDefinition[] documents = Array.Empty<DocumentDefinition>();
         [SerializeField] private PhoneCallDefinition[] calls = Array.Empty<PhoneCallDefinition>();
@@ -36,6 +44,7 @@ namespace FiveDaysOfHaze.UI
         [SerializeField] private GameObject phoneCanvas;
         [SerializeField] private OverlaySkin overlaySkin = new OverlaySkin();
         [SerializeField] private YarnProject yarnProject;
+        [SerializeField] private AssistantDefinition assistantDefinition;
 
         private GameSession session;
         private DocumentSystem documentSystem;
@@ -57,6 +66,16 @@ namespace FiveDaysOfHaze.UI
         private InspectorPresenter inspectorPresenter;
         private DialogueRunner inspectorDialogueRunner;
         private InspectorYarnPresenter inspectorYarnPresenter;
+        private AssistantSystem assistantSystem;
+        private AssistantView assistantView;
+        private AssistantPresenter assistantPresenter;
+        private bool assistantDialogOpen;
+        private AssistantDialogueMode assistantMode;
+        private List<string> assistantMorningLines;
+        private int assistantMorningIndex;
+        private int assistantMorningShownDay = -1;
+        private bool hudHiddenForDialogue;
+        private bool hudWasActive;
         private InspectorQuestionAsked? pendingInspectorRun;
         private string pendingInspectorAnswerId;
         private string inspectorArrestReason;
@@ -75,6 +94,15 @@ namespace FiveDaysOfHaze.UI
         public DocumentSystem Documents => documentSystem;
 
         public PhoneSystem Phone => phone;
+
+        public AssistantSystem Assistant => assistantSystem;
+
+        public AssistantPresenter AssistantPresenter => assistantPresenter;
+
+        public int DeliverDueDocuments()
+        {
+            return assistantSystem != null ? assistantSystem.DeliverDueNow() : 0;
+        }
 
         private void Awake()
         {
@@ -95,6 +123,8 @@ namespace FiveDaysOfHaze.UI
             audioManager = AudioManager.Attach(transform, Resources.Load<AudioProfile>("OfficeAudioProfile"));
             WindowAtmosphere.Attach(transform, session);
             documentSystem = new DocumentSystem(session.Bus, session.Meters, session.Clock);
+            documentSystem.RequireDelivery = true;
+            assistantSystem = new AssistantSystem(documentSystem, session.Clock);
             phone = new PhoneSystem(session.Bus, session.Meters, session.Clock, session.State);
 
             documentController = gameObject.AddComponent<DocumentDeskController>();
@@ -137,6 +167,13 @@ namespace FiveDaysOfHaze.UI
             inspectorView.SetPortrait(inspectorPresenter.PortraitTexture);
             BuildInspectorDialogue();
 
+            assistantView = AssistantView.Attach(transform, overlaySkin);
+            assistantView.CloseRequested += OnAssistantClose;
+            assistantView.ContinueRequested += OnAssistantContinue;
+            assistantView.TopicSelected += OnAssistantTopicSelected;
+            assistantPresenter = AssistantPresenter.Attach(transform, player, assistantSystem, assistantDefinition);
+            assistantPresenter.TalkRequested += OnAssistantTalkRequested;
+
             session.Bus.Subscribe<InspectorArrived>(OnInspectorArrived);
             session.Bus.Subscribe<InspectorQuestionAsked>(OnInspectorQuestionAsked);
             session.Bus.Subscribe<InvestigationFinished>(OnInvestigationFinished);
@@ -178,6 +215,7 @@ namespace FiveDaysOfHaze.UI
             audioManager?.SetPhoneRinging(phone != null && phone.State == PhoneState.Ringing);
             Refresh();
             UpdateOverlays();
+            assistantPresenter?.Tick(assistantDialogOpen || documentOpen);
         }
 
         private void OnDestroy()
@@ -202,6 +240,18 @@ namespace FiveDaysOfHaze.UI
                 inspectorView.AnswerRequested -= OnInspectorAnswer;
                 inspectorView.ContinueRequested -= OnInspectorContinue;
                 inspectorView.CloseRequested -= OnInspectorClose;
+            }
+
+            if (assistantView != null)
+            {
+                assistantView.CloseRequested -= OnAssistantClose;
+                assistantView.ContinueRequested -= OnAssistantContinue;
+                assistantView.TopicSelected -= OnAssistantTopicSelected;
+            }
+
+            if (assistantPresenter != null)
+            {
+                assistantPresenter.TalkRequested -= OnAssistantTalkRequested;
             }
 
             if (summaryView != null)
@@ -335,6 +385,7 @@ namespace FiveDaysOfHaze.UI
                 return;
             }
 
+            CloseAssistantDialog();
             var meeting = session.Meetings.Current;
             if (meeting == null)
             {
@@ -376,6 +427,7 @@ namespace FiveDaysOfHaze.UI
 
         private void OnInspectorArrived(InspectorArrived evt)
         {
+            CloseAssistantDialog();
             pendingInspectorRun = null;
             pendingInspectorAnswerId = null;
             inspectorArrestReason = null;
@@ -390,6 +442,7 @@ namespace FiveDaysOfHaze.UI
             player?.SetModalOverlay(true);
             var definition = session != null ? session.Investigation.Definition : null;
             inspectorPresenter?.Show(definition != null ? definition.InspectorName : "Inspektur");
+            SetDialogueHudVisible(false);
             StartInspectorIntro();
         }
 
@@ -616,7 +669,6 @@ namespace FiveDaysOfHaze.UI
         private void OnInvestigationFinished(InvestigationFinished evt)
         {
             investigationView?.Hide();
-            session?.Clock.Pause();
             var definition = session != null ? session.Investigation.Definition : null;
             inspectorResultArrested = false;
             inspectorResultReason = null;
@@ -628,11 +680,11 @@ namespace FiveDaysOfHaze.UI
 
         private void OnPlayerArrested(PlayerArrested evt)
         {
+            CloseAssistantDialog();
             inspectorArrestReason = evt.Reason;
             inspectorIntroActive = false;
             inspectorClosingPending = false;
             inspectorClosingRunning = false;
-            session?.Clock.Pause();
 
             if (inspectorDialogueRunner != null && inspectorDialogueRunner.IsDialogueRunning)
             {
@@ -674,7 +726,440 @@ namespace FiveDaysOfHaze.UI
             }
 
             player?.SetModalOverlay(false);
-            session?.Clock.Resume();
+            SetDialogueHudVisible(true);
+        }
+
+        private void OnAssistantTalkRequested()
+        {
+            OpenAssistantDialog();
+        }
+
+        private void OpenAssistantDialog()
+        {
+            if (session == null || assistantDialogOpen || assistantView == null || assistantPresenter == null)
+            {
+                return;
+            }
+
+            if (player != null && player.IsModalOverlayOpen)
+            {
+                return;
+            }
+
+            CloseOverlay();
+            assistantDialogOpen = true;
+            SetDialogueHudVisible(false);
+            assistantPresenter.BeginTalk();
+            player?.FocusOn(assistantPresenter.FocusTarget, 0.35f);
+            player?.SetModalOverlay(true);
+            ShowAssistantTopics();
+        }
+
+        public void CloseAssistantDialog()
+        {
+            if (!assistantDialogOpen)
+            {
+                return;
+            }
+
+            assistantDialogOpen = false;
+            assistantMode = AssistantDialogueMode.None;
+            assistantView?.Hide();
+            assistantPresenter?.EndTalk();
+            player?.SetModalOverlay(false);
+            SetDialogueHudVisible(true);
+        }
+
+        private void OnAssistantClose()
+        {
+            CloseAssistantDialog();
+        }
+
+        private void OnAssistantContinue()
+        {
+            if (!assistantDialogOpen)
+            {
+                return;
+            }
+
+            if (assistantMode == AssistantDialogueMode.Morning)
+            {
+                assistantMorningIndex++;
+                if (assistantMorningLines != null && assistantMorningIndex < assistantMorningLines.Count)
+                {
+                    ShowAssistantLine(assistantMorningLines[assistantMorningIndex]);
+                }
+                else
+                {
+                    FinishMorningBriefing();
+                }
+
+                return;
+            }
+
+            if (assistantMode == AssistantDialogueMode.Response)
+            {
+                ShowAssistantTopics();
+            }
+        }
+
+        private void OnAssistantTopicSelected(int index)
+        {
+            if (!assistantDialogOpen || assistantMode != AssistantDialogueMode.Topics)
+            {
+                return;
+            }
+
+            var topics = GetAssistantTopics();
+            if (index < 0 || index >= topics.Count)
+            {
+                return;
+            }
+
+            var topic = topics[index];
+            if (string.Equals(topic.Id, "exit", StringComparison.OrdinalIgnoreCase))
+            {
+                CloseAssistantDialog();
+                return;
+            }
+
+            assistantMode = AssistantDialogueMode.Response;
+            ShowAssistantResponse(BuildAssistantTopicResponse(topic.Id));
+        }
+
+        private void TryStartMorningBriefing()
+        {
+            if (session == null || assistantView == null || assistantPresenter == null || assistantDialogOpen)
+            {
+                return;
+            }
+
+            var day = session.Clock.Day;
+            if (assistantMorningShownDay == day)
+            {
+                return;
+            }
+
+            if (session.Clock.MinuteOfDay > session.Clock.Config.DayStartMinutes + 5f)
+            {
+                return;
+            }
+
+            CloseOverlay();
+            assistantMorningShownDay = day;
+            assistantDialogOpen = true;
+            assistantMode = AssistantDialogueMode.Morning;
+            SetDialogueHudVisible(false);
+            assistantMorningLines = BuildMorningBriefingLines();
+            assistantMorningIndex = 0;
+            assistantPresenter.PrepareMorningBriefing();
+            assistantPresenter.BeginTalk();
+            player?.FocusOn(assistantPresenter.FocusTarget, 0.25f);
+            player?.SetModalOverlay(true);
+            ShowAssistantLine(assistantMorningLines[0]);
+        }
+
+        private void FinishMorningBriefing()
+        {
+            assistantMode = AssistantDialogueMode.None;
+            assistantDialogOpen = false;
+            assistantView?.Hide();
+            assistantPresenter?.EndTalk();
+            player?.SetModalOverlay(false);
+            SetDialogueHudVisible(true);
+        }
+
+        private void SetDialogueHudVisible(bool visible)
+        {
+            if (hud == null)
+            {
+                return;
+            }
+
+            if (!visible)
+            {
+                if (!hudHiddenForDialogue)
+                {
+                    hudWasActive = hud.gameObject.activeSelf;
+                    hud.gameObject.SetActive(false);
+                    hudHiddenForDialogue = true;
+                }
+
+                return;
+            }
+
+            if (hudHiddenForDialogue)
+            {
+                hud.gameObject.SetActive(hudWasActive);
+                hudHiddenForDialogue = false;
+            }
+        }
+
+        private void ShowAssistantLine(string line)
+        {
+            var assistantName = assistantDefinition != null ? assistantDefinition.AssistantName : "Bu Ratna";
+            var assistantRole = assistantDefinition != null ? assistantDefinition.Role : "Asisten Pimpinan";
+            assistantView.ShowLine(assistantName, assistantRole, line, assistantPresenter.PortraitTexture, "BR");
+        }
+
+        private void ShowAssistantResponse(string line)
+        {
+            var assistantName = assistantDefinition != null ? assistantDefinition.AssistantName : "Bu Ratna";
+            var assistantRole = assistantDefinition != null ? assistantDefinition.Role : "Asisten Pimpinan";
+            assistantView.ShowResponse(
+                assistantName,
+                assistantRole,
+                line,
+                assistantPresenter.PortraitTexture,
+                "BR");
+        }
+
+        private void ShowAssistantTopics()
+        {
+            assistantMode = AssistantDialogueMode.Topics;
+            var assistantName = assistantDefinition != null ? assistantDefinition.AssistantName : "Bu Ratna";
+            var assistantRole = assistantDefinition != null ? assistantDefinition.Role : "Asisten Pimpinan";
+            assistantView.ShowTopics(
+                assistantName,
+                assistantRole,
+                "Silakan, Pak. Mau tanya apa?",
+                GetAssistantTopicLabels(),
+                assistantPresenter.PortraitTexture,
+                "BR");
+        }
+
+        private List<string> GetAssistantTopicLabels()
+        {
+            var topics = GetAssistantTopics();
+            var labels = new List<string>();
+            for (var i = 0; i < topics.Count; i++)
+            {
+                labels.Add(topics[i].Label);
+            }
+
+            return labels;
+        }
+
+        private List<AssistantTopic> GetAssistantTopics()
+        {
+            if (assistantDefinition != null && assistantDefinition.Topics.Count > 0)
+            {
+                var configured = new List<AssistantTopic>();
+                for (var i = 0; i < assistantDefinition.Topics.Count; i++)
+                {
+                    if (assistantDefinition.Topics[i] != null)
+                    {
+                        configured.Add(assistantDefinition.Topics[i]);
+                    }
+                }
+
+                if (configured.Count > 0)
+                {
+                    return configured;
+                }
+            }
+
+            return BuildDefaultAssistantTopics();
+        }
+
+        private static List<AssistantTopic> BuildDefaultAssistantTopics()
+        {
+            var topics = new List<AssistantTopic>();
+            AddTopic(topics, "agenda", "Apa yang harus saya kerjakan sekarang?");
+            AddTopic(topics, "document", "Berkas apa yang berikutnya?");
+            AddTopic(topics, "time", "Jam berapa sekarang?");
+            AddTopic(topics, "exit", "Tidak ada. Saya kembali bekerja.");
+            return topics;
+        }
+
+        private static void AddTopic(List<AssistantTopic> topics, string id, string label)
+        {
+            var topic = new AssistantTopic();
+            topic.Configure(id, label);
+            topics.Add(topic);
+        }
+
+        private List<string> BuildMorningBriefingLines()
+        {
+            var lines = new List<string>();
+            lines.Add(assistantDefinition != null
+                ? assistantDefinition.Greeting(session.Clock.Day)
+                : "Selamat pagi, Pak Arya.");
+
+            var scheduled = new List<ObjectiveStatus>();
+            var all = session.Objectives.All;
+            for (var i = 0; i < all.Count; i++)
+            {
+                var status = all[i];
+                if (status.IsHidden || status.State != ObjectiveState.Active)
+                {
+                    continue;
+                }
+
+                if (status.Definition.ScheduledMinute > 0)
+                {
+                    scheduled.Add(status);
+                }
+            }
+
+            scheduled.Sort((left, right) =>
+                left.Definition.ScheduledMinute.CompareTo(right.Definition.ScheduledMinute));
+
+            if (scheduled.Count == 0)
+            {
+                lines.Add("Hari ini belum ada agenda yang tercatat, Pak.");
+            }
+            else
+            {
+                lines.Add("Agenda Bapak hari ini ada " + NumberWord(scheduled.Count) + ". Saya bacakan ringkasnya.");
+
+                var morning = new List<ObjectiveStatus>();
+                var afternoon = new List<ObjectiveStatus>();
+                for (var i = 0; i < scheduled.Count; i++)
+                {
+                    if (scheduled[i].Definition.ScheduledMinute < 720)
+                    {
+                        morning.Add(scheduled[i]);
+                    }
+                    else
+                    {
+                        afternoon.Add(scheduled[i]);
+                    }
+                }
+
+                if (morning.Count > 0)
+                {
+                    lines.Add("Pagi ini: " + FormatSchedule(morning) + ".");
+                }
+
+                if (afternoon.Count > 0)
+                {
+                    lines.Add("Siang ini: " + FormatSchedule(afternoon) + ".");
+                }
+            }
+
+            lines.Add(assistantDefinition != null
+                ? assistantDefinition.MorningClosing
+                : "Kalau Bapak perlu sesuatu, tanya saja. Saya ke meja saya dulu.");
+            return lines;
+        }
+
+        private static string FormatSchedule(List<ObjectiveStatus> objectives)
+        {
+            var parts = new List<string>();
+            for (var i = 0; i < objectives.Count; i++)
+            {
+                var definition = objectives[i].Definition;
+                parts.Add("pukul " + FormatDialogTime(definition.ScheduledMinute) + " Bapak " + LowerFirst(definition.Title));
+            }
+
+            return string.Join("; ", parts);
+        }
+
+        private string BuildAssistantTopicResponse(string topicId)
+        {
+            if (string.Equals(topicId, "agenda", StringComparison.OrdinalIgnoreCase))
+            {
+                ObjectiveStatus current = null;
+                var currentOrder = int.MaxValue;
+                var all = session.Objectives.All;
+                for (var i = 0; i < all.Count; i++)
+                {
+                    var status = all[i];
+                    if (status.IsHidden || status.State != ObjectiveState.Active || status.Definition.Order <= 0)
+                    {
+                        continue;
+                    }
+
+                    if (status.Definition.Order < currentOrder)
+                    {
+                        currentOrder = status.Definition.Order;
+                        current = status;
+                    }
+                }
+
+                if (current == null)
+                {
+                    return "Agenda Bapak hari ini sudah selesai. Tidak ada yang perlu dikejar lagi.";
+                }
+
+                var response = "Sekarang Bapak sebaiknya " + LowerFirst(current.Definition.Title) + ".";
+                if (current.Definition.ScheduledMinute > 0)
+                {
+                    response += " Jadwalnya pukul " + FormatDialogTime(current.Definition.ScheduledMinute) + ".";
+                }
+
+                for (var i = 0; i < all.Count; i++)
+                {
+                    var next = all[i];
+                    if (next.IsHidden || next.State != ObjectiveState.Active || next.Definition.Order <= currentOrder)
+                    {
+                        continue;
+                    }
+
+                    response += " Setelah itu, " + LowerFirst(next.Definition.Title);
+                    if (next.Definition.ScheduledMinute > 0)
+                    {
+                        response += " pukul " + FormatDialogTime(next.Definition.ScheduledMinute);
+                    }
+
+                    response += ".";
+                    break;
+                }
+
+                return response;
+            }
+
+            if (string.Equals(topicId, "document", StringComparison.OrdinalIgnoreCase))
+            {
+                var next = assistantSystem != null ? assistantSystem.NextDocument : null;
+                if (next == null)
+                {
+                    return "Semua berkas hari ini sudah saya antar, Pak.";
+                }
+
+                return "Berkas berikutnya tiba pukul " + FormatDialogTime(next.AvailableMinute) + ": " + next.Title + ".";
+            }
+
+            if (string.Equals(topicId, "time", StringComparison.OrdinalIgnoreCase))
+            {
+                return "Sekarang pukul " + FormatDialogTime(session.Clock.Hour * 60 + session.Clock.Minute) + " WIB. Jam kantor tetap berjalan.";
+            }
+
+            return "Saya belum punya catatan untuk itu, Pak.";
+        }
+
+        private static string LowerFirst(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return text;
+            }
+
+            return char.ToLowerInvariant(text[0]) + text.Substring(1);
+        }
+
+        private static string FormatDialogTime(int minuteOfDay)
+        {
+            return FormatTime(minuteOfDay).Replace(':', '.');
+        }
+
+        private static string NumberWord(int value)
+        {
+            switch (value)
+            {
+                case 1: return "satu";
+                case 2: return "dua";
+                case 3: return "tiga";
+                case 4: return "empat";
+                case 5: return "lima";
+                case 6: return "enam";
+                case 7: return "tujuh";
+                case 8: return "delapan";
+                case 9: return "sembilan";
+                case 10: return "sepuluh";
+                default: return value.ToString();
+            }
         }
 
         private void ShowArrestOverlay(string reason)
@@ -1060,8 +1545,11 @@ namespace FiveDaysOfHaze.UI
             phoneOpen = false;
             lastObjectiveVersion = int.MinValue;
             CloseOverlay();
+            assistantPresenter?.ResetForDay();
+            assistantSystem?.DeliverDueNow();
             Refresh();
             sipdRevamp?.RefreshAll();
+            TryStartMorningBriefing();
         }
 
         private void OnSummaryClosed()
@@ -1074,6 +1562,7 @@ namespace FiveDaysOfHaze.UI
 
         private void OnDayEnded(DayEnded evt)
         {
+            CloseAssistantDialog();
             if (phone != null && phone.State == PhoneState.Ringing)
             {
                 phone.DismissMissed();
@@ -1090,6 +1579,7 @@ namespace FiveDaysOfHaze.UI
 
         private void OnEndingResolved(EndingResolved evt)
         {
+            CloseAssistantDialog();
             if (ottShown)
             {
                 return;

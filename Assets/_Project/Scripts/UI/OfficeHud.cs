@@ -59,6 +59,12 @@ namespace FiveDaysOfHaze.UI
 
             if (objectiveText != null)
             {
+                objectivePanel = objectiveText.rectTransform.parent as RectTransform;
+                if (objectivePanel != null)
+                {
+                    objectivePanel.gameObject.SetActive(false);
+                }
+
                 var titleTransform = objectiveText.rectTransform.parent.Find("Objective_Title");
                 if (titleTransform != null)
                 {

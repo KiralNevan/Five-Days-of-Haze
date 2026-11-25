@@ -184,19 +184,19 @@ namespace FiveDaysOfHaze.UI
 
             if (title != null)
             {
-                title.text = "Perihal     : Belum Ada Berkas Baru";
+                title.text = "Perihal     : Menunggu Berkas Diantar";
             }
 
             if (body != null)
             {
-                body.text = "Berkas berikutnya baru masuk ke meja Anda pukul " + time + " WIB.\n\n" +
+                body.text = "Berkas berikutnya akan diantar Bu Ratna ke meja Anda sekitar pukul " + time + " WIB.\n\n" +
                             "Gunakan waktu untuk memantau hotspot, membaca arsip, atau menyiapkan laporan harian.\n\n" +
                             "Tekan Esc untuk kembali ke meja kerja.";
             }
 
             if (meta1 != null)
             {
-                meta1.text = "Status      : Menunggu Berkas";
+                meta1.text = "Status      : Menunggu Bu Ratna";
             }
 
             if (meta2 != null)
@@ -206,7 +206,7 @@ namespace FiveDaysOfHaze.UI
 
             if (foot != null)
             {
-                foot.text = "Belum ada berkas baru  \u2022  Tekan Esc untuk kembali ke meja";
+                foot.text = "Berkas belum di meja  \u2022  Tekan Esc untuk kembali ke meja";
             }
 
             if (approveConsequence != null)

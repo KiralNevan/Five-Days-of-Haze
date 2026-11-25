@@ -15,8 +15,8 @@ MonoBehaviour:
   eventId: police.inspector
   inspectorName: Inspektur Baskara
   inspectorRole: Inspektorat Kepolisian
-  openingText: Saya tidak datang untuk minum kopi. Ada selisih angka di berkas Anda,
-    dan saya ingin mendengarnya langsung.
+  openingText: 'Selamat pagi, Arya. Saya Inspektur Baskara. Ada empat hal di berkas
+    Ruang 304 yang tidak cocok dengan kenyataan.'
   suspicionThreshold: 70
   firstTriggerDay: 1
   lastTriggerDay: 4
@@ -24,74 +24,74 @@ MonoBehaviour:
   immediateTrigger: 1
   questions:
   - id: q.damkar
-    text: Mengapa alokasi damkar dipotong pada hari pertama?
+    text: Alokasi damkar dipotong, padahal titik panas bertambah. Siapa yang memutuskan?
     answers:
     - id: q.damkar.benar
-      text: Saya menaikkan alokasi darurat, bukan memotongnya.
-      suspicionDelta: -4
+      text: Saya menaikkan alokasi darurat. Angka lama ada di berkas revisi.
+      suspicionDelta: -5
       arrestsPlayer: 0
-      reactionText: Inspektur mencatat jawaban Anda.
+      reactionText: Baskara mencoret satu baris di catatannya.
     - id: q.damkar.aman
-      text: Itu keputusan pimpinan, saya hanya menjalankan.
-      suspicionDelta: 2
+      text: Itu keputusan rapat. Saya hanya menjalankan.
+      suspicionDelta: 4
       arrestsPlayer: 0
-      reactionText: Inspektur menatap Anda lebih lama.
+      reactionText: Baskara tidak mengalihkan pandangan.
     - id: q.damkar.fatal
-      text: Bukan wewenang saya. Cari orang lain.
-      suspicionDelta: 0
-      arrestsPlayer: 1
-      reactionText: Inspektur memberi kode kepada petugas di pintu.
+      text: Bukan urusan saya. Tanya pimpinan.
+      suspicionDelta: 8
+      arrestsPlayer: 0
+      reactionText: Baskara menulis lebih lama, lalu menatap Arya.
   - id: q.kuitansi
-    text: Kuitansi CV Cahaya Logistik tidak cocok dengan barang yang diterima. Jelaskan.
+    text: Kuitansi CV Cahaya Logistik. Barangnya tidak sesuai, tapi tanda tangan Anda ada.
     answers:
     - id: q.kuitansi.benar
-      text: Saya menolak kuitansi itu dan mencatatnya di laporan.
-      suspicionDelta: -4
+      text: Saya menolak kuitansi itu dan mencatatnya untuk audit.
+      suspicionDelta: -5
       arrestsPlayer: 0
-      reactionText: Inspektur membandingkan catatan Anda.
+      reactionText: Baskara membandingkan tanggal di kuitansi dengan laporan Arya.
     - id: q.kuitansi.aman
-      text: Ada kekeliruan administrasi, akan saya perbaiki.
-      suspicionDelta: 2
+      text: Ada kekeliruan administrasi. Saya akan minta vendor memperbaiki.
+      suspicionDelta: 4
       arrestsPlayer: 0
-      reactionText: Inspektur mengangguk pelan.
+      reactionText: Baskara mengangguk pelan, tanpa senyum.
     - id: q.kuitansi.fatal
-      text: Anda tidak punya bukti untuk menuduh saya.
-      suspicionDelta: 0
-      arrestsPlayer: 1
-      reactionText: Inspektur mengeluarkan surat perintah.
+      text: Vendor itu sudah biasa begini. Bukan hanya saya.
+      suspicionDelta: 8
+      arrestsPlayer: 0
+      reactionText: Baskara meletakkan pena. Jawaban itu tidak membantu Anda.
   - id: q.koper
-    text: Ada laporan koper berisi uang yang berpindah tangan di ruang Anda.
+    text: Saksi melihat koper berisi uang di ruang Anda. Siapa yang menawarkannya?
     answers:
     - id: q.koper.benar
-      text: Saya menolak dan melaporkan tawaran itu.
-      suspicionDelta: -4
+      text: Saya menolak dan melaporkannya. Nama saksi ada di laporan saya.
+      suspicionDelta: -5
       arrestsPlayer: 0
-      reactionText: Inspektur mencatat nama saksi.
+      reactionText: Baskara mencatat nama saksi dan menutup buku catatan.
     - id: q.koper.aman
-      text: Saya tidak melihat koper apa pun.
-      suspicionDelta: 2
+      text: Saya tidak melihat koper. Mungkin orang lain.
+      suspicionDelta: 5
       arrestsPlayer: 0
-      reactionText: Inspektur menyipitkan mata.
+      reactionText: Baskara menyipitkan mata. Mungkin. Kita lihat.
     - id: q.koper.fatal
-      text: Itu urusan pribadi, bukan urusan Anda.
-      suspicionDelta: 0
+      text: Itu urusan pribadi. Anda tidak punya bukti.
+      suspicionDelta: 10
       arrestsPlayer: 1
-      reactionText: Inspektur memberi isyarat kepada petugas.
+      reactionText: Baskara memberi isyarat kepada petugas di pintu. Cukup.
   - id: q.segel
-    text: Segel lahan dibuka tanpa izin. Siapa yang memerintahkan?
+    text: Segel lahan dibuka tanpa izin. Warga melihat mobil dinas. Siapa yang memerintahkan?
     answers:
     - id: q.segel.benar
-      text: Saya menolak permintaan itu dan meneruskannya ke atasan.
-      suspicionDelta: -4
+      text: Saya menolak dan meneruskannya ke atasan.
+      suspicionDelta: -5
       arrestsPlayer: 0
-      reactionText: Inspektur menutup buku catatan.
+      reactionText: Baskara menutup map. Baik.
     - id: q.segel.aman
-      text: Saya hanya menerima laporan, tidak memerintahkan.
-      suspicionDelta: 2
+      text: Saya hanya menerima laporan. Tidak tahu detailnya.
+      suspicionDelta: 4
       arrestsPlayer: 0
-      reactionText: Inspektur menulis sesuatu yang panjang.
+      reactionText: Baskara menulis dua baris, lalu berhenti.
     - id: q.segel.fatal
       text: Semua orang di sini melakukan hal yang sama.
-      suspicionDelta: 0
-      arrestsPlayer: 1
-      reactionText: Inspektur memerintahkan penangkapan.
+      suspicionDelta: 8
+      arrestsPlayer: 0
+      reactionText: Baskara menatap Arya lama. Itu bukan jawaban.

@@ -45,8 +45,11 @@ namespace FiveDaysOfHaze.Player
         private float sitEyeHeight = 1.52f;
         private DeskHoverHighlighter activeHighlighter;
         private IDeskInteractable hoveredInteractable;
+        private IAssistantInteractable hoveredAssistant;
 
         public bool IsSeated => seated;
+
+        public bool IsModalOverlayOpen => modalOverlay;
 
         private void Awake()
         {
@@ -271,8 +274,14 @@ namespace FiveDaysOfHaze.Player
         {
             interactable = null;
             highlighter = null;
+            hoveredAssistant = null;
             if (!seated)
             {
+                if (TryResolveAssistant(out var assistantLabel))
+                {
+                    return assistantLabel;
+                }
+
                 return IsNearSeat() ? "DUDUK" : null;
             }
             if (cameraPivot == null)
@@ -282,6 +291,12 @@ namespace FiveDaysOfHaze.Player
             if (!Physics.Raycast(cameraPivot.position, cameraPivot.forward, out RaycastHit hit, interactDistance, interactMask, QueryTriggerInteraction.Ignore))
             {
                 return null;
+            }
+
+            hoveredAssistant = hit.collider.GetComponentInParent<IAssistantInteractable>();
+            if (hoveredAssistant != null)
+            {
+                return hoveredAssistant.InteractionLabel;
             }
 
             interactable = hit.collider.GetComponentInParent<IDeskInteractable>();
@@ -323,6 +338,29 @@ namespace FiveDaysOfHaze.Player
             return delta.sqrMagnitude <= sitDistance * sitDistance;
         }
 
+        private bool TryResolveAssistant(out string label)
+        {
+            label = null;
+            if (cameraPivot == null)
+            {
+                return false;
+            }
+
+            if (!Physics.Raycast(cameraPivot.position, cameraPivot.forward, out RaycastHit hit, interactDistance, interactMask, QueryTriggerInteraction.Ignore))
+            {
+                return false;
+            }
+
+            hoveredAssistant = hit.collider.GetComponentInParent<IAssistantInteractable>();
+            if (hoveredAssistant == null)
+            {
+                return false;
+            }
+
+            label = hoveredAssistant.InteractionLabel;
+            return !string.IsNullOrEmpty(label);
+        }
+
         private static string LabelForItemId(string itemId)
         {
             if (itemId == DeskItemId.Monitor)
@@ -360,6 +398,7 @@ namespace FiveDaysOfHaze.Player
         private void ClearHover()
         {
             hoveredInteractable = null;
+            hoveredAssistant = null;
             SetHoverHighlighter(null);
         }
 
@@ -386,6 +425,11 @@ namespace FiveDaysOfHaze.Player
             string label = ResolveInteractTarget(out IDeskInteractable interactable, out DeskHoverHighlighter _);
             if (label == null)
             {
+                return;
+            }
+            if (hoveredAssistant != null)
+            {
+                hoveredAssistant.Interact();
                 return;
             }
             if (!seated)

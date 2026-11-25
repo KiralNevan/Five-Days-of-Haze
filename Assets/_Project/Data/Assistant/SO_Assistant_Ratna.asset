@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e76cca3edb87bc04c90d402c1c9c866b, type: 3}
+  m_Name: SO_Assistant_Ratna
+  m_EditorClassIdentifier: FiveDaysOfHaze.Documents::FiveDaysOfHaze.Documents.AssistantDefinition
+  assistantName: Bu Ratna
+  role: Asisten Pimpinan
+  greetings:
+  - Selamat pagi, Pak Arya. Saya Bu Ratna, asisten pimpinan. Meja sudah siap; berkas
+    pertama akan saya antar ke meja Bapak.
+  - Selamat pagi, Pak Arya. Hari kedua. Saya sudah menyiapkan berkas yang masuk pagi
+    ini.
+  - Selamat pagi, Pak Arya. Ada beberapa berkas baru hari ini. Saya antar sesuai
+    jadwal.
+  - Selamat pagi, Pak Arya. Hari keempat. Berkas audit mulai menumpuk; saya bantu
+    urutkan.
+  - Selamat pagi, Pak Arya. Hari terakhir. Saya sudah siapkan semua berkas penutupan.
+  modelPrefab: {fileID: 7914709414653201047, guid: 3b440635907cb114fabd19e3fb124779, type: 3}
+  morningClosing: Kalau Bapak perlu sesuatu, tanya saja. Saya ke meja saya dulu.
+  topics:
+  - id: agenda
+    label: Apa yang harus saya kerjakan sekarang?
+  - id: document
+    label: Berkas apa yang berikutnya?
+  - id: time
+    label: Jam berapa sekarang?
+  - id: exit
+    label: Tidak ada. Saya kembali bekerja.
