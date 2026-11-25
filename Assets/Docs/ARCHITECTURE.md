@@ -135,6 +135,8 @@ Assets/_Project/
 
 - **`AudioManager`** — profil `Resources/OfficeAudioProfile` mengatur musik dark ambient,
   ambience kantor/asap, dering telepon, stempel, blitz, dobrakan, kerumunan, dan sirene.
+  Mix musik mengikuti Suspicion: ambience kantor pada 0–39%, musik tegang pada 40–69%,
+  dan lapisan drone mencekam pada 70–100%.
 - **`WindowAtmosphere`** — mengubah warna langit, densitas kabut, dan intensitas cahaya
   berdasarkan jumlah hotspot dan penanganan kebakaran; tint dan getaran kaca memberi
   umpan balik diegetik.

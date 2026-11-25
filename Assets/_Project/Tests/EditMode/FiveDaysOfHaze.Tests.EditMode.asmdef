@@ -3,6 +3,7 @@
     "rootNamespace": "FiveDaysOfHaze.Tests",
     "references": [
         "FiveDaysOfHaze.Core",
+        "FiveDaysOfHaze.Audio",
         "FiveDaysOfHaze.Meters",
         "FiveDaysOfHaze.Budgeting",
         "FiveDaysOfHaze.Gameplay",

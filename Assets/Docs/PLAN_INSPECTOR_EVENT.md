@@ -13,10 +13,11 @@ Menambah risiko di pertengahan kampanye: jika pemain membiarkan **Suspicion Mete
 dan menginterogasi Arya. Pemain memilih satu dari beberapa opsi jawaban per pertanyaan:
 
 - Jawaban benar menurunkan Suspicion.
-- Jawaban salah dapat menaikkan Suspicion atau **langsung menangkap pemain** (game over).
+- Jawaban salah menaikkan Suspicion. Opsi fatal menaikkan meter ke 100% sebelum pemain
+  ditangkap.
 
-Event ini bukan pengganti **Instant Busted 100%**. Keduanya bisa terjadi; 100% tetap memicu
-OTT seketika kapan pun.
+Penangkapan selalu terjadi saat Suspicion mencapai **100%**; opsi fatal dapat menyebabkan
+meter mencapai ambang itu seketika.
 
 ## Aturan Pemicu
 
@@ -42,7 +43,7 @@ Alur evaluasi:
    - `Clock.Resume()`.
    - Jika pada 17:00 hari itu `Suspicion` masih ≥ ambang dan hari masih 1–4, jadwalkan lagi
      untuk besok.
-4. Jika pemain ditangkap:
+4. Jika jawaban fatal dipilih, set `Suspicion` ke 100%; `MeterMaxed` lalu:
    - Publikasikan `PlayerArrested`, clock tetap pause, dan presentasi memainkan urutan OTT.
 5. Jika `Suspicion` menyentuh 100% saat interogasi:
    - `MeterMaxed` tetap berlaku (`IsBusted = true`); interogasi dibatalkan dan tidak
@@ -61,8 +62,8 @@ Alur evaluasi:
    pertanyaan berikutnya. Tidak ada layar reaksi dan tidak ada teks "Kecurigaan ±N".
 4. Pertanyaan terakhir selesai → `InvestigationFinished` → **dialog penutup** (catatan
    inspektur + salam) → pemain menekan **LANJUT** → panel hasil.
-5. Jawaban fatal / Suspicion 100% → `PlayerArrested` → panel penangkapan tampil **langsung**,
-   tanpa dialog penutup.
+5. Jawaban fatal memaksimalkan Suspicion; `MeterMaxed` → `PlayerArrested` → panel
+   penangkapan tampil **langsung**, tanpa dialog penutup.
 6. Tidak ada pilihan untuk keluar/menutup dialog sebelum interogasi selesai, kecuali
    penangkapan.
 
@@ -71,7 +72,7 @@ Alur evaluasi:
 Setiap opsi jawaban menyimpan dua nilai:
 
 - `suspicionDelta` — negatif untuk jawaban benar, positif untuk jawaban salah yang tidak fatal.
-- `arrestsPlayer` — `true` berarti pemain langsung ditangkap.
+- `arrestsPlayer` — `true` berarti Suspicion dinaikkan ke 100% sebelum penangkapan.
 
 Jawaban benar tidak harus selalu "jujur"; penulis konten yang menentukan efeknya. Contoh:
 
@@ -79,7 +80,7 @@ Jawaban benar tidak harus selalu "jujur"; penulis konten yang menentukan efeknya
 | --- | --- | --- |
 | "Mengapa alokasi damkar dipotong?" | "Saya justru menambah alokasi." | Suspicion −4 (benar) |
 | | "Ada efisiensi sesuai instruksi pimpinan." | Suspicion +6 |
-| | "Itu bukan wewenang saya." | Ditangkap |
+| | "Itu bukan wewenang saya." | Suspicion menjadi 100%, lalu OTT |
 
 ## Presentasi 3D (diimplementasikan)
 
@@ -107,8 +108,8 @@ Presentasi inspektur berada **di dalam ruangan**, bukan overlay penuh:
   portrait terpisah; tekstur diekspos lewat `InspectorPresenter.PortraitTexture`.
 - Jam kantor berhenti selama interogasi. Setelah pertanyaan terakhir, panel hasil tetap
   terbuka dan jam tetap berhenti sampai pemain menekan **TUTUP**.
-- Jawaban fatal menampilkan panel penangkapan; setelah **TUTUP**, OTT `Operasi Tangkap
-  Tangan` tampil dan jam berhenti.
+- Jawaban fatal menaikkan Suspicion ke 100% dan menampilkan panel penangkapan; setelah
+  **TUTUP**, OTT `Operasi Tangkap Tangan` tampil dan jam berhenti.
 - Posisi inspektur memakai `Inspector_StandPoint` di `(1.5, 0, 0.2)` agar kepala, panel, dan
   portrait terbaca tanpa menutup seluruh layar.
 
@@ -133,8 +134,8 @@ Seluruh alur interogasi (pembuka, pertanyaan, penutup) dipresentasikan lewat **Y
 - `OfficeSession` membuat `DialogueRunner` + presenter secara runtime dan menjalankan state
   machine: `Intro` → pertanyaan berurutan → `Closing` → panel hasil. Pilihan tombol diteruskan
   ke Yarn sebelum memanggil `Answer`.
-- Jawaban fatal/100% memanggil `Answer` → `Arrest()`, yang menerbitkan hanya `PlayerArrested`;
-  state machine langsung menampilkan panel penangkapan tanpa menjalankan `Closing`.
+- Jawaban fatal memaksimalkan Suspicion. `MeterMaxed` memanggil `Arrest()`, yang menerbitkan
+  `PlayerArrested`; state machine langsung menampilkan panel penangkapan tanpa menjalankan `Closing`.
 - Jika proyek/node Yarn tidak tersedia, `InspectorView.ShowQuestion` dipakai sebagai fallback.
 - Bukti visual (skin noir): `Assets/Screenshots/verify_noir_intro.png` (pembuka),
   `verify_noir_q1.png` (opsi Yarn), `verify_noir_closing.png` (penutup),
@@ -195,7 +196,7 @@ InvestigationSystem (plain C#)
 | `InspectorArrived` | `day`, `definitionId` | Pagi hari kedatangan. |
 | `InspectorQuestionAsked` | `questionId`, `index`, `total` | Sebelum opsi ditampilkan. |
 | `InspectorAnswerEvaluated` | `questionId`, `answerId`, `suspicionDelta`, `arrestsPlayer`, `newSuspicion` | Setelah pemain memilih. |
-| `PlayerArrested` | `reason` | Jawaban fatal atau 100%. |
+| `PlayerArrested` | `reason` | Suspicion mencapai 100%, termasuk setelah jawaban fatal. |
 | `InvestigationFinished` | `day`, `questionsAnswered` | Semua pertanyaan selesai tanpa penangkapan. |
 
 ### Integrasi
@@ -225,7 +226,7 @@ InvestigationSystem (plain C#)
 5. Tidak membuat jadwal duplikat.
 6. `InspectorArrived` terbit pada `DayStarted` hari kedatangan dan clock ter-pause.
 7. Jawaban benar menurunkan Suspicion dan melanjutkan ke pertanyaan berikutnya.
-8. Jawaban fatal menerbitkan `PlayerArrested` dan menghentikan pertanyaan.
+8. Jawaban fatal menaikkan Suspicion ke 100%, lalu menerbitkan `PlayerArrested`.
 9. Pertanyaan terakhir menerbitkan `InvestigationFinished` dan clock resume.
 10. Jika Suspicion masih ≥ ambang pada 17:00, jadwal berikutnya dibuat.
 

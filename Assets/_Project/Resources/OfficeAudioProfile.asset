@@ -22,7 +22,9 @@ MonoBehaviour:
   doorBreach: {fileID: 8300000, guid: 29e7be01f8872464790e9a2f2b0e43b9, type: 3}
   pressCrowd: {fileID: 8300000, guid: 1d62ace2323a4be42bc4df0b46a4d705, type: 3}
   siren: {fileID: 8300000, guid: 8e57e42bcfbc67345a229abd661d44e6, type: 3}
+  highSuspicionMusic: {fileID: 8300000, guid: aa5a7c9ef75e0f4469f3968e65dea290, type: 3}
   musicVolume: 0.24
+  highSuspicionMusicVolume: 0.16
   officeVolume: 0.18
   smokeVolume: 0.25
   clockTickVolume: 0.06
