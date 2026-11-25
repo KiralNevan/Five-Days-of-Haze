@@ -46,6 +46,10 @@ namespace FiveDaysOfHaze.Player
         private DeskHoverHighlighter activeHighlighter;
         private IDeskInteractable hoveredInteractable;
         private IAssistantInteractable hoveredAssistant;
+        private ChairSeatInteractable hoveredChair;
+        private CoffeeMugInteractable hoveredMug;
+        private ChairSeatInteractable activeChair;
+        private OfficeRoomRuntime roomRuntime;
 
         public bool IsSeated => seated;
 
@@ -130,6 +134,24 @@ namespace FiveDaysOfHaze.Player
 
         private void Start()
         {
+            if (body != null)
+            {
+                body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+                body.constraints = RigidbodyConstraints.FreezeRotation;
+            }
+
+            roomRuntime = OfficeRoomRuntime.Ensure(transform, seatPosition, seatRotation, seatPitch, sitEyeHeight);
+            if (roomRuntime != null)
+            {
+                activeChair = roomRuntime.AryaDeskChair;
+                if (activeChair != null)
+                {
+                    activeChair.SetOccupied(seated);
+                }
+
+                roomRuntime.SetDeskBlockerEnabled(!seated);
+            }
+
             LockCursor();
         }
 
@@ -178,7 +200,10 @@ namespace FiveDaysOfHaze.Player
 
             if (Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame)
             {
-                Stand();
+                if (seated && IsAimingAtCurrentChair())
+                {
+                    Stand();
+                }
             }
 
             UpdateLook();
@@ -197,7 +222,7 @@ namespace FiveDaysOfHaze.Player
                 return;
             }
             transform.Rotate(Vector3.up, look.x * lookSensitivity, Space.Self);
-            pitch = Mathf.Clamp(pitch - look.y * lookSensitivity, -55f, 65f);
+            pitch = Mathf.Clamp(pitch - look.y * lookSensitivity, -60f, 78f);
             cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
         }
 
@@ -226,8 +251,14 @@ namespace FiveDaysOfHaze.Player
                 move.Normalize();
             }
 
-            velocity.x = move.x * walkSpeed;
-            velocity.z = move.z * walkSpeed;
+            Vector3 horizontalVel = move * walkSpeed;
+            if (horizontalVel.sqrMagnitude > 0.0001f)
+            {
+                horizontalVel = ResolveAntiClipVelocity(horizontalVel, Time.fixedDeltaTime);
+            }
+
+            velocity.x = horizontalVel.x;
+            velocity.z = horizontalVel.z;
 
             if (CheckGrounded())
             {
@@ -243,6 +274,46 @@ namespace FiveDaysOfHaze.Player
             body.linearVelocity = velocity;
         }
 
+        private Vector3 ResolveAntiClipVelocity(Vector3 horizontalVelocity, float deltaTime)
+        {
+            const float radius = 0.28f;
+            const float skin = 0.05f;
+            var p1 = transform.position + Vector3.up * 0.34f;
+            var p2 = transform.position + Vector3.up * 1.42f;
+
+            var vel = horizontalVelocity;
+            for (var iter = 0; iter < 2; iter++)
+            {
+                var speed = vel.magnitude;
+                if (speed <= 0.0001f)
+                {
+                    return Vector3.zero;
+                }
+
+                var dir = vel / speed;
+                var castDist = speed * deltaTime + skin;
+                if (Physics.CapsuleCast(p1, p2, radius, dir, out var hit, castDist, groundMask, QueryTriggerInteraction.Ignore))
+                {
+                    var wallNormal = new Vector3(hit.normal.x, 0f, hit.normal.z);
+                    if (wallNormal.sqrMagnitude > 0.0001f)
+                    {
+                        wallNormal.Normalize();
+                        vel = Vector3.ProjectOnPlane(vel, wallNormal);
+                    }
+                    else
+                    {
+                        return Vector3.zero;
+                    }
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            return vel;
+        }
+
         private bool CheckGrounded()
         {
             Vector3 origin = transform.position + Vector3.up * 0.1f;
@@ -252,7 +323,7 @@ namespace FiveDaysOfHaze.Player
 
         private void UpdatePrompt()
         {
-            string label = ResolveInteractTarget(out hoveredInteractable, out DeskHoverHighlighter highlighter);
+            string label = ResolveInteractTarget(out hoveredInteractable, out DeskHoverHighlighter highlighter, out string keyPrefix);
             SetHoverHighlighter(highlighter);
 
             if (interactPrompt == null)
@@ -266,69 +337,191 @@ namespace FiveDaysOfHaze.Player
             }
             if (show && interactPromptText != null)
             {
-                interactPromptText.text = "E   " + label;
+                interactPromptText.text = keyPrefix + "   " + label;
             }
         }
 
-        private string ResolveInteractTarget(out IDeskInteractable interactable, out DeskHoverHighlighter highlighter)
+        private string ResolveInteractTarget(out IDeskInteractable interactable, out DeskHoverHighlighter highlighter, out string keyPrefix)
         {
             interactable = null;
             highlighter = null;
             hoveredAssistant = null;
-            if (!seated)
-            {
-                if (TryResolveAssistant(out var assistantLabel))
-                {
-                    return assistantLabel;
-                }
+            hoveredChair = null;
+            hoveredMug = null;
+            keyPrefix = "E";
 
-                return IsNearSeat() ? "DUDUK" : null;
-            }
             if (cameraPivot == null)
             {
                 return null;
             }
-            if (!Physics.Raycast(cameraPivot.position, cameraPivot.forward, out RaycastHit hit, interactDistance, interactMask, QueryTriggerInteraction.Ignore))
+
+            // Raycast all hits along sightline so trigger aim zones (chairs & coffee mug) work cleanly without punching through walls
+            var hits = Physics.RaycastAll(cameraPivot.position, cameraPivot.forward, Mathf.Max(interactDistance, 3.4f), interactMask, QueryTriggerInteraction.Collide);
+            if (hits == null || hits.Length == 0)
             {
                 return null;
             }
 
-            hoveredAssistant = hit.collider.GetComponentInParent<IAssistantInteractable>();
-            if (hoveredAssistant != null)
-            {
-                return hoveredAssistant.InteractionLabel;
-            }
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 
-            interactable = hit.collider.GetComponentInParent<IDeskInteractable>();
-            highlighter = hit.collider.GetComponentInParent<DeskHoverHighlighter>();
-            if (highlighter == null && interactable is Component interactComponent)
+            if (!seated)
             {
-                highlighter = interactComponent.GetComponentInChildren<DeskHoverHighlighter>();
-            }
+                for (var i = 0; i < hits.Length; i++)
+                {
+                    var col = hits[i].collider;
+                    if (col == null)
+                    {
+                        continue;
+                    }
 
-            if (interactable != null)
-            {
-                return LabelForItemId(interactable.ItemId);
-            }
+                    var mug = col.GetComponentInParent<CoffeeMugInteractable>();
+                    if (mug != null)
+                    {
+                        var mugLabel = mug.InteractionLabel;
+                        if (!string.IsNullOrEmpty(mugLabel))
+                        {
+                            hoveredMug = mug;
+                            return mugLabel;
+                        }
+                        continue;
+                    }
 
-            string target = FindTargetName(hit.collider.transform);
-            if (target == null)
-            {
+                    var assistant = col.GetComponentInParent<IAssistantInteractable>();
+                    if (assistant != null && !string.IsNullOrEmpty(assistant.InteractionLabel))
+                    {
+                        hoveredAssistant = assistant;
+                        return assistant.InteractionLabel;
+                    }
+
+                    var chair = col.GetComponentInParent<ChairSeatInteractable>();
+                    if (chair != null)
+                    {
+                        hoveredChair = chair;
+                        return chair.SeatLabel;
+                    }
+
+                    if (!col.isTrigger)
+                    {
+                        // Solid wall or furniture blocks objects behind it
+                        break;
+                    }
+                }
+
                 return null;
             }
-            if (target.StartsWith("Monitor"))
+
+            // Seated: prioritize coffee mug, assistant, and desk items BEFORE returning C BERDIRI on own chair
+            var atDeskSeat = activeChair == null || activeChair.IsDeskSeat;
+            ChairSeatInteractable ownChairHit = null;
+            for (var i = 0; i < hits.Length; i++)
             {
-                return "BUKA MONITOR";
+                var col = hits[i].collider;
+                if (col == null)
+                {
+                    continue;
+                }
+
+                var mug = col.GetComponentInParent<CoffeeMugInteractable>();
+                if (mug != null)
+                {
+                    var mugLabel = mug.InteractionLabel;
+                    if (!string.IsNullOrEmpty(mugLabel))
+                    {
+                        hoveredMug = mug;
+                        return mugLabel;
+                    }
+                    continue;
+                }
+
+                var assistant = col.GetComponentInParent<IAssistantInteractable>();
+                if (assistant != null && !string.IsNullOrEmpty(assistant.InteractionLabel))
+                {
+                    hoveredAssistant = assistant;
+                    return assistant.InteractionLabel;
+                }
+
+                if (atDeskSeat && !col.isTrigger)
+                {
+                    var deskObj = col.GetComponentInParent<IDeskInteractable>();
+                    var deskHi = col.GetComponentInParent<DeskHoverHighlighter>();
+                    if (deskHi == null && deskObj is Component interactComponent)
+                    {
+                        deskHi = interactComponent.GetComponentInChildren<DeskHoverHighlighter>();
+                    }
+
+                    if (deskObj != null)
+                    {
+                        interactable = deskObj;
+                        highlighter = deskHi;
+                        return LabelForItemId(deskObj.ItemId);
+                    }
+
+                    var target = FindTargetName(col.transform);
+                    if (target != null)
+                    {
+                        highlighter = deskHi;
+                        if (target.StartsWith("Monitor"))
+                        {
+                            return "BUKA MONITOR";
+                        }
+                        if (target.StartsWith("Phone"))
+                        {
+                            return "ANGKAT TELEPON";
+                        }
+                        if (target.StartsWith("Document") || target.StartsWith("Stamp"))
+                        {
+                            return "PERIKSA DOKUMEN";
+                        }
+                    }
+                }
+
+                var chair = col.GetComponentInParent<ChairSeatInteractable>();
+                if (chair != null && chair == activeChair)
+                {
+                    ownChairHit = chair;
+                    continue;
+                }
+
+                if (!col.isTrigger)
+                {
+                    break;
+                }
             }
-            if (target.StartsWith("Phone"))
+
+            if (ownChairHit != null)
             {
-                return "ANGKAT TELEPON";
+                hoveredChair = ownChairHit;
+                keyPrefix = "C";
+                return "BERDIRI";
             }
-            if (target.StartsWith("Document") || target.StartsWith("Stamp"))
-            {
-                return "PERIKSA DOKUMEN";
-            }
+
             return null;
+        }
+
+        private bool IsAimingAtCurrentChair()
+        {
+            if (cameraPivot == null)
+            {
+                return false;
+            }
+
+            if (activeChair == null)
+            {
+                // Fallback if no chair runtime exists (e.g. stripped test scene)
+                return true;
+            }
+
+            var hits = Physics.RaycastAll(cameraPivot.position, cameraPivot.forward, Mathf.Max(interactDistance, 2.8f), interactMask, QueryTriggerInteraction.Collide);
+            for (var i = 0; i < hits.Length; i++)
+            {
+                var chair = hits[i].collider != null ? hits[i].collider.GetComponentInParent<ChairSeatInteractable>() : null;
+                if (chair == activeChair)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private bool IsNearSeat()
@@ -336,29 +529,6 @@ namespace FiveDaysOfHaze.Player
             Vector3 delta = transform.position - seatPosition;
             delta.y = 0f;
             return delta.sqrMagnitude <= sitDistance * sitDistance;
-        }
-
-        private bool TryResolveAssistant(out string label)
-        {
-            label = null;
-            if (cameraPivot == null)
-            {
-                return false;
-            }
-
-            if (!Physics.Raycast(cameraPivot.position, cameraPivot.forward, out RaycastHit hit, interactDistance, interactMask, QueryTriggerInteraction.Ignore))
-            {
-                return false;
-            }
-
-            hoveredAssistant = hit.collider.GetComponentInParent<IAssistantInteractable>();
-            if (hoveredAssistant == null)
-            {
-                return false;
-            }
-
-            label = hoveredAssistant.InteractionLabel;
-            return !string.IsNullOrEmpty(label);
         }
 
         private static string LabelForItemId(string itemId)
@@ -399,6 +569,8 @@ namespace FiveDaysOfHaze.Player
         {
             hoveredInteractable = null;
             hoveredAssistant = null;
+            hoveredChair = null;
+            hoveredMug = null;
             SetHoverHighlighter(null);
         }
 
@@ -422,9 +594,14 @@ namespace FiveDaysOfHaze.Player
             {
                 return;
             }
-            string label = ResolveInteractTarget(out IDeskInteractable interactable, out DeskHoverHighlighter _);
-            if (label == null)
+            string label = ResolveInteractTarget(out IDeskInteractable interactable, out DeskHoverHighlighter _, out string keyPrefix);
+            if (label == null || keyPrefix != "E")
             {
+                return;
+            }
+            if (hoveredMug != null)
+            {
+                hoveredMug.Interact(cameraPivot);
                 return;
             }
             if (hoveredAssistant != null)
@@ -434,9 +611,9 @@ namespace FiveDaysOfHaze.Player
             }
             if (!seated)
             {
-                if (label == "DUDUK")
+                if (hoveredChair != null)
                 {
-                    Sit();
+                    SitOn(hoveredChair);
                 }
                 return;
             }
@@ -524,13 +701,21 @@ namespace FiveDaysOfHaze.Player
                 return;
             }
 
+            var exitingChair = activeChair;
             seated = false;
             ClearHover();
             if (interactPrompt != null)
             {
                 interactPrompt.SetActive(false);
             }
-            StartPosture(standEyeHeight, false);
+
+            Vector3? standTarget = null;
+            if (exitingChair != null)
+            {
+                standTarget = FindSafeExitPosition(exitingChair.ExitPosition, transform.position);
+            }
+
+            StartPosture(standEyeHeight, false, standTarget, null, null, exitingChair);
         }
 
         public void Sit()
@@ -540,27 +725,92 @@ namespace FiveDaysOfHaze.Player
                 return;
             }
 
+            if (roomRuntime != null && roomRuntime.AryaDeskChair != null)
+            {
+                SitOn(roomRuntime.AryaDeskChair);
+                return;
+            }
+
             seated = true;
             ClearHover();
             if (interactPrompt != null)
             {
                 interactPrompt.SetActive(false);
             }
-            StartPosture(sitEyeHeight, true);
+            StartPosture(sitEyeHeight, true, seatPosition, seatRotation, seatPitch, null);
         }
 
-        private void StartPosture(float eyeHeight, bool restoreSeat)
+        public void SitOn(ChairSeatInteractable chair)
+        {
+            if (chair == null || seated || postureBusy)
+            {
+                return;
+            }
+
+            if (activeChair != null && activeChair != chair)
+            {
+                activeChair.SetOccupied(false);
+            }
+
+            activeChair = chair;
+            activeChair.SetOccupied(true);
+            if (roomRuntime != null)
+            {
+                roomRuntime.SetDeskBlockerEnabled(!chair.IsDeskSeat);
+            }
+
+            seated = true;
+            ClearHover();
+            if (interactPrompt != null)
+            {
+                interactPrompt.SetActive(false);
+            }
+
+            StartPosture(chair.SeatEyeHeight, true, chair.SeatPosition, chair.SeatRotation, chair.SeatPitch, null);
+        }
+
+        private Vector3 FindSafeExitPosition(Vector3 preferred, Vector3 fallback)
+        {
+            var candidate = new Vector3(preferred.x, 0f, preferred.z);
+            var p1 = candidate + Vector3.up * 0.36f;
+            var p2 = candidate + Vector3.up * 1.42f;
+            if (!Physics.CheckCapsule(p1, p2, 0.24f, groundMask, QueryTriggerInteraction.Ignore))
+            {
+                return candidate;
+            }
+
+            return new Vector3(fallback.x, 0f, fallback.z);
+        }
+
+        private void StartPosture(
+            float eyeHeight,
+            bool restoreSeat,
+            Vector3? targetPos,
+            Quaternion? targetRot,
+            float? targetPitch,
+            ChairSeatInteractable releasingChair)
         {
             if (postureRoutine != null)
             {
                 StopCoroutine(postureRoutine);
             }
-            postureRoutine = StartCoroutine(PostureRoutine(eyeHeight, restoreSeat));
+            postureRoutine = StartCoroutine(PostureRoutine(eyeHeight, restoreSeat, targetPos, targetRot, targetPitch, releasingChair));
         }
 
-        private IEnumerator PostureRoutine(float eyeHeight, bool restoreSeat)
+        private IEnumerator PostureRoutine(
+            float eyeHeight,
+            bool restoreSeat,
+            Vector3? targetPos,
+            Quaternion? targetRot,
+            float? targetPitch,
+            ChairSeatInteractable releasingChair)
         {
             postureBusy = true;
+            if (body != null)
+            {
+                body.linearVelocity = Vector3.zero;
+            }
+
             Vector3 startPosition = transform.position;
             Quaternion startRotation = transform.rotation;
             Vector3 startCamera = cameraPivot != null ? cameraPivot.localPosition : Vector3.zero;
@@ -572,11 +822,19 @@ namespace FiveDaysOfHaze.Player
             {
                 elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
-                if (restoreSeat)
+                if (targetPos.HasValue)
                 {
-                    transform.position = Vector3.Lerp(startPosition, seatPosition, t);
-                    transform.rotation = Quaternion.Slerp(startRotation, seatRotation, t);
-                    pitch = Mathf.Lerp(startPitch, seatPitch, t);
+                    transform.position = Vector3.Lerp(startPosition, targetPos.Value, t);
+                }
+
+                if (restoreSeat && targetRot.HasValue)
+                {
+                    transform.rotation = Quaternion.Slerp(startRotation, targetRot.Value, t);
+                }
+
+                if (restoreSeat && targetPitch.HasValue)
+                {
+                    pitch = Mathf.Lerp(startPitch, targetPitch.Value, t);
                     if (cameraPivot != null)
                     {
                         cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
@@ -590,11 +848,19 @@ namespace FiveDaysOfHaze.Player
                 yield return null;
             }
 
-            if (restoreSeat)
+            if (targetPos.HasValue)
             {
-                transform.position = seatPosition;
-                transform.rotation = seatRotation;
-                pitch = seatPitch;
+                transform.position = targetPos.Value;
+            }
+
+            if (restoreSeat && targetRot.HasValue)
+            {
+                transform.rotation = targetRot.Value;
+            }
+
+            if (restoreSeat && targetPitch.HasValue)
+            {
+                pitch = targetPitch.Value;
                 if (cameraPivot != null)
                 {
                     cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
@@ -605,6 +871,21 @@ namespace FiveDaysOfHaze.Player
             {
                 cameraPivot.localPosition = new Vector3(startCamera.x, eyeHeight, startCamera.z);
             }
+
+            if (!restoreSeat)
+            {
+                if (releasingChair != null)
+                {
+                    releasingChair.SetOccupied(false);
+                }
+
+                activeChair = null;
+                if (roomRuntime != null)
+                {
+                    roomRuntime.SetDeskBlockerEnabled(true);
+                }
+            }
+
             postureBusy = false;
             postureRoutine = null;
         }
