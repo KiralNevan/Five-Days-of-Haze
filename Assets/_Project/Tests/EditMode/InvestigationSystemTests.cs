@@ -188,9 +188,16 @@ namespace FiveDaysOfHaze.Tests
             _clock.StartDay(2);
 
             var arrested = 0;
-            _bus.Subscribe<PlayerArrested>(_ => arrested++);
+            var suspicionWhenArrested = 0f;
+            _bus.Subscribe<PlayerArrested>(_ =>
+            {
+                arrested++;
+                suspicionWhenArrested = _meters.Suspicion;
+            });
 
             Assert.IsTrue(_system.Answer("q1.fatal"));
+            Assert.AreEqual(MeterSystem.MaxValue, _meters.Suspicion);
+            Assert.AreEqual(MeterSystem.MaxValue, suspicionWhenArrested);
             Assert.AreEqual(1, arrested);
             Assert.IsTrue(_system.IsArrested);
             Assert.IsFalse(_system.IsActive);
