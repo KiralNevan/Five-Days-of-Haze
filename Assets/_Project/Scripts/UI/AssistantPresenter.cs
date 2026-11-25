@@ -531,6 +531,14 @@ namespace FiveDaysOfHaze.UI
                 collider.radius = 0.30f;
             }
 
+            var interactionProxy = _root.GetComponent<AssistantInteractionProxy>();
+            if (interactionProxy == null)
+            {
+                interactionProxy = _root.AddComponent<AssistantInteractionProxy>();
+            }
+
+            interactionProxy.Bind(this);
+
             if (_root.transform.Find("Assistant_FillLight") == null)
             {
                 var fillObject = new GameObject("Assistant_FillLight");

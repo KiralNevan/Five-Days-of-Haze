@@ -99,6 +99,34 @@ namespace FiveDaysOfHaze.Tests.PlayMode
             }
         }
 
+        [UnityTest]
+        public IEnumerator OfficeScene_AssistantCollider_OpensDialogue()
+        {
+            SceneManager.LoadScene(SceneName);
+            yield return null;
+            yield return null;
+
+            var office = Object.FindFirstObjectByType<OfficeSession>();
+            var view = Object.FindFirstObjectByType<AssistantView>();
+            Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
+            Assert.IsNotNull(view, "AssistantView is missing from the Office scene.");
+
+            office.CloseAssistantDialog();
+            yield return null;
+
+            var assistant = GameObject.Find("Assistant_Station/Assistant_NPC");
+            Assert.IsNotNull(assistant, "Bu Ratna is missing from the Office scene.");
+
+            var proxy = assistant.GetComponent<AssistantInteractionProxy>();
+            Assert.IsNotNull(proxy, "AssistantInteractionProxy is missing from Bu Ratna.");
+            Assert.AreEqual("BICARA BU RATNA", proxy.InteractionLabel);
+
+            proxy.Interact();
+            yield return null;
+
+            Assert.IsTrue(view.IsVisible, "Interacting with Bu Ratna should open her dialogue.");
+        }
+
         private static Vector3[] BuildReturnRoute(AssistantPresenter presenter, Vector3 from)
         {
             var method = presenter.GetType().GetMethod("BuildReturnRouteFrom", Private);
