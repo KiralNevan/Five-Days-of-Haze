@@ -910,7 +910,6 @@ namespace FiveDaysOfHaze.UI
                 assistantName,
                 assistantRole,
                 line,
-                GetAssistantTopicLabels(),
                 assistantPresenter.PortraitTexture,
                 "BR");
         }

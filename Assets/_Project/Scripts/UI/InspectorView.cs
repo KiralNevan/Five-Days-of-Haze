@@ -17,12 +17,13 @@ namespace FiveDaysOfHaze.UI
         }
 
         private static readonly Color PanelColor = new Color(0.055f, 0.072f, 0.095f, 1f);
-        private static readonly Color DarkText = new Color(0.105f, 0.105f, 0.115f, 1f);
-        private static readonly Color MutedText = new Color(0.360f, 0.300f, 0.290f, 1f);
+        private static readonly Color BodyColor = new Color(0.945f, 0.930f, 0.895f, 1f);
+        private static readonly Color MutedText = new Color(0.700f, 0.680f, 0.650f, 1f);
         private static readonly Color NameText = new Color(1f, 0.975f, 0.955f, 1f);
         private static readonly Color PaperHover = new Color(1f, 0.930f, 0.900f, 1f);
         private static readonly Color PaperPressed = new Color(0.900f, 0.760f, 0.740f, 1f);
         private static readonly Color ShadeColor = new Color(0.008f, 0.010f, 0.012f, 0.30f);
+        private static readonly Color RedOutline = new Color(0.740f, 0.250f, 0.220f, 1f);
 
         private readonly List<GameObject> _answerButtons = new List<GameObject>();
 
@@ -261,9 +262,9 @@ namespace FiveDaysOfHaze.UI
 
         private void BuildDialogueBox(Transform parent)
         {
-            var panelBack = OverlayFactory.NewImage(parent, "DialogueBoxBack", new Color(0.985f, 0.975f, 0.955f, 1f), null);
+            var panelBack = OverlayFactory.NewImage(parent, "DialogueBoxBack", new Color(0.012f, 0.014f, 0.018f, 0.985f), null);
             panelBack.raycastTarget = false;
-            Place(panelBack.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(1480f, 270f));
+            Place(panelBack.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(1440f, 230f));
 
             var panel = OverlayFactory.NewImage(parent, "DialogueBox", _panelSprite != null ? Color.white : PanelColor, _panelSprite);
             panel.pixelsPerUnitMultiplier = _panelSprite != null ? 1.75f : 1f;
@@ -271,7 +272,7 @@ namespace FiveDaysOfHaze.UI
 
             var namePlate = OverlayFactory.NewImage(panel.transform, "NamePlate", _nameplateSprite != null ? Color.white : new Color(0.55f, 0.18f, 0.18f, 1f), _nameplateSprite);
             namePlate.pixelsPerUnitMultiplier = _nameplateSprite != null ? 1.4f : 1f;
-            Place(namePlate.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(0f, -12f), new Vector2(320f, 54f));
+            Place(namePlate.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(-28f, -12f), new Vector2(320f, 54f));
 
             _name = OverlayFactory.NewText(namePlate.transform, "Name", string.Empty, 22, FontStyle.Bold, TextAnchor.MiddleLeft, _sansBold, NameText);
             _name.raycastTarget = false;
@@ -285,7 +286,7 @@ namespace FiveDaysOfHaze.UI
             _role.raycastTarget = false;
             Place(_role.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-36f, -44f), new Vector2(340f, 20f));
 
-            _body = OverlayFactory.NewText(panel.transform, "Body", string.Empty, 21, FontStyle.Normal, TextAnchor.UpperLeft, _sans, DarkText);
+            _body = OverlayFactory.NewText(panel.transform, "Body", string.Empty, 21, FontStyle.Normal, TextAnchor.UpperLeft, _sans, BodyColor);
             _body.lineSpacing = 1.14f;
             _body.raycastTarget = false;
             Place(_body.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(-88f, 150f));
@@ -294,6 +295,7 @@ namespace FiveDaysOfHaze.UI
             actionHost.pixelsPerUnitMultiplier = _buttonSprite != null ? 1.4f : 1f;
             Place(actionHost.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 22f), new Vector2(200f, 48f));
 
+            AddRedOutline(actionHost);
             _action = actionHost.gameObject.AddComponent<Button>();
             _action.targetGraphic = actionHost;
             var colors = _action.colors;
@@ -314,7 +316,7 @@ namespace FiveDaysOfHaze.UI
                 }
             });
 
-            _actionLabel = OverlayFactory.NewText(actionHost.transform, "Label", "LANJUT", 18, FontStyle.Bold, TextAnchor.MiddleCenter, _monoBold, DarkText);
+            _actionLabel = OverlayFactory.NewText(actionHost.transform, "Label", "LANJUT", 18, FontStyle.Bold, TextAnchor.MiddleCenter, _monoBold, NameText);
             _actionLabel.raycastTarget = false;
             OverlayFactory.Stretch(_actionLabel.rectTransform);
         }
@@ -341,6 +343,7 @@ namespace FiveDaysOfHaze.UI
                 new Vector2(0f, -index * 66f),
                 new Vector2(0f, 56f));
 
+            AddRedOutline(background);
             var button = background.gameObject.AddComponent<Button>();
             button.targetGraphic = background;
             var colors = button.colors;
@@ -351,7 +354,7 @@ namespace FiveDaysOfHaze.UI
             button.colors = colors;
             button.onClick.AddListener(() => AnswerRequested?.Invoke(answerId));
 
-            var label = OverlayFactory.NewText(background.transform, "Label", text, 20, FontStyle.Normal, TextAnchor.MiddleLeft, _sans, DarkText);
+            var label = OverlayFactory.NewText(background.transform, "Label", text, 20, FontStyle.Normal, TextAnchor.MiddleLeft, _sans, NameText);
             label.raycastTarget = false;
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.verticalOverflow = VerticalWrapMode.Truncate;
@@ -375,6 +378,14 @@ namespace FiveDaysOfHaze.UI
             {
                 _answerRoot.gameObject.SetActive(false);
             }
+        }
+
+        private static void AddRedOutline(Graphic graphic)
+        {
+            var outline = graphic.gameObject.AddComponent<Outline>();
+            outline.effectColor = RedOutline;
+            outline.effectDistance = new Vector2(2f, -2f);
+            outline.useGraphicAlpha = true;
         }
 
         private static void Place(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 position, Vector2 size)

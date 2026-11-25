@@ -21,11 +21,12 @@ namespace FiveDaysOfHaze.UI
         private static readonly Color TextColor = new Color(0.973f, 0.945f, 0.867f, 1f);
         private static readonly Color BodyColor = new Color(0.945f, 0.918f, 0.836f, 1f);
         private static readonly Color DarkText = new Color(0.105f, 0.105f, 0.115f, 1f);
-        private static readonly Color MutedColor = new Color(0.360f, 0.330f, 0.330f, 1f);
+        private static readonly Color MutedColor = new Color(0.700f, 0.680f, 0.650f, 1f);
         private static readonly Color NameText = new Color(1f, 0.975f, 0.955f, 1f);
         private static readonly Color PaperHover = new Color(1f, 0.930f, 0.900f, 1f);
         private static readonly Color PaperPressed = new Color(0.900f, 0.760f, 0.740f, 1f);
         private static readonly Color ShadeColor = new Color(0.008f, 0.010f, 0.012f, 0.35f);
+        private static readonly Color RedOutline = new Color(0.740f, 0.250f, 0.220f, 1f);
 
         private GameObject _root;
         private Text _name;
@@ -101,7 +102,7 @@ namespace FiveDaysOfHaze.UI
             _root.SetActive(true);
         }
 
-        public void ShowResponse(string speaker, string role, string text, IReadOnlyList<string> topics, Texture portrait, string initials)
+        public void ShowResponse(string speaker, string role, string text, Texture portrait, string initials)
         {
             if (_root == null)
             {
@@ -110,9 +111,9 @@ namespace FiveDaysOfHaze.UI
 
             _mode = Mode.Response;
             ApplySpeaker(speaker, portrait, initials);
-            _action.gameObject.SetActive(false);
-            _hint.text = "PILIH JAWABAN   \u2022   ESC UNTUK KELUAR";
-            SetTopics(topics);
+            SetTopics(null);
+            _action.gameObject.SetActive(true);
+            _hint.text = "E / KLIK UNTUK LANJUT   \u2022   ESC UNTUK KELUAR";
             _typing = false;
             _fullText = text ?? string.Empty;
             _body.text = _fullText;
@@ -199,6 +200,20 @@ namespace FiveDaysOfHaze.UI
                 return;
             }
 
+            if (_mode == Mode.Response)
+            {
+                if (advance)
+                {
+                    ContinueRequested?.Invoke();
+                }
+                else if (cancel)
+                {
+                    CloseRequested?.Invoke();
+                }
+
+                return;
+            }
+
             if (cancel)
             {
                 CloseRequested?.Invoke();
@@ -207,7 +222,7 @@ namespace FiveDaysOfHaze.UI
 
         private void Advance()
         {
-            if (_mode != Mode.Line)
+            if (_mode != Mode.Line && _mode != Mode.Response)
             {
                 return;
             }
@@ -300,9 +315,9 @@ namespace FiveDaysOfHaze.UI
 
         private void BuildDialogueBox(Transform parent)
         {
-            var panelBack = OverlayFactory.NewImage(parent, "DialogueBoxBack", new Color(0.985f, 0.975f, 0.955f, 1f), null);
+            var panelBack = OverlayFactory.NewImage(parent, "DialogueBoxBack", new Color(0.012f, 0.014f, 0.018f, 0.985f), null);
             panelBack.raycastTarget = false;
-            Place(panelBack.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(1480f, 270f));
+            Place(panelBack.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(1440f, 230f));
 
             var panel = OverlayFactory.NewImage(parent, "DialogueBox", _panelSprite != null ? Color.white : PanelColor, _panelSprite);
             panel.pixelsPerUnitMultiplier = _panelSprite != null ? 1.75f : 1f;
@@ -310,13 +325,13 @@ namespace FiveDaysOfHaze.UI
 
             var namePlate = OverlayFactory.NewImage(panel.transform, "NamePlate", _nameplateSprite != null ? Color.white : new Color(0.55f, 0.18f, 0.18f, 1f), _nameplateSprite);
             namePlate.pixelsPerUnitMultiplier = _nameplateSprite != null ? 1.4f : 1f;
-            Place(namePlate.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(0f, -12f), new Vector2(300f, 54f));
+            Place(namePlate.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(-28f, -12f), new Vector2(300f, 54f));
 
             _name = OverlayFactory.NewText(namePlate.transform, "Name", string.Empty, 22, FontStyle.Bold, TextAnchor.MiddleLeft, _sansBold, NameText);
             _name.raycastTarget = false;
             Place(_name.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(-32f, -8f));
 
-            _body = OverlayFactory.NewText(panel.transform, "Body", string.Empty, 21, FontStyle.Normal, TextAnchor.UpperLeft, _sans, DarkText);
+            _body = OverlayFactory.NewText(panel.transform, "Body", string.Empty, 21, FontStyle.Normal, TextAnchor.UpperLeft, _sans, BodyColor);
             _body.lineSpacing = 1.14f;
             _body.raycastTarget = false;
             Place(_body.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(-88f, 150f));
@@ -332,6 +347,7 @@ namespace FiveDaysOfHaze.UI
             _actionImage.color = Color.white;
             _actionImage.preserveAspect = true;
             _actionImage.raycastTarget = true;
+            AddRedOutline(_actionImage);
             Place(actionHost.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 18f), new Vector2(52f, 52f));
 
             _action = actionHost.GetComponent<Button>();
@@ -373,6 +389,7 @@ namespace FiveDaysOfHaze.UI
                     _choiceSprite != null ? Color.white : new Color(0.96f, 0.94f, 0.90f, 1f),
                     _choiceSprite);
                 background.pixelsPerUnitMultiplier = _choiceSprite != null ? 1.4f : 1f;
+                AddRedOutline(background);
                 Place(
                     background.rectTransform,
                     new Vector2(0f, 1f),
@@ -400,7 +417,7 @@ namespace FiveDaysOfHaze.UI
                     FontStyle.Normal,
                     TextAnchor.MiddleLeft,
                     _sans,
-                    DarkText);
+                    TextColor);
                 label.raycastTarget = false;
                 label.horizontalOverflow = HorizontalWrapMode.Wrap;
                 label.verticalOverflow = VerticalWrapMode.Truncate;
@@ -421,6 +438,14 @@ namespace FiveDaysOfHaze.UI
             }
 
             _topicButtons.Clear();
+        }
+
+        private static void AddRedOutline(Graphic graphic)
+        {
+            var outline = graphic.gameObject.AddComponent<Outline>();
+            outline.effectColor = RedOutline;
+            outline.effectDistance = new Vector2(2f, -2f);
+            outline.useGraphicAlpha = true;
         }
 
         private static void Place(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 position, Vector2 size)
