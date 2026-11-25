@@ -120,6 +120,14 @@ namespace FiveDaysOfHaze.Investigation
                 _meters.Add(MeterType.Suspicion, answer.SuspicionDelta, "investigation." + answer.Id);
             }
 
+            if (answer.ArrestsPlayer && !_meters.IsBusted)
+            {
+                _meters.Set(
+                    MeterType.Suspicion,
+                    MeterSystem.MaxValue,
+                    "investigation.fatal." + answer.Id);
+            }
+
             _bus.Publish(new InspectorAnswerEvaluated(
                 question.Id,
                 answer.Id,
@@ -127,9 +135,12 @@ namespace FiveDaysOfHaze.Investigation
                 answer.ArrestsPlayer,
                 _meters.Suspicion));
 
-            if (answer.ArrestsPlayer || _meters.IsBusted)
+            if (_meters.IsBusted)
             {
-                Arrest(answer.ArrestsPlayer ? "Jawaban fatal saat interogasi." : "Kecurigaan mencapai 100%.");
+                if (!IsArrested)
+                {
+                    Arrest("Kecurigaan mencapai 100% saat interogasi.");
+                }
                 return true;
             }
 

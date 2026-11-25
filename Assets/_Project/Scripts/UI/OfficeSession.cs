@@ -122,6 +122,7 @@ namespace FiveDaysOfHaze.UI
 
             session = gameRoot.Session;
             audioManager = AudioManager.Attach(transform, Resources.Load<AudioProfile>("OfficeAudioProfile"));
+            audioManager?.SetSuspicion(session.Meters.Suspicion);
             WindowAtmosphere.Attach(transform, session);
             documentSystem = new DocumentSystem(session.Bus, session.Meters, session.Clock);
             documentSystem.RequireDelivery = true;
@@ -139,6 +140,7 @@ namespace FiveDaysOfHaze.UI
             session.Bus.Subscribe<EndingResolved>(OnEndingResolved);
             session.Bus.Subscribe<BudgetCommitted>(OnBudgetCommitted);
             session.Bus.Subscribe<BudgetChanged>(OnBudgetChanged);
+            session.Bus.Subscribe<MeterChanged>(OnMeterChanged);
             session.Bus.Subscribe<MeterMaxed>(OnMeterMaxed);
             session.Bus.Subscribe<MeetingStarted>(OnMeetingStarted);
             monitorShell?.BindBudget(session.Budget);
@@ -228,6 +230,7 @@ namespace FiveDaysOfHaze.UI
                 session.Bus.Unsubscribe<EndingResolved>(OnEndingResolved);
                 session.Bus.Unsubscribe<BudgetCommitted>(OnBudgetCommitted);
                 session.Bus.Unsubscribe<BudgetChanged>(OnBudgetChanged);
+                session.Bus.Unsubscribe<MeterChanged>(OnMeterChanged);
                 session.Bus.Unsubscribe<MeterMaxed>(OnMeterMaxed);
                 session.Bus.Unsubscribe<MeetingStarted>(OnMeetingStarted);
                 session.Bus.Unsubscribe<InspectorArrived>(OnInspectorArrived);
@@ -1735,6 +1738,14 @@ namespace FiveDaysOfHaze.UI
         private void OnBudgetChanged(BudgetChanged evt)
         {
             lastObjectiveVersion = int.MinValue;
+        }
+
+        private void OnMeterChanged(MeterChanged evt)
+        {
+            if (evt.Type == MeterType.Suspicion)
+            {
+                audioManager?.SetSuspicion(evt.After);
+            }
         }
 
         private void OnBudgetCommitted(BudgetCommitted evt)

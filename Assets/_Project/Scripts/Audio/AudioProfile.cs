@@ -15,7 +15,9 @@ namespace FiveDaysOfHaze.Audio
         [SerializeField] private AudioClip doorBreach;
         [SerializeField] private AudioClip pressCrowd;
         [SerializeField] private AudioClip siren;
+        [SerializeField] private AudioClip highSuspicionMusic;
         [SerializeField, Range(0f, 1f)] private float musicVolume = 0.24f;
+        [SerializeField, Range(0f, 1f)] private float highSuspicionMusicVolume = 0.16f;
         [SerializeField, Range(0f, 1f)] private float officeVolume = 0.18f;
         [SerializeField, Range(0f, 1f)] private float smokeVolume = 0.25f;
         [SerializeField, Range(0f, 1f)] private float clockTickVolume = 0.06f;
@@ -31,7 +33,9 @@ namespace FiveDaysOfHaze.Audio
         public AudioClip DoorBreach => doorBreach;
         public AudioClip PressCrowd => pressCrowd;
         public AudioClip Siren => siren;
+        public AudioClip HighSuspicionMusic => highSuspicionMusic;
         public float MusicVolume => musicVolume;
+        public float HighSuspicionMusicVolume => highSuspicionMusicVolume;
         public float OfficeVolume => officeVolume;
         public float SmokeVolume => smokeVolume;
         public float ClockTickVolume => clockTickVolume;
@@ -47,7 +51,9 @@ namespace FiveDaysOfHaze.Audio
             AudioClip doorClip,
             AudioClip crowdClip,
             AudioClip sirenClip,
-            AudioClip clockTickClip = null)
+            AudioClip clockTickClip = null,
+            AudioClip highSuspicionMusicClip = null,
+            float highSuspicionMusicLevel = 0.16f)
         {
             music = musicTrack;
             officeAmbience = officeTrack;
@@ -62,6 +68,11 @@ namespace FiveDaysOfHaze.Audio
             doorBreach = doorClip;
             pressCrowd = crowdClip;
             siren = sirenClip;
+            if (highSuspicionMusicClip != null)
+            {
+                highSuspicionMusic = highSuspicionMusicClip;
+            }
+            highSuspicionMusicVolume = Mathf.Clamp01(highSuspicionMusicLevel);
         }
     }
 }
