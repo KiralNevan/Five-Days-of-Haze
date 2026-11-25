@@ -149,7 +149,6 @@ namespace FiveDaysOfHaze.UI
             }
 
             PlayAnimation(_seated ? "SittingTalking" : "StandingIdle");
-            SetPortraitActive(true);
         }
 
         public void EndTalk()

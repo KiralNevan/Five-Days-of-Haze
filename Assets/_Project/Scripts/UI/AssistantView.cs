@@ -292,7 +292,6 @@ namespace FiveDaysOfHaze.UI
             shade.raycastTarget = false;
             OverlayFactory.Stretch(shade.rectTransform);
 
-            BuildPortrait(_root.transform);
             BuildDialogueBox(_root.transform);
             BuildTopics(_root.transform);
             _root.SetActive(false);
