@@ -2,6 +2,7 @@
 using FiveDaysOfHaze.Core;
 using FiveDaysOfHaze.Gameplay;
 using FiveDaysOfHaze.Meters;
+using FiveDaysOfHaze.Player;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -39,9 +40,9 @@ namespace FiveDaysOfHaze.UI
         private float suspicionWidth;
         private float fireWidth;
         private Image fireFillImage;
-        private RectTransform objectivePanel;
-        private Text objectiveTitle;
-        private bool agendaStyled;
+        private OfficeHudPaperRefs paperRefs;
+        private FirstPersonController playerController;
+        private int lastSeatedState = -1;
         private int lastMinuteOfDay = int.MinValue;
         private int lastDay = int.MinValue;
         private int lastCorruption = int.MinValue;
@@ -52,46 +53,81 @@ namespace FiveDaysOfHaze.UI
 
         private void Awake()
         {
-            corruptionWidth = ResolveTrackWidth(corruptionFill);
-            suspicionWidth = ResolveTrackWidth(suspicionFill);
+            paperRefs = OfficeHudPaperTheme.ResetAndBuild(transform);
+
+            if (paperRefs != null)
+            {
+                if (paperRefs.DateLabel != null)
+                {
+                    dateLabel = paperRefs.DateLabel;
+                }
+
+                if (paperRefs.TimeLabel != null)
+                {
+                    timeLabel = paperRefs.TimeLabel;
+                }
+
+                if (paperRefs.DayBadge != null)
+                {
+                    objectiveDay = paperRefs.DayBadge;
+                }
+
+                if (paperRefs.CorruptionValue != null)
+                {
+                    corruptionValue = paperRefs.CorruptionValue;
+                }
+
+                if (paperRefs.CorruptionFill != null)
+                {
+                    corruptionFill = paperRefs.CorruptionFill;
+                }
+
+                if (paperRefs.SuspicionValue != null)
+                {
+                    suspicionValue = paperRefs.SuspicionValue;
+                }
+
+                if (paperRefs.SuspicionFill != null)
+                {
+                    suspicionFill = paperRefs.SuspicionFill;
+                }
+
+                if (paperRefs.InvestigationWarning != null)
+                {
+                    investigationWarning = paperRefs.InvestigationWarning;
+                }
+
+                corruptionWidth = paperRefs.MeterTrackWidth;
+                suspicionWidth = paperRefs.MeterTrackWidth;
+            }
+            else
+            {
+                corruptionWidth = ResolveTrackWidth(corruptionFill);
+                suspicionWidth = ResolveTrackWidth(suspicionFill);
+            }
+
             fireWidth = ResolveTrackWidth(fireFill);
             fireFillImage = fireFill != null ? fireFill.GetComponent<Image>() : null;
+        }
 
-            if (objectiveText != null)
+        private void Update()
+        {
+            if (paperRefs == null)
             {
-                objectivePanel = objectiveText.rectTransform.parent as RectTransform;
-                if (objectivePanel != null)
-                {
-                    objectivePanel.gameObject.SetActive(false);
-                }
-
-                var titleTransform = objectiveText.rectTransform.parent.Find("Objective_Title");
-                if (titleTransform != null)
-                {
-                    objectiveTitle = titleTransform.GetComponent<Text>();
-                    if (objectiveTitle != null)
-                    {
-                        objectiveTitle.text = "AGENDA KERJA HARI INI";
-                    }
-                }
+                return;
             }
 
-            if (investigationWarning == null)
+            if (playerController == null)
             {
-                var labels = GetComponentsInChildren<Text>(true);
-                for (var i = 0; i < labels.Length; i++)
-                {
-                    if (labels[i].name == "Suspicion_Foot")
-                    {
-                        investigationWarning = labels[i];
-                        break;
-                    }
-                }
+                playerController = FindFirstObjectByType<FirstPersonController>();
             }
 
-            if (investigationWarning == null)
+            var seated = playerController == null || playerController.IsSeated;
+            var state = seated ? 1 : 0;
+            if (state != lastSeatedState)
             {
-                investigationWarning = CreateInvestigationWarning();
+                lastSeatedState = state;
+                OfficeHudPaperTheme.SetPostureHints(paperRefs, seated);
             }
         }
 
@@ -100,6 +136,15 @@ namespace FiveDaysOfHaze.UI
             if (fill == null)
             {
                 return 0f;
+            }
+
+            if (fill.parent != null && fill.name.EndsWith("_Fill", StringComparison.Ordinal))
+            {
+                var trackName = fill.name.Substring(0, fill.name.Length - "_Fill".Length) + "_Track";
+                if (fill.parent.Find(trackName) is RectTransform siblingTrack && siblingTrack.sizeDelta.x > 0f)
+                {
+                    return siblingTrack.sizeDelta.x;
+                }
             }
 
             if (fill.parent is RectTransform track && track.sizeDelta.x > 0f)
@@ -137,7 +182,7 @@ namespace FiveDaysOfHaze.UI
 
                 if (objectiveDay != null)
                 {
-                    objectiveDay.text = "HARI " + clock.Day + " DARI 5";
+                    objectiveDay.text = "HARI " + clock.Day + " / 5  \u2022  POSKO BTT";
                 }
             }
 
@@ -146,6 +191,7 @@ namespace FiveDaysOfHaze.UI
             {
                 lastCorruption = corruption;
                 SetMeter(corruption, corruptionValue, corruptionFill, corruptionWidth);
+                OfficeHudPaperTheme.UpdateCorruptionStamp(paperRefs?.CorruptionStamp, corruption);
             }
 
             var suspicion = Mathf.RoundToInt(Mathf.Clamp(meters.Suspicion, 0f, MeterSystem.MaxValue));
@@ -153,6 +199,7 @@ namespace FiveDaysOfHaze.UI
             {
                 lastSuspicion = suspicion;
                 SetMeter(suspicion, suspicionValue, suspicionFill, suspicionWidth);
+                OfficeHudPaperTheme.UpdateSuspicionStamp(paperRefs?.SuspicionStamp, suspicion);
             }
 
             if (fire == null)
@@ -214,8 +261,8 @@ namespace FiveDaysOfHaze.UI
                     : "AMBANG PENYELIDIKAN  |  " + Mathf.RoundToInt(threshold) + "%";
 
             var color = warning
-                ? new Color(0.86f, 0.19f, 0.15f, 1f)
-                : new Color(0.56f, 0.61f, 0.68f, 1f);
+                ? OfficeHudPaperTheme.StampRed
+                : OfficeHudPaperTheme.InkMuted;
             if (warning)
             {
                 color.a = Mathf.Lerp(0.68f, 1f, (Mathf.Sin(Time.unscaledTime * 5f) + 1f) * 0.5f);
@@ -226,40 +273,10 @@ namespace FiveDaysOfHaze.UI
 
         public void SetAgenda(string text, int lineCount)
         {
-            if (objectiveText == null)
+            if (objectiveText != null)
             {
-                return;
+                objectiveText.text = text ?? string.Empty;
             }
-
-            if (!agendaStyled)
-            {
-                agendaStyled = true;
-                objectivePanel = objectiveText.rectTransform.parent as RectTransform;
-                objectiveText.fontSize = 12;
-                objectiveText.lineSpacing = 1.05f;
-                objectiveText.alignment = TextAnchor.UpperLeft;
-                objectiveText.horizontalOverflow = HorizontalWrapMode.Wrap;
-                objectiveText.verticalOverflow = VerticalWrapMode.Overflow;
-
-                if (objectivePanel != null)
-                {
-                    var panelSize = objectivePanel.sizeDelta;
-                    objectiveText.rectTransform.sizeDelta = new Vector2(
-                        Mathf.Max(objectiveText.rectTransform.sizeDelta.x, panelSize.x - 28f),
-                        objectiveText.rectTransform.sizeDelta.y);
-                }
-            }
-
-            if (objectivePanel != null)
-            {
-                var panelSize = objectivePanel.sizeDelta;
-                var panelHeight = Mathf.Max(140f, 62f + Mathf.Max(1, lineCount) * 18f);
-                objectivePanel.sizeDelta = new Vector2(panelSize.x, panelHeight);
-                var textSize = objectiveText.rectTransform.sizeDelta;
-                objectiveText.rectTransform.sizeDelta = new Vector2(textSize.x, panelHeight - 42f);
-            }
-
-            objectiveText.text = text ?? string.Empty;
         }
 
         public static string FormatDate(int day)
@@ -281,33 +298,6 @@ namespace FiveDaysOfHaze.UI
                 size.x = maxWidth * (value / MeterSystem.MaxValue);
                 fill.sizeDelta = size;
             }
-        }
-
-        private Text CreateInvestigationWarning()
-        {
-            var parent = suspicionFill != null ? suspicionFill.parent as RectTransform : null;
-            if (parent == null)
-            {
-                return null;
-            }
-
-            var go = new GameObject("InvestigationWarning", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
-            var rect = go.GetComponent<RectTransform>();
-            rect.SetParent(parent, false);
-            rect.anchorMin = new Vector2(0f, 0f);
-            rect.anchorMax = new Vector2(1f, 0f);
-            rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = new Vector2(0f, -14f);
-            rect.sizeDelta = new Vector2(0f, 20f);
-
-            var label = go.GetComponent<Text>();
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.fontSize = 10;
-            label.fontStyle = FontStyle.Bold;
-            label.alignment = TextAnchor.MiddleLeft;
-            label.color = new Color(0.56f, 0.61f, 0.68f, 1f);
-            label.raycastTarget = false;
-            return label;
         }
     }
 }
