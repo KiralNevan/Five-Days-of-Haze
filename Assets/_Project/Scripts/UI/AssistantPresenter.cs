@@ -66,6 +66,10 @@ namespace FiveDaysOfHaze.UI
         private Vector3 _printerPoint;
         private Quaternion _printerLookRotation;
         private bool _hasPrinter;
+        private Vector3[] _printerRoute;
+        private Vector3[] _deliveryRoute;
+        private Vector3[] _returnRoute;
+        private int _routeIndex;
         private State _state = State.Seated;
         private DocumentDefinition _delivering;
         private bool _seated = true;
@@ -183,6 +187,7 @@ namespace FiveDaysOfHaze.UI
             _seatBlend = 1f;
             _placeTimer = 0f;
             _transitionTimer = 0f;
+            _routeIndex = 0;
             if (_animator != null)
             {
                 _animator.speed = 1f;
@@ -251,6 +256,7 @@ namespace FiveDaysOfHaze.UI
                         }
 
                         _state = _hasPrinter ? State.WalkingToPrinter : State.Walking;
+                        _routeIndex = 0;
                         PlayAnimation("Walk");
                     }
 
@@ -265,10 +271,11 @@ namespace FiveDaysOfHaze.UI
                     }
 
                     PlayAnimation("Walk");
-                    if (MoveTowards(_printerPoint, 1.25f, delta))
+                    if (FollowRoute(_printerRoute, 1.25f, delta))
                     {
                         _state = State.PickingUp;
                         _placeTimer = 0f;
+                        _routeIndex = 0;
                         PlayAnimation("StandingIdle");
                     }
 
@@ -284,13 +291,13 @@ namespace FiveDaysOfHaze.UI
                     {
                         CreatePaper();
                         _state = State.WalkingToPlayer;
+                        _routeIndex = 0;
                         PlayAnimation("Walk");
                     }
 
                     break;
 
                 case State.Walking:
-                case State.WalkingToPlayer:
                     if (deliveryBlocked)
                     {
                         PlayAnimation("StandingIdle");
@@ -308,6 +315,25 @@ namespace FiveDaysOfHaze.UI
 
                     break;
 
+                case State.WalkingToPlayer:
+                    if (deliveryBlocked)
+                    {
+                        PlayAnimation("StandingIdle");
+                        UpdatePose(delta, false);
+                        return;
+                    }
+
+                    PlayAnimation("Walk");
+                    if (FollowRoute(_deliveryRoute, 1.25f, delta))
+                    {
+                        _state = State.Placing;
+                        _placeTimer = 0f;
+                        _routeIndex = 0;
+                        PlayAnimation("StandingIdle");
+                    }
+
+                    break;
+
                 case State.Placing:
                     _root.transform.rotation = Quaternion.Slerp(_root.transform.rotation, _deliveryRotation, Mathf.Clamp01(delta * 8f));
                     _placeTimer += delta;
@@ -320,11 +346,12 @@ namespace FiveDaysOfHaze.UI
 
                 case State.Returning:
                     PlayAnimation("Walk");
-                    if (MoveTowards(_sitPoint, 1.45f, delta))
+                    if (FollowRoute(_returnRoute, 1.45f, delta))
                     {
                         _state = State.SittingDown;
                         _seated = true;
                         _transitionTimer = 2.2f;
+                        _routeIndex = 0;
                         if (_animator != null)
                         {
                             _animator.speed = 2.2f;
@@ -396,7 +423,7 @@ namespace FiveDaysOfHaze.UI
             var printer = GameObject.Find("Env_Printer");
             if (printer != null)
             {
-                _printerPoint = printer.transform.position + printer.transform.forward * 0.9f;
+                _printerPoint = printer.transform.position + printer.transform.forward * 1.1f;
                 _printerPoint.y = 0f;
                 var printerDirection = printer.transform.position - _printerPoint;
                 printerDirection.y = 0f;
@@ -404,6 +431,14 @@ namespace FiveDaysOfHaze.UI
                     ? Quaternion.LookRotation(printerDirection.normalized, Vector3.up)
                     : printer.transform.rotation;
                 _hasPrinter = true;
+
+                var backRight = new Vector3(3.8f, 0f, 2.4f);
+                var centerBack = new Vector3(2.0f, 0f, 2.4f);
+                var backLeft = new Vector3(-3.8f, 0f, 2.4f);
+                var leftBack = new Vector3(-3.5f, 0f, -3.0f);
+                _printerRoute = new[] { backRight, backLeft, leftBack, _printerPoint };
+                _deliveryRoute = new[] { leftBack, backLeft, centerBack, _deliveryStandPoint };
+                _returnRoute = new[] { centerBack, backRight, _sitPoint };
             }
 
             _paperMaterial = CreateMaterial(PaperColor, 0.02f);
@@ -677,6 +712,7 @@ namespace FiveDaysOfHaze.UI
             PlacePaper();
             _state = State.Returning;
             _seated = false;
+            _routeIndex = 0;
             PlayAnimation("Walk");
         }
 
@@ -923,6 +959,23 @@ namespace FiveDaysOfHaze.UI
                     Quaternion.LookRotation(direction.normalized, Vector3.up),
                     Mathf.Clamp01(delta * 8f));
             }
+        }
+
+        private bool FollowRoute(Vector3[] route, float speed, float delta)
+        {
+            if (route == null || route.Length == 0)
+            {
+                return true;
+            }
+
+            var index = Mathf.Min(_routeIndex, route.Length - 1);
+            if (!MoveTowards(route[index], speed, delta))
+            {
+                return false;
+            }
+
+            _routeIndex++;
+            return _routeIndex >= route.Length;
         }
 
         private bool MoveTowards(Vector3 target, float speed, float delta)
