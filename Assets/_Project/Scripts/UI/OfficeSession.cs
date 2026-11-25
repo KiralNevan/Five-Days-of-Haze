@@ -45,6 +45,7 @@ namespace FiveDaysOfHaze.UI
         [SerializeField] private OverlaySkin overlaySkin = new OverlaySkin();
         [SerializeField] private YarnProject yarnProject;
         [SerializeField] private AssistantDefinition assistantDefinition;
+        [SerializeField] private GameObject assistantStation;
 
         private GameSession session;
         private DocumentSystem documentSystem;
@@ -171,7 +172,7 @@ namespace FiveDaysOfHaze.UI
             assistantView.CloseRequested += OnAssistantClose;
             assistantView.ContinueRequested += OnAssistantContinue;
             assistantView.TopicSelected += OnAssistantTopicSelected;
-            assistantPresenter = AssistantPresenter.Attach(transform, player, assistantSystem, assistantDefinition);
+            assistantPresenter = AssistantPresenter.Attach(transform, player, assistantSystem, assistantDefinition, assistantStation);
             assistantPresenter.TalkRequested += OnAssistantTalkRequested;
 
             session.Bus.Subscribe<InspectorArrived>(OnInspectorArrived);

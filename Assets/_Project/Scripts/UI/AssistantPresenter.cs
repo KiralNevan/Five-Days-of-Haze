@@ -12,7 +12,10 @@ namespace FiveDaysOfHaze.UI
         {
             Seated,
             StandingUp,
+            WalkingToPrinter,
+            PickingUp,
             Walking,
+            WalkingToPlayer,
             Placing,
             Returning,
             SittingDown,
@@ -33,6 +36,7 @@ namespace FiveDaysOfHaze.UI
         private FirstPersonController _player;
         private AssistantSystem _assistant;
         private AssistantDefinition _definition;
+        private GameObject _sceneStation;
         private GameObject _root;
         private Transform _model;
         private Transform _focus;
@@ -59,6 +63,9 @@ namespace FiveDaysOfHaze.UI
         private Vector3 _deliveryStandPoint;
         private Quaternion _deliveryRotation;
         private Vector3 _dropPoint;
+        private Vector3 _printerPoint;
+        private Quaternion _printerLookRotation;
+        private bool _hasPrinter;
         private State _state = State.Seated;
         private DocumentDefinition _delivering;
         private bool _seated = true;
@@ -79,13 +86,15 @@ namespace FiveDaysOfHaze.UI
             Transform parent,
             FirstPersonController player,
             AssistantSystem assistant,
-            AssistantDefinition definition = null)
+            AssistantDefinition definition = null,
+            GameObject sceneStation = null)
         {
             var host = new GameObject("AssistantPresenter").AddComponent<AssistantPresenter>();
             host.transform.SetParent(parent, false);
             host._player = player;
             host._assistant = assistant;
             host._definition = definition;
+            host._sceneStation = sceneStation;
             host.Build();
             return host;
         }
@@ -228,7 +237,6 @@ namespace FiveDaysOfHaze.UI
                         }
 
                         PlayAnimation("StandUp", 0.1f);
-                        CreatePaper();
                     }
 
                     break;
@@ -242,13 +250,47 @@ namespace FiveDaysOfHaze.UI
                             _animator.speed = 1f;
                         }
 
-                        _state = State.Walking;
+                        _state = _hasPrinter ? State.WalkingToPrinter : State.Walking;
+                        PlayAnimation("Walk");
+                    }
+
+                    break;
+
+                case State.WalkingToPrinter:
+                    if (deliveryBlocked)
+                    {
+                        PlayAnimation("StandingIdle");
+                        UpdatePose(delta, false);
+                        return;
+                    }
+
+                    PlayAnimation("Walk");
+                    if (MoveTowards(_printerPoint, 1.25f, delta))
+                    {
+                        _state = State.PickingUp;
+                        _placeTimer = 0f;
+                        PlayAnimation("StandingIdle");
+                    }
+
+                    break;
+
+                case State.PickingUp:
+                    _root.transform.rotation = Quaternion.Slerp(
+                        _root.transform.rotation,
+                        _printerLookRotation,
+                        Mathf.Clamp01(delta * 8f));
+                    _placeTimer += delta;
+                    if (_placeTimer >= 0.8f)
+                    {
+                        CreatePaper();
+                        _state = State.WalkingToPlayer;
                         PlayAnimation("Walk");
                     }
 
                     break;
 
                 case State.Walking:
+                case State.WalkingToPlayer:
                     if (deliveryBlocked)
                     {
                         PlayAnimation("StandingIdle");
@@ -309,7 +351,10 @@ namespace FiveDaysOfHaze.UI
                     break;
             }
 
-            UpdatePose(delta, _state == State.Walking);
+            UpdatePose(delta,
+                _state == State.Walking ||
+                _state == State.WalkingToPrinter ||
+                _state == State.WalkingToPlayer);
         }
 
         private void Build()
@@ -320,14 +365,22 @@ namespace FiveDaysOfHaze.UI
 
             var deskPoint = seat + right * -3.4f + forward * 0.85f;
             deskPoint.y = 0f;
-            _sitPoint = deskPoint + right * -0.55f;
-            _sitPoint.y = 0f;
-
-            var sitDirection = seat - _sitPoint;
-            sitDirection.y = 0f;
-            _sitRotation = sitDirection.sqrMagnitude > 0.0001f
-                ? Quaternion.LookRotation(sitDirection.normalized, Vector3.up)
-                : Quaternion.LookRotation(right, Vector3.up);
+            var sceneNpc = _sceneStation != null ? _sceneStation.transform.Find("Assistant_NPC") : null;
+            if (sceneNpc != null)
+            {
+                _sitPoint = sceneNpc.position;
+                _sitRotation = sceneNpc.rotation;
+            }
+            else
+            {
+                _sitPoint = deskPoint + right * -0.55f;
+                _sitPoint.y = 0f;
+                var sitDirection = seat - _sitPoint;
+                sitDirection.y = 0f;
+                _sitRotation = sitDirection.sqrMagnitude > 0.0001f
+                    ? Quaternion.LookRotation(sitDirection.normalized, Vector3.up)
+                    : Quaternion.LookRotation(right, Vector3.up);
+            }
 
             _dropPoint = seat + right * -1.02f + forward * 0.92f;
             _dropPoint.y = 0.84f;
@@ -340,62 +393,105 @@ namespace FiveDaysOfHaze.UI
                 ? Quaternion.LookRotation(deliveryDirection.normalized, Vector3.up)
                 : Quaternion.LookRotation(forward, Vector3.up);
 
-            _paperMaterial = CreateMaterial(PaperColor, 0.02f);
-            BuildDesk(deskPoint);
-
-            _root = new GameObject("Assistant_NPC");
-            _root.transform.SetParent(transform, false);
-            _root.transform.position = _sitPoint;
-            _root.transform.rotation = _sitRotation;
-
-            var collider = _root.AddComponent<CapsuleCollider>();
-            collider.center = new Vector3(0f, 0.95f, 0f);
-            collider.height = 1.9f;
-            collider.radius = 0.30f;
-
-            var fillObject = new GameObject("Assistant_FillLight");
-            fillObject.transform.SetParent(_root.transform, false);
-            fillObject.transform.localPosition = new Vector3(0f, 1.45f, 0.75f);
-            var fillLight = fillObject.AddComponent<Light>();
-            fillLight.type = LightType.Point;
-            fillLight.range = 2.8f;
-            fillLight.intensity = 1.0f;
-            fillLight.color = new Color(1f, 0.88f, 0.72f, 1f);
-            fillLight.shadows = LightShadows.None;
-
-            var prefab = _definition != null ? _definition.ModelPrefab : null;
-            if (prefab != null)
+            var printer = GameObject.Find("Env_Printer");
+            if (printer != null)
             {
-                var instance = Instantiate(prefab, _root.transform, false);
-                instance.name = "AssistantModel";
-                instance.transform.localPosition = Vector3.zero;
-                instance.transform.localRotation = Quaternion.identity;
-                _model = instance.transform;
-                _usingModel = true;
-                _animator = instance.GetComponent<Animator>();
-                if (_animator == null)
-                {
-                    _animator = instance.AddComponent<Animator>();
-                }
+                _printerPoint = printer.transform.position + printer.transform.forward * 0.9f;
+                _printerPoint.y = 0f;
+                var printerDirection = printer.transform.position - _printerPoint;
+                printerDirection.y = 0f;
+                _printerLookRotation = printerDirection.sqrMagnitude > 0.0001f
+                    ? Quaternion.LookRotation(printerDirection.normalized, Vector3.up)
+                    : printer.transform.rotation;
+                _hasPrinter = true;
+            }
 
-                _animator.applyRootMotion = false;
-                _animationState = null;
-                PlayAnimation("SittingIdle", 0f);
+            _paperMaterial = CreateMaterial(PaperColor, 0.02f);
+            if (sceneNpc != null)
+            {
+                _root = sceneNpc.gameObject;
+                _model = _root.transform.Find("AssistantModel");
+                _usingModel = _model != null;
+                if (_model != null)
+                {
+                    _animator = _model.GetComponent<Animator>();
+                    if (_animator == null)
+                    {
+                        _animator = _model.gameObject.AddComponent<Animator>();
+                    }
+
+                    _animator.applyRootMotion = false;
+                    _animationState = null;
+                    PlayAnimation("SittingIdle", 0f);
+                }
             }
             else
             {
-                _model = new GameObject("AssistantModel").transform;
-                _model.SetParent(_root.transform, false);
-                _model.localPosition = new Vector3(0f, -0.38f, 0f);
-                BuildBody();
+                BuildDesk(deskPoint);
+                _root = new GameObject("Assistant_NPC");
+                _root.transform.SetParent(transform, false);
+                _root.transform.position = _sitPoint;
+                _root.transform.rotation = _sitRotation;
+
+                var prefab = _definition != null ? _definition.ModelPrefab : null;
+                if (prefab != null)
+                {
+                    var instance = Instantiate(prefab, _root.transform, false);
+                    instance.name = "AssistantModel";
+                    instance.transform.localPosition = Vector3.zero;
+                    instance.transform.localRotation = Quaternion.identity;
+                    _model = instance.transform;
+                    _usingModel = true;
+                    _animator = instance.GetComponent<Animator>();
+                    if (_animator == null)
+                    {
+                        _animator = instance.AddComponent<Animator>();
+                    }
+
+                    _animator.applyRootMotion = false;
+                    _animationState = null;
+                    PlayAnimation("SittingIdle", 0f);
+                }
+                else
+                {
+                    _model = new GameObject("AssistantModel").transform;
+                    _model.SetParent(_root.transform, false);
+                    _model.localPosition = new Vector3(0f, -0.38f, 0f);
+                    BuildBody();
+                }
             }
 
-            foreach (var child in _model.GetComponentsInChildren<Transform>(true))
+            if (_root.GetComponent<Collider>() == null)
             {
-                child.gameObject.layer = PortraitLayer;
+                var collider = _root.AddComponent<CapsuleCollider>();
+                collider.center = new Vector3(0f, 0.95f, 0f);
+                collider.height = 1.9f;
+                collider.radius = 0.30f;
             }
 
-            _headBone = FindBone("Head");
+            if (_root.transform.Find("Assistant_FillLight") == null)
+            {
+                var fillObject = new GameObject("Assistant_FillLight");
+                fillObject.transform.SetParent(_root.transform, false);
+                fillObject.transform.localPosition = new Vector3(0f, 1.45f, 0.75f);
+                var fillLight = fillObject.AddComponent<Light>();
+                fillLight.type = LightType.Point;
+                fillLight.range = 2.8f;
+                fillLight.intensity = 1.0f;
+                fillLight.color = new Color(1f, 0.88f, 0.72f, 1f);
+                fillLight.shadows = LightShadows.None;
+            }
+
+            if (_model != null)
+            {
+                foreach (var child in _model.GetComponentsInChildren<Transform>(true))
+                {
+                    child.gameObject.layer = PortraitLayer;
+                }
+
+                _headBone = FindBone("Head");
+            }
+
             BuildPortraitRig();
             BuildNameTag();
             BuildFocus();
