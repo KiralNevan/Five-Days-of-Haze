@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -26,7 +26,7 @@ namespace FiveDaysOfHaze.UI
         private static readonly Color PaperHover = new Color(1f, 0.930f, 0.900f, 1f);
         private static readonly Color PaperPressed = new Color(0.900f, 0.760f, 0.740f, 1f);
         private static readonly Color ShadeColor = new Color(0.008f, 0.010f, 0.012f, 0.35f);
-        private static readonly Color RedOutline = new Color(0.740f, 0.250f, 0.220f, 1f);
+        private static readonly Color OutlineColor = new Color(0.220f, 0.470f, 0.360f, 1f);
 
         private GameObject _root;
         private Text _name;
@@ -347,7 +347,7 @@ namespace FiveDaysOfHaze.UI
             _actionImage.color = Color.white;
             _actionImage.preserveAspect = true;
             _actionImage.raycastTarget = true;
-            AddRedOutline(_actionImage);
+            AddOutline(_actionImage);
             Place(actionHost.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 18f), new Vector2(52f, 52f));
 
             _action = actionHost.GetComponent<Button>();
@@ -389,7 +389,7 @@ namespace FiveDaysOfHaze.UI
                     _choiceSprite != null ? Color.white : new Color(0.96f, 0.94f, 0.90f, 1f),
                     _choiceSprite);
                 background.pixelsPerUnitMultiplier = _choiceSprite != null ? 1.4f : 1f;
-                AddRedOutline(background);
+                AddOutline(background);
                 Place(
                     background.rectTransform,
                     new Vector2(0f, 1f),
@@ -440,10 +440,10 @@ namespace FiveDaysOfHaze.UI
             _topicButtons.Clear();
         }
 
-        private static void AddRedOutline(Graphic graphic)
+        private static void AddOutline(Graphic graphic)
         {
             var outline = graphic.gameObject.AddComponent<Outline>();
-            outline.effectColor = RedOutline;
+            outline.effectColor = OutlineColor;
             outline.effectDistance = new Vector2(2f, -2f);
             outline.useGraphicAlpha = true;
         }
@@ -468,3 +468,5 @@ namespace FiveDaysOfHaze.UI
         }
     }
 }
+
+

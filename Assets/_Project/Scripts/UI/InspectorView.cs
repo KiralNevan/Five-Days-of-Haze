@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using FiveDaysOfHaze.Investigation;
 using UnityEngine;
@@ -23,7 +23,7 @@ namespace FiveDaysOfHaze.UI
         private static readonly Color PaperHover = new Color(1f, 0.930f, 0.900f, 1f);
         private static readonly Color PaperPressed = new Color(0.900f, 0.760f, 0.740f, 1f);
         private static readonly Color ShadeColor = new Color(0.008f, 0.010f, 0.012f, 0.30f);
-        private static readonly Color RedOutline = new Color(0.740f, 0.250f, 0.220f, 1f);
+        private static readonly Color OutlineColor = new Color(0.220f, 0.470f, 0.360f, 1f);
 
         private readonly List<GameObject> _answerButtons = new List<GameObject>();
 
@@ -295,7 +295,7 @@ namespace FiveDaysOfHaze.UI
             actionHost.pixelsPerUnitMultiplier = _buttonSprite != null ? 1.4f : 1f;
             Place(actionHost.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 22f), new Vector2(200f, 48f));
 
-            AddRedOutline(actionHost);
+            AddOutline(actionHost);
             _action = actionHost.gameObject.AddComponent<Button>();
             _action.targetGraphic = actionHost;
             var colors = _action.colors;
@@ -343,7 +343,7 @@ namespace FiveDaysOfHaze.UI
                 new Vector2(0f, -index * 66f),
                 new Vector2(0f, 56f));
 
-            AddRedOutline(background);
+            AddOutline(background);
             var button = background.gameObject.AddComponent<Button>();
             button.targetGraphic = background;
             var colors = button.colors;
@@ -380,10 +380,10 @@ namespace FiveDaysOfHaze.UI
             }
         }
 
-        private static void AddRedOutline(Graphic graphic)
+        private static void AddOutline(Graphic graphic)
         {
             var outline = graphic.gameObject.AddComponent<Outline>();
-            outline.effectColor = RedOutline;
+            outline.effectColor = OutlineColor;
             outline.effectDistance = new Vector2(2f, -2f);
             outline.useGraphicAlpha = true;
         }
@@ -421,3 +421,5 @@ namespace FiveDaysOfHaze.UI
         public string Text { get; }
     }
 }
+
+
