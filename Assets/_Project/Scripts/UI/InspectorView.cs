@@ -271,7 +271,7 @@ namespace FiveDaysOfHaze.UI
 
             var namePlate = OverlayFactory.NewImage(panel.transform, "NamePlate", _nameplateSprite != null ? Color.white : new Color(0.55f, 0.18f, 0.18f, 1f), _nameplateSprite);
             namePlate.pixelsPerUnitMultiplier = _nameplateSprite != null ? 1.4f : 1f;
-            Place(namePlate.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(30f, -12f), new Vector2(320f, 54f));
+            Place(namePlate.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(0f, -12f), new Vector2(320f, 54f));
 
             _name = OverlayFactory.NewText(namePlate.transform, "Name", string.Empty, 22, FontStyle.Bold, TextAnchor.MiddleLeft, _sansBold, NameText);
             _name.raycastTarget = false;
