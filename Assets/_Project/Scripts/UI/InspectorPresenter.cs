@@ -1,3 +1,4 @@
+using System;
 using FiveDaysOfHaze.Player;
 using UnityEngine;
 
@@ -6,31 +7,35 @@ namespace FiveDaysOfHaze.UI
     public sealed class InspectorPresenter : MonoBehaviour
     {
         private const int PortraitLayer = 31;
+        private const float WalkSpeed = 1.25f;
 
         private static readonly Color SuitColor = new Color(0.105f, 0.145f, 0.205f, 1f);
         private static readonly Color ShirtColor = new Color(0.760f, 0.790f, 0.820f, 1f);
         private static readonly Color SkinColor = new Color(0.760f, 0.610f, 0.470f, 1f);
         private static readonly Color HatColor = new Color(0.060f, 0.085f, 0.125f, 1f);
         private static readonly Color BadgeColor = new Color(0.840f, 0.630f, 0.260f, 1f);
-        private static readonly Color PortraitBackground = new Color(0.045f, 0.058f, 0.078f, 1f);
 
         private FirstPersonController _player;
         private Transform _standPoint;
         private GameObject _root;
         private GameObject _modelPrefab;
         private Transform _focusTarget;
-        private RenderTexture _portraitTexture;
-        private Camera _portraitCamera;
-        private Camera _mainCamera;
-        private int _mainCameraMask;
-        private bool _worldHiddenByPortrait;
+        private Transform _standFocus;
+        private Animator _animator;
+        private Vector3 _entryPoint;
+        private bool _hasEntry;
+        private Vector3[] _entryRoute;
+        private Vector3[] _leaveRoute;
+        private int _routeIndex;
+        private bool _entering;
+        private bool _leaving;
+        private Action _onArrived;
+        private Action _onLeft;
         private Material _suit;
         private Material _shirt;
         private Material _skin;
         private Material _hat;
         private Material _badge;
-
-        public Texture PortraitTexture => _portraitTexture;
 
         public static InspectorPresenter Attach(
             Transform parent,
@@ -47,54 +52,209 @@ namespace FiveDaysOfHaze.UI
             return host;
         }
 
-        public void Show(string inspectorName)
+        public void Show(string inspectorName, Action onArrived = null)
         {
             if (_root == null)
             {
                 return;
             }
 
-            Position();
-            _root.SetActive(true);
-            if (_portraitCamera != null)
-            {
-                _portraitCamera.enabled = true;
-            }
+            _onArrived = onArrived;
+            _onLeft = null;
+            _leaving = false;
+            _routeIndex = 0;
 
-            if (!_worldHiddenByPortrait)
+            if (_hasEntry && _entryRoute != null && _entryRoute.Length > 0)
             {
-                _mainCamera = Camera.main;
-                if (_mainCamera != null)
+                _root.transform.position = _entryPoint;
+                var direction = _entryRoute[0] - _entryPoint;
+                direction.y = 0f;
+                if (direction.sqrMagnitude > 0.0001f)
                 {
-                    _mainCameraMask = _mainCamera.cullingMask;
-                    _mainCamera.cullingMask = _mainCameraMask & ~(1 << PortraitLayer);
-                    _worldHiddenByPortrait = true;
+                    _root.transform.rotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
                 }
+
+                _entering = true;
+                _root.SetActive(true);
+                PlayAnimation("Walk");
+                _player?.FocusOn(_focusTarget != null ? _focusTarget : _root.transform, 0.45f);
+                return;
             }
 
-            _player?.FocusOn(_focusTarget != null ? _focusTarget : _root.transform, 0.45f);
+            _entering = false;
+            _root.SetActive(true);
+            PositionAtStand();
+            PlayAnimation("Talking");
+            FocusOnStand();
+            CompleteArrival();
+        }
+
+        public void Leave(Action onLeft = null)
+        {
+            if (_root == null || !_root.activeSelf)
+            {
+                onLeft?.Invoke();
+                return;
+            }
+
+            if (!_hasEntry || _leaveRoute == null || _leaveRoute.Length == 0)
+            {
+                Hide();
+                onLeft?.Invoke();
+                return;
+            }
+
+            _entering = false;
+            _leaving = true;
+            _routeIndex = 0;
+            _onLeft = onLeft;
+            PlayAnimation("Walk");
         }
 
         public void Hide()
         {
+            _entering = false;
+            _leaving = false;
+            _onArrived = null;
+            _onLeft = null;
             if (_root != null)
             {
                 _root.SetActive(false);
             }
+        }
 
-            if (_portraitCamera != null)
+        private void Update()
+        {
+            if (!_entering && !_leaving)
             {
-                _portraitCamera.enabled = false;
+                return;
             }
 
-            if (_worldHiddenByPortrait && _mainCamera != null)
+            var delta = Mathf.Min(Time.deltaTime, 0.1f);
+            var route = _entering ? _entryRoute : _leaveRoute;
+            if (route == null || route.Length == 0)
             {
-                _mainCamera.cullingMask = _mainCameraMask;
-                _worldHiddenByPortrait = false;
+                FinishRoute();
+                return;
+            }
+
+            var index = Mathf.Min(_routeIndex, route.Length - 1);
+            if (!MoveTowards(route[index], delta))
+            {
+                return;
+            }
+
+            _routeIndex++;
+            if (_routeIndex < route.Length)
+            {
+                return;
+            }
+
+            FinishRoute();
+        }
+
+        private void FinishRoute()
+        {
+            if (_leaving)
+            {
+                _leaving = false;
+                var onLeft = _onLeft;
+                _onLeft = null;
+                Hide();
+                onLeft?.Invoke();
+                return;
+            }
+
+            _entering = false;
+            PositionAtStand();
+            PlayAnimation("Talking");
+            FocusOnStand();
+            CompleteArrival();
+        }
+
+        private void CompleteArrival()
+        {
+            var onArrived = _onArrived;
+            _onArrived = null;
+            onArrived?.Invoke();
+        }
+
+        private void PositionAtStand()
+        {
+            if (_root == null)
+            {
+                return;
+            }
+
+            _root.transform.position = ResolveStandPosition();
+            FacePlayer();
+        }
+
+        private void FacePlayer()
+        {
+            if (_player == null || _root == null)
+            {
+                return;
+            }
+
+            var look = _player.transform.position - _root.transform.position;
+            look.y = 0f;
+            if (look.sqrMagnitude > 0.0001f)
+            {
+                _root.transform.rotation = Quaternion.LookRotation(look.normalized, Vector3.up);
             }
         }
 
-        private void Position()
+        private void FocusOnStand()
+        {
+            if (_player == null)
+            {
+                return;
+            }
+
+            _player.FocusOn(_standFocus != null ? _standFocus : _root.transform, 0.45f);
+        }
+
+        private bool MoveTowards(Vector3 target, float delta)
+        {
+            if (_root == null)
+            {
+                return true;
+            }
+
+            var position = _root.transform.position;
+            var direction = target - position;
+            direction.y = 0f;
+            if (direction.sqrMagnitude <= 0.0025f)
+            {
+                _root.transform.position = new Vector3(target.x, 0f, target.z);
+                return true;
+            }
+
+            var look = Quaternion.LookRotation(direction.normalized, Vector3.up);
+            if (Quaternion.Angle(_root.transform.rotation, look) > 75f)
+            {
+                _root.transform.rotation = Quaternion.RotateTowards(_root.transform.rotation, look, 540f * delta);
+                return false;
+            }
+
+            var step = Mathf.Min(WalkSpeed * delta, direction.magnitude);
+            _root.transform.position = position + direction.normalized * step;
+            _root.transform.rotation = Quaternion.Slerp(_root.transform.rotation, look, Mathf.Clamp01(delta * 8f));
+            return false;
+        }
+
+        private void PlayAnimation(string stateName)
+        {
+            if (_animator == null || _animator.runtimeAnimatorController == null)
+            {
+                return;
+            }
+
+            _animator.CrossFadeInFixedTime(stateName, 0.15f);
+        }
+
+        private Vector3 ResolveStandPosition()
         {
             Vector3 position;
             if (_standPoint != null)
@@ -113,19 +273,7 @@ namespace FiveDaysOfHaze.UI
             }
 
             position.y = 0f;
-            _root.transform.position = position;
-
-            if (_player == null)
-            {
-                return;
-            }
-
-            Vector3 look = _player.transform.position;
-            look.y = position.y;
-            if ((look - position).sqrMagnitude > 0.0001f)
-            {
-                _root.transform.rotation = Quaternion.LookRotation(look - position, Vector3.up);
-            }
+            return position;
         }
 
         private void Build()
@@ -137,6 +285,7 @@ namespace FiveDaysOfHaze.UI
             {
                 var model = Instantiate(_modelPrefab, _root.transform, false);
                 model.name = "InspectorModel";
+                _animator = model.GetComponentInChildren<Animator>();
                 foreach (var child in model.GetComponentsInChildren<Transform>(true))
                 {
                     child.gameObject.layer = PortraitLayer;
@@ -152,7 +301,36 @@ namespace FiveDaysOfHaze.UI
             focus.transform.localPosition = new Vector3(0f, _modelPrefab != null ? 1.62f : 1.78f, 0f);
             _focusTarget = focus.transform;
 
-            BuildPortraitRig();
+            var standPosition = ResolveStandPosition();
+            var standFocusObject = new GameObject("Inspector_StandFocus");
+            if (_standPoint != null)
+            {
+                standFocusObject.transform.SetParent(_standPoint, false);
+                standFocusObject.transform.localPosition = new Vector3(0f, 1.5f, 0f);
+            }
+            else
+            {
+                standFocusObject.transform.SetParent(transform, false);
+                standFocusObject.transform.position = standPosition + Vector3.up * 1.5f;
+            }
+
+            _standFocus = standFocusObject.transform;
+
+            var entry = GameObject.Find("Inspector_EntryPoint");
+            if (entry != null)
+            {
+                _entryPoint = entry.transform.position;
+                _entryPoint.y = 0f;
+                _hasEntry = true;
+                _entryRoute = new[]
+                {
+                    new Vector3(-1.4f, 0f, -2.8f),
+                    new Vector3(0.5f, 0f, -1.6f),
+                    standPosition
+                };
+                _leaveRoute = new[] { _entryRoute[1], _entryRoute[0], _entryPoint };
+            }
+
             _root.SetActive(false);
         }
 
@@ -182,42 +360,6 @@ namespace FiveDaysOfHaze.UI
             Part(PrimitiveType.Cylinder, _root.transform, new Vector3(0f, 1.98f, 0f), new Vector3(0.40f, 0.035f, 0.40f), _hat);
             Part(PrimitiveType.Cube, _root.transform, new Vector3(0f, 2.06f, 0f), new Vector3(0.36f, 0.12f, 0.36f), _hat);
             Part(PrimitiveType.Cube, _root.transform, new Vector3(0f, 1.55f, 0.20f), new Vector3(0.12f, 0.12f, 0.03f), _badge);
-        }
-
-        private void BuildPortraitRig()
-        {
-            _portraitTexture = new RenderTexture(512, 768, 16, RenderTextureFormat.ARGB32);
-            _portraitTexture.name = "InspectorPortrait";
-            _portraitTexture.Create();
-
-            var cameraObject = new GameObject("InspectorPortraitCamera");
-            cameraObject.transform.SetParent(_root.transform, false);
-            cameraObject.transform.localPosition = new Vector3(0f, _modelPrefab != null ? 1.55f : 1.72f, 1.75f);
-            cameraObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-
-            _portraitCamera = cameraObject.AddComponent<Camera>();
-            _portraitCamera.clearFlags = CameraClearFlags.SolidColor;
-            _portraitCamera.backgroundColor = new Color(PortraitBackground.r, PortraitBackground.g, PortraitBackground.b, 0f);
-            _portraitCamera.cullingMask = 1 << PortraitLayer;
-            _portraitCamera.targetTexture = _portraitTexture;
-            _portraitCamera.depth = -10f;
-            _portraitCamera.fieldOfView = 34f;
-            _portraitCamera.nearClipPlane = 0.05f;
-            _portraitCamera.farClipPlane = 3f;
-            _portraitCamera.allowHDR = false;
-            _portraitCamera.allowMSAA = true;
-            _portraitCamera.enabled = false;
-
-            var lightObject = new GameObject("InspectorPortraitLight");
-            lightObject.transform.SetParent(_root.transform, false);
-            lightObject.transform.localPosition = new Vector3(0f, _modelPrefab != null ? 1.72f : 1.90f, 0.80f);
-            var portraitLight = lightObject.AddComponent<Light>();
-            portraitLight.type = LightType.Point;
-            portraitLight.range = 2.5f;
-            portraitLight.intensity = 1.4f;
-            portraitLight.color = new Color(1f, 0.94f, 0.84f, 1f);
-            portraitLight.cullingMask = 1 << PortraitLayer;
-            portraitLight.shadows = LightShadows.None;
         }
 
         private static GameObject Part(
@@ -271,23 +413,5 @@ namespace FiveDaysOfHaze.UI
             return material;
         }
 
-        private void OnDestroy()
-        {
-            if (_worldHiddenByPortrait && _mainCamera != null)
-            {
-                _mainCamera.cullingMask = _mainCameraMask;
-            }
-
-            if (_portraitCamera != null)
-            {
-                _portraitCamera.targetTexture = null;
-            }
-
-            if (_portraitTexture != null)
-            {
-                _portraitTexture.Release();
-                Destroy(_portraitTexture);
-            }
-        }
     }
 }

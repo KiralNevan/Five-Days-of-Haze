@@ -300,7 +300,29 @@ namespace FiveDaysOfHaze.Tests.PlayMode
 
             var view = Object.FindFirstObjectByType<InspectorView>();
             Assert.IsNotNull(view, "InspectorView is missing from the Office scene.");
-            Assert.IsTrue(view.IsVisible, "The inspector panel should be visible.");
+
+            var deadline = Time.realtimeSinceStartup + 8f;
+            while (!view.IsVisible && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            Assert.IsTrue(view.IsVisible, "The inspector panel should be visible after the inspector arrives.");
+
+            var presenter = Object.FindFirstObjectByType<InspectorPresenter>();
+            Assert.IsNotNull(presenter, "InspectorPresenter is missing from the Office scene.");
+            var rootField = typeof(InspectorPresenter).GetField("_root", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(rootField, "InspectorPresenter._root was not found.");
+            var inspectorRoot = rootField.GetValue(presenter) as GameObject;
+            Assert.IsNotNull(inspectorRoot, "The inspector model is missing.");
+            Assert.IsTrue(inspectorRoot.activeSelf, "The inspector should be visible in the room.");
+            Assert.IsTrue((Camera.main.cullingMask & (1 << 31)) != 0, "The main camera should render the inspector layer.");
+            Assert.Less(
+                Vector3.Distance(
+                    new Vector3(inspectorRoot.transform.position.x, 0f, inspectorRoot.transform.position.z),
+                    new Vector3(1.6f, 0f, -1.2f)),
+                0.1f,
+                "The inspector should stand at Inspector_StandPoint.");
         }
 
         private static void DismissMorningBriefing(OfficeSession office)

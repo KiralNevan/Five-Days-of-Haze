@@ -91,6 +91,14 @@ namespace FiveDaysOfHaze.UI
 
         public Texture PortraitTexture => _portraitTexture;
 
+        public void SetNameTagVisible(bool visible)
+        {
+            if (_tagRoot != null)
+            {
+                _tagRoot.gameObject.SetActive(visible);
+            }
+        }
+
         public static AssistantPresenter Attach(
             Transform parent,
             FirstPersonController player,

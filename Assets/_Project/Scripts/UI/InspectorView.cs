@@ -40,8 +40,6 @@ namespace FiveDaysOfHaze.UI
         private Text _body;
         private Button _action;
         private Text _actionLabel;
-        private RawImage _portrait;
-        private Text _portraitFallback;
         private RectTransform _answerRoot;
         private Font _sans;
         private Font _sansBold;
@@ -68,20 +66,6 @@ namespace FiveDaysOfHaze.UI
             host._skin = skin ?? new OverlaySkin();
             host.Build();
             return host;
-        }
-
-        public void SetPortrait(Texture texture)
-        {
-            if (_portrait != null)
-            {
-                _portrait.texture = texture;
-                _portrait.enabled = texture != null;
-            }
-
-            if (_portraitFallback != null)
-            {
-                _portraitFallback.gameObject.SetActive(texture == null);
-            }
         }
 
         public void ShowQuestion(InvestigationDefinition definition, InvestigationQuestion question, int index, int total)
@@ -240,25 +224,9 @@ namespace FiveDaysOfHaze.UI
             shade.raycastTarget = false;
             OverlayFactory.Stretch(shade.rectTransform);
 
-            BuildPortrait(_root.transform);
             BuildDialogueBox(_root.transform);
             BuildAnswerRoot(_root.transform);
             _root.SetActive(false);
-        }
-
-        private void BuildPortrait(Transform parent)
-        {
-            var host = new GameObject("Portrait", typeof(RectTransform), typeof(RawImage));
-            host.transform.SetParent(parent, false);
-            _portrait = host.GetComponent<RawImage>();
-            _portrait.color = Color.white;
-            _portrait.raycastTarget = false;
-            _portrait.enabled = false;
-            Place(_portrait.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(16f, 0f), new Vector2(560f, 840f));
-
-            _portraitFallback = OverlayFactory.NewText(parent, "Initials", "IB", 110, FontStyle.Bold, TextAnchor.LowerCenter, _sansBold, new Color(0.90f, 0.88f, 0.82f, 0.20f));
-            _portraitFallback.raycastTarget = false;
-            Place(_portraitFallback.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(16f, 0f), new Vector2(560f, 840f));
         }
 
         private void BuildDialogueBox(Transform parent)

@@ -167,7 +167,6 @@ namespace FiveDaysOfHaze.UI
             inspectorView.ContinueRequested += OnInspectorContinue;
             inspectorView.CloseRequested += OnInspectorClose;
             inspectorPresenter = InspectorPresenter.Attach(transform, player, inspectorStandPoint, inspectorModelPrefab);
-            inspectorView.SetPortrait(inspectorPresenter.PortraitTexture);
             BuildInspectorDialogue();
 
             assistantView = AssistantView.Attach(transform, overlaySkin);
@@ -445,9 +444,19 @@ namespace FiveDaysOfHaze.UI
             CloseOverlay();
             player?.SetModalOverlay(true);
             var definition = session != null ? session.Investigation.Definition : null;
-            inspectorPresenter?.Show(definition != null ? definition.InspectorName : "Inspektur");
+            assistantPresenter?.SetNameTagVisible(false);
+            if (inspectorPresenter != null)
+            {
+                inspectorPresenter.Show(
+                    definition != null ? definition.InspectorName : "Inspektur",
+                    StartInspectorIntro);
+            }
+            else
+            {
+                StartInspectorIntro();
+            }
+
             SetDialogueHudVisible(false);
-            StartInspectorIntro();
         }
 
         private void OnInspectorQuestionAsked(InspectorQuestionAsked evt)
@@ -711,7 +720,8 @@ namespace FiveDaysOfHaze.UI
         private void OnInspectorClose()
         {
             inspectorView?.Hide();
-            inspectorPresenter?.Hide();
+            inspectorPresenter?.Leave();
+            assistantPresenter?.SetNameTagVisible(true);
             investigationView?.Hide();
             pendingInspectorRun = null;
             pendingInspectorAnswerId = null;
