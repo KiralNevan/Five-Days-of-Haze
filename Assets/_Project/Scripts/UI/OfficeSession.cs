@@ -32,7 +32,6 @@ namespace FiveDaysOfHaze.UI
         [SerializeField] private GameRoot gameRoot;
         [SerializeField] private DocumentDefinition[] documents = Array.Empty<DocumentDefinition>();
         [SerializeField] private PhoneCallDefinition[] calls = Array.Empty<PhoneCallDefinition>();
-        [SerializeField] private EndingDefinition[] endings = Array.Empty<EndingDefinition>();
         [SerializeField] private OfficeHud hud;
         [SerializeField] private DocumentView documentView;
         [SerializeField] private PhoneView phoneView;
@@ -1602,24 +1601,6 @@ namespace FiveDaysOfHaze.UI
             }
 
             endingView?.Show(evt, builder.ToString());
-        }
-
-        private EndingDefinition FindEnding(EndingKind kind)
-        {
-            if (endings == null)
-            {
-                return null;
-            }
-
-            for (var i = 0; i < endings.Length; i++)
-            {
-                if (endings[i] != null && endings[i].Kind == kind)
-                {
-                    return endings[i];
-                }
-            }
-
-            return null;
         }
 
         private void AppendEpilogueVariants(StringBuilder builder)
