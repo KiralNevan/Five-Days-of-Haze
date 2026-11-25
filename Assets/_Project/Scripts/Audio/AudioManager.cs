@@ -7,12 +7,15 @@ namespace FiveDaysOfHaze.Audio
     {
         private AudioProfile _profile;
         private AudioSource _musicSource;
+        private AudioSource _highSuspicionMusicSource;
         private AudioSource _officeSource;
         private AudioSource _smokeSource;
         private AudioSource _clockSource;
         private AudioSource _phoneSource;
         private AudioSource _sfxSource;
         private bool _phoneRinging;
+        private float _fireIntensity;
+        private float _suspicion;
 
         public static AudioManager Attach(Transform parent, AudioProfile profile)
         {
@@ -42,13 +45,15 @@ namespace FiveDaysOfHaze.Audio
 
             _profile = profile;
             _musicSource = CreateSource("Music", true);
+            _highSuspicionMusicSource = CreateSource("HighSuspicionMusic", true);
             _officeSource = CreateSource("OfficeAmbience", true);
             _smokeSource = CreateSource("SmokeAmbience", true);
             _clockSource = CreateSource("ClockTick", true);
             _phoneSource = CreateSource("PhoneRing", true);
             _sfxSource = CreateSource("SFX", false);
 
-            StartLoop(_musicSource, _profile.Music, _profile.MusicVolume);
+            StartLoop(_musicSource, _profile.Music, 0f);
+            StartLoop(_highSuspicionMusicSource, _profile.HighSuspicionMusic, 0f);
             StartLoop(_officeSource, _profile.OfficeAmbience, _profile.OfficeVolume);
             StartLoop(_smokeSource, _profile.SmokeAmbience, _profile.SmokeVolume);
             StartLoop(_clockSource, _profile.ClockTick, _profile.ClockTickVolume);
@@ -63,16 +68,24 @@ namespace FiveDaysOfHaze.Audio
                 return;
             }
 
-            var intensity = Mathf.Clamp01(severity);
+            _fireIntensity = Mathf.Clamp01(severity);
             if (_smokeSource != null)
             {
-                _smokeSource.volume = _profile.SmokeVolume * Mathf.Lerp(0.35f, 1f, intensity);
+                _smokeSource.volume = _profile.SmokeVolume * Mathf.Lerp(0.35f, 1f, _fireIntensity);
             }
 
-            if (_musicSource != null)
+            ApplyMusicMix();
+        }
+
+        public void SetSuspicion(float suspicion)
+        {
+            if (_profile == null)
             {
-                _musicSource.volume = _profile.MusicVolume * Mathf.Lerp(0.8f, 1f, intensity);
+                return;
             }
+
+            _suspicion = Mathf.Clamp(suspicion, 0f, 100f);
+            ApplyMusicMix();
         }
 
         public void SetPhoneRinging(bool ringing)
@@ -137,6 +150,26 @@ namespace FiveDaysOfHaze.Audio
             if (clip != null)
             {
                 source.Play();
+            }
+        }
+
+        private void ApplyMusicMix()
+        {
+            var fireMultiplier = Mathf.Lerp(0.8f, 1f, _fireIntensity);
+            var middleIntensity = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(40f, 69f, _suspicion));
+            var musicIntensity = _suspicion < 40f ? 0f : Mathf.Lerp(0.25f, 1f, middleIntensity);
+            var highIntensity = _suspicion < 70f
+                ? 0f
+                : Mathf.Lerp(0.2f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(70f, 100f, _suspicion)));
+
+            if (_musicSource != null)
+            {
+                _musicSource.volume = _profile.MusicVolume * musicIntensity * fireMultiplier;
+            }
+
+            if (_highSuspicionMusicSource != null)
+            {
+                _highSuspicionMusicSource.volume = _profile.HighSuspicionMusicVolume * highIntensity * fireMultiplier;
             }
         }
 

@@ -19,10 +19,10 @@ namespace FiveDaysOfHaze.UI
         [SerializeField] private Text[] choiceSubLabels;
         [SerializeField] private Text[] choiceNumberLabels;
 
-        private static readonly Color ActiveDotColor = new Color(0.140f, 0.660f, 0.360f, 1f);
-        private static readonly Color ActiveSubColor = new Color(0.110f, 0.450f, 0.250f, 1f);
-        private static readonly Color IdleDotColor = new Color(0.620f, 0.540f, 0.340f, 1f);
-        private static readonly Color IdleSubColor = new Color(0.420f, 0.450f, 0.490f, 1f);
+        private static readonly Color ActiveDotColor = OfficePhoneTheme.ActiveDot;
+        private static readonly Color ActiveSubColor = OfficePhoneTheme.ActiveSub;
+        private static readonly Color IdleDotColor = OfficePhoneTheme.IdleDot;
+        private static readonly Color IdleSubColor = OfficePhoneTheme.IdleSub;
 
         private Image callDot;
         private Text footHint;
@@ -31,6 +31,7 @@ namespace FiveDaysOfHaze.UI
 
         private void Awake()
         {
+            OfficePhoneTheme.Apply(transform, choiceButtons, choiceLabels, choiceSubLabels, choiceNumberLabels);
             CacheExtraVisuals();
 
             if (choiceButtons != null)
@@ -107,7 +108,7 @@ namespace FiveDaysOfHaze.UI
 
             if (callLabel != null)
             {
-                callLabel.text = "BERITA ACARA TELEPON DINAS";
+                callLabel.text = "INTERKOM DINAS  \u2022  SAMBUNGAN AKTIF";
             }
 
             if (nameLabel != null)
@@ -141,6 +142,7 @@ namespace FiveDaysOfHaze.UI
                 footHint.text = "Tekan angka 1, 2, atau 3 untuk merespons";
             }
 
+            OfficePhoneTheme.SetPanelHeight(transform, true);
             ShowChoices(call);
         }
 
@@ -148,7 +150,7 @@ namespace FiveDaysOfHaze.UI
         {
             if (callLabel != null)
             {
-                callLabel.text = "PESAWAT TELEPON DINAS";
+                callLabel.text = "INTERKOM DINAS  \u2022  PESAWAT 02";
             }
 
             if (nameLabel != null)
@@ -182,6 +184,7 @@ namespace FiveDaysOfHaze.UI
                 footHint.text = "Menunggu panggilan masuk";
             }
 
+            OfficePhoneTheme.SetPanelHeight(transform, false);
             HideChoices();
         }
 

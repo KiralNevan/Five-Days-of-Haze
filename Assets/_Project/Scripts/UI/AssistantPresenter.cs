@@ -32,6 +32,7 @@ namespace FiveDaysOfHaze.UI
         private static readonly Color TagColor = new Color(0.060f, 0.080f, 0.100f, 1f);
         private static readonly Color PortraitBackground = new Color(0.045f, 0.058f, 0.078f, 0f);
         private const int PortraitLayer = 30;
+        private const float BriefingSideOffset = 2.05f;
 
         private FirstPersonController _player;
         private AssistantSystem _assistant;
@@ -69,6 +70,10 @@ namespace FiveDaysOfHaze.UI
         private Vector3[] _printerRoute;
         private Vector3[] _deliveryRoute;
         private Vector3[] _returnRoute;
+        private Vector3 _stationExit;
+        private Vector3 _frontRight;
+        private Vector3 _frontAisle;
+        private Vector3 _leftAisle;
         private int _routeIndex;
         private State _state = State.Seated;
         private DocumentDefinition _delivering;
@@ -116,7 +121,7 @@ namespace FiveDaysOfHaze.UI
             }
 
             var seat = _player.transform.position;
-            var point = seat + _player.transform.right * 1.9f + _player.transform.forward * 0.15f;
+            var point = seat + _player.transform.right * BriefingSideOffset + _player.transform.forward * 0.15f;
             point.y = 0f;
             _root.transform.position = point;
 
@@ -130,6 +135,7 @@ namespace FiveDaysOfHaze.UI
             _seated = false;
             _state = State.Talking;
             _seatBlend = 0f;
+            _routeIndex = 0;
             UpdatePose(1f, false);
         }
 
@@ -172,7 +178,9 @@ namespace FiveDaysOfHaze.UI
             }
             else
             {
+                _returnRoute = BuildReturnRouteFrom(_root.transform.position);
                 _state = State.Returning;
+                _routeIndex = 0;
                 PlayAnimation("Walk");
             }
         }
@@ -410,7 +418,7 @@ namespace FiveDaysOfHaze.UI
 
             _dropPoint = seat + right * -1.02f + forward * 0.92f;
             _dropPoint.y = 0.84f;
-            _deliveryStandPoint = _dropPoint + right * -0.55f + forward * 0.55f;
+            _deliveryStandPoint = _dropPoint + right * -0.68f + forward * 0.55f;
             _deliveryStandPoint.y = 0f;
 
             var deliveryDirection = _dropPoint - _deliveryStandPoint;
@@ -419,26 +427,46 @@ namespace FiveDaysOfHaze.UI
                 ? Quaternion.LookRotation(deliveryDirection.normalized, Vector3.up)
                 : Quaternion.LookRotation(forward, Vector3.up);
 
+            _stationExit = _sitPoint + forward * 0.8f + right * 0.07f;
+            _stationExit.y = 0f;
+            _frontAisle = _deliveryStandPoint + forward * 0.78f;
+            _frontAisle.y = 0f;
+            _frontRight = new Vector3(_stationExit.x, 0f, _frontAisle.z);
+            _leftAisle = new Vector3(seat.x + right.x * BriefingSideOffset, 0f, _frontAisle.z);
+
             var printer = GameObject.Find("Env_Printer");
             if (printer != null)
             {
-                _printerPoint = printer.transform.position + printer.transform.forward * 1.1f;
-                _printerPoint.y = 0f;
+                var printerCollider = printer.GetComponentInChildren<Collider>();
+                if (printerCollider != null)
+                {
+                    var towardRoom = new Vector3(-printer.transform.position.x, 0f, -printer.transform.position.z);
+                    if (towardRoom.sqrMagnitude < 0.0001f)
+                    {
+                        towardRoom = -printer.transform.forward;
+                    }
+
+                    towardRoom.Normalize();
+                    var edge = printerCollider.bounds.ClosestPoint(printer.transform.position + towardRoom * 3f);
+                    _printerPoint = new Vector3(edge.x, 0f, edge.z) + towardRoom * 0.45f;
+                }
+                else
+                {
+                    _printerPoint = printer.transform.position + printer.transform.forward * 1.5f;
+                    _printerPoint.y = 0f;
+                }
+
                 var printerDirection = printer.transform.position - _printerPoint;
                 printerDirection.y = 0f;
                 _printerLookRotation = printerDirection.sqrMagnitude > 0.0001f
                     ? Quaternion.LookRotation(printerDirection.normalized, Vector3.up)
                     : printer.transform.rotation;
                 _hasPrinter = true;
-
-                var backRight = new Vector3(3.8f, 0f, 2.4f);
-                var centerBack = new Vector3(2.0f, 0f, 2.4f);
-                var backLeft = new Vector3(-3.8f, 0f, 2.4f);
-                var leftBack = new Vector3(-3.5f, 0f, -3.0f);
-                _printerRoute = new[] { backRight, backLeft, leftBack, _printerPoint };
-                _deliveryRoute = new[] { leftBack, backLeft, centerBack, _deliveryStandPoint };
-                _returnRoute = new[] { centerBack, backRight, _sitPoint };
             }
+
+            _printerRoute = new[] { _stationExit, _frontRight, _frontAisle, _printerPoint };
+            _deliveryRoute = new[] { _frontAisle, _deliveryStandPoint };
+            _returnRoute = new[] { _frontAisle, _frontRight, _sitPoint };
 
             _paperMaterial = CreateMaterial(PaperColor, 0.02f);
             if (sceneNpc != null)
@@ -502,6 +530,14 @@ namespace FiveDaysOfHaze.UI
                 collider.height = 1.9f;
                 collider.radius = 0.30f;
             }
+
+            var interactionProxy = _root.GetComponent<AssistantInteractionProxy>();
+            if (interactionProxy == null)
+            {
+                interactionProxy = _root.AddComponent<AssistantInteractionProxy>();
+            }
+
+            interactionProxy.Bind(this);
 
             if (_root.transform.Find("Assistant_FillLight") == null)
             {
@@ -709,6 +745,7 @@ namespace FiveDaysOfHaze.UI
 
             _delivering = null;
             PlacePaper();
+            _returnRoute = BuildReturnRouteFrom(_root.transform.position);
             _state = State.Returning;
             _seated = false;
             _routeIndex = 0;
@@ -732,6 +769,7 @@ namespace FiveDaysOfHaze.UI
         private void CancelDelivery()
         {
             _delivering = null;
+            _routeIndex = 0;
             if (_paper != null)
             {
                 Destroy(_paper.gameObject);
@@ -960,6 +998,25 @@ namespace FiveDaysOfHaze.UI
             }
         }
 
+        private Vector3[] BuildReturnRouteFrom(Vector3 from)
+        {
+            if (Vector3.Distance(from, _sitPoint) < 1.2f)
+            {
+                return new[] { _sitPoint };
+            }
+
+            if (from.z > _frontAisle.z + 0.4f)
+            {
+                return from.x < 0f
+                    ? new[] { _leftAisle, _frontAisle, _frontRight, _sitPoint }
+                    : new[] { _frontAisle, _frontRight, _sitPoint };
+            }
+
+            return from.x < _frontAisle.x
+                ? new[] { _frontAisle, _frontRight, _sitPoint }
+                : new[] { _frontRight, _sitPoint };
+        }
+
         private bool FollowRoute(Vector3[] route, float speed, float delta)
         {
             if (route == null || route.Length == 0)
@@ -988,12 +1045,16 @@ namespace FiveDaysOfHaze.UI
                 return true;
             }
 
+            var look = Quaternion.LookRotation(direction.normalized, Vector3.up);
+            if (Quaternion.Angle(_root.transform.rotation, look) > 75f)
+            {
+                _root.transform.rotation = Quaternion.RotateTowards(_root.transform.rotation, look, 540f * delta);
+                return false;
+            }
+
             var step = Mathf.Min(speed * delta, direction.magnitude);
             _root.transform.position = position + direction.normalized * step;
-            _root.transform.rotation = Quaternion.Slerp(
-                _root.transform.rotation,
-                Quaternion.LookRotation(direction.normalized, Vector3.up),
-                Mathf.Clamp01(delta * 8f));
+            _root.transform.rotation = Quaternion.Slerp(_root.transform.rotation, look, Mathf.Clamp01(delta * 8f));
             return false;
         }
 

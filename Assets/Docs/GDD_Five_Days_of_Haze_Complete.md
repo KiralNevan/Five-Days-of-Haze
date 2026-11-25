@@ -210,6 +210,7 @@ Hari kerja Arya berjalan dari **09:00 sampai 17:00** dan dipecah menjadi agenda 
 * **Genre:** Minimalist Dark Ambient berpadu dawai instrumen petik tradisional Sape' Dayak bernada minor lambat dengan gema rendah.  
 * **Mood:** Menekan, klaustrofobik, dan sarat ketegangan moral.  
 * **Instruments:** Synth drone frekuensi rendah, dawai Sape' akustik, detak mekanik jarum jam dinding, dan deru hembusan angin berasap.
+* **Dinamika Kecurigaan:** Pada 0–39%, musik gelap berhenti dan ambience kantor menjadi dominan. Pada 40–69%, musik dark ambient masuk bertahap. Pada 70–100%, lapisan drone mencekam ditambahkan hingga intensitas penuh.
 
 ### User Interface (UI)
 
