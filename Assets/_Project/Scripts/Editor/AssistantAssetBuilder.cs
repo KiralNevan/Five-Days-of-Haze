@@ -58,6 +58,7 @@ namespace FiveDaysOfHaze.Editor
             var bodyMaterial = CreateMaterial(BodyMaterialPath, bodySource, bodyTexture, bodyNormal, 0.15f);
             var hairMaterial = CreateMaterial(HairMaterialPath, hairSource, hairTexture, hairNormal, 0.25f);
             var clips = BuildClips();
+            VerifyLooping(clips);
             var controller = BuildController(clips);
             var prefab = BuildPrefab(controller, bodyMaterial, hairMaterial);
             WireDefinition(prefab);
@@ -140,11 +141,11 @@ namespace FiveDaysOfHaze.Editor
 
             var clips = new Clips
             {
-                StandingIdle = CreateClipCopy(sourceStanding, "StandingIdle", WrapMode.Loop),
-                SittingIdle = CreateClipCopy(sourceSitIdle, "SittingIdle", WrapMode.Loop),
-                SittingTalking = CreateClipCopy(sourceSitTalking, "SittingTalking", WrapMode.Loop),
-                Walk = CreateClipCopy(sourceWalk, "Walk", WrapMode.Loop),
-                StandUp = CreateClipCopy(sourceStandUp, "StandUp", WrapMode.Once),
+                StandingIdle = CreateClipCopy(sourceStanding, "StandingIdle", WrapMode.Loop, true),
+                SittingIdle = CreateClipCopy(sourceSitIdle, "SittingIdle", WrapMode.Loop, true),
+                SittingTalking = CreateClipCopy(sourceSitTalking, "SittingTalking", WrapMode.Loop, true),
+                Walk = CreateClipCopy(sourceWalk, "Walk", WrapMode.Loop, true),
+                StandUp = CreateClipCopy(sourceStandUp, "StandUp", WrapMode.Clamp, false),
                 SitDown = CreateReversedClip(sourceStandUp, "SitDown")
             };
 
@@ -160,11 +161,11 @@ namespace FiveDaysOfHaze.Editor
                 .FirstOrDefault(clip => clip.name == "mixamo.com");
         }
 
-        private static AnimationClip CreateClipCopy(AnimationClip source, string name, WrapMode wrapMode)
+        private static AnimationClip CreateClipCopy(AnimationClip source, string name, WrapMode wrapMode, bool looping)
         {
             var copy = Object.Instantiate(source);
             copy.name = name;
-            copy.wrapMode = wrapMode;
+            SetLooping(copy, wrapMode, looping);
             var path = ClipsFolder + "/" + name + ".anim";
             if (AssetDatabase.LoadAssetAtPath<AnimationClip>(path) != null)
             {
@@ -175,14 +176,34 @@ namespace FiveDaysOfHaze.Editor
             return copy;
         }
 
+        private static void SetLooping(AnimationClip clip, WrapMode wrapMode, bool looping)
+        {
+            clip.wrapMode = wrapMode;
+            var settings = AnimationUtility.GetAnimationClipSettings(clip);
+            settings.loopTime = looping;
+            AnimationUtility.SetAnimationClipSettings(clip, settings);
+        }
+
+        private static void VerifyLooping(Clips clips)
+        {
+            var looped = new[] { clips.StandingIdle, clips.SittingIdle, clips.SittingTalking, clips.Walk };
+            for (var i = 0; i < looped.Length; i++)
+            {
+                if (!AnimationUtility.GetAnimationClipSettings(looped[i]).loopTime)
+                {
+                    Debug.LogError("Assistant clip is not looping: " + looped[i].name);
+                }
+            }
+        }
+
         private static AnimationClip CreateReversedClip(AnimationClip source, string name)
         {
             var clip = new AnimationClip
             {
                 name = name,
-                frameRate = source.frameRate,
-                wrapMode = WrapMode.Once
+                frameRate = source.frameRate
             };
+            SetLooping(clip, WrapMode.Clamp, false);
 
             var bindings = AnimationUtility.GetCurveBindings(source);
             for (var i = 0; i < bindings.Length; i++)
