@@ -39,9 +39,10 @@ namespace FiveDaysOfHaze.UI
 
         private void Awake()
         {
+            OfficeDocumentTheme.Apply(transform, approveButton, rejectButton, closeButton);
             CachePaperVisuals();
-            Font font = body != null ? body.font : title != null ? title.font : null;
-            Font bold = title != null ? title.font : font;
+            Font font = OfficeDocumentTheme.GetTimesRegular(transform);
+            Font bold = OfficeDocumentTheme.GetTimesBold(transform);
             reasonPanel = DecisionReasonPanel.Attach(transform, font, bold);
 
             if (approveButton != null)
@@ -126,6 +127,7 @@ namespace FiveDaysOfHaze.UI
             LastDecisionReason = null;
             reasonPanel?.Hide();
             BindButtons();
+            OfficeDocumentTheme.SetBodyLayout(transform, true);
             SetSignatureVisible(true);
             SetStampVisible(true);
             ResetStampIdle();
@@ -171,6 +173,7 @@ namespace FiveDaysOfHaze.UI
 
             LastDecisionReason = null;
             reasonPanel?.Hide();
+            OfficeDocumentTheme.SetBodyLayout(transform, false);
             SetSignatureVisible(false);
             SetStampVisible(false);
             SetDecisionButtons(false);
@@ -221,6 +224,7 @@ namespace FiveDaysOfHaze.UI
 
             LastDecisionReason = null;
             reasonPanel?.Hide();
+            OfficeDocumentTheme.SetBodyLayout(transform, false);
             SetSignatureVisible(false);
             SetStampVisible(false);
             SetDecisionButtons(false);
