@@ -27,6 +27,7 @@ namespace FiveDaysOfHaze.Gameplay
             Consequences = new ConsequenceSystem(Bus, Meters, State);
             Investigation = new InvestigationSystem(Bus, Meters, Clock, investigationDefinition);
             Save = saveSystem ?? new SaveSystem();
+            Bus.Subscribe<MeterMaxed>(OnMeterMaxed);
         }
 
         public EventBus Bus { get; }
@@ -78,6 +79,7 @@ namespace FiveDaysOfHaze.Gameplay
                 day = Clock.Day,
                 corruption = Meters.Corruption,
                 suspicion = Meters.Suspicion,
+                busted = Meters.IsBusted,
                 personalMoney = State.PersonalMoney,
                 flags = ToArray(State.Flags),
                 processedDocuments = ToArray(State.ProcessedDocuments),
@@ -95,7 +97,7 @@ namespace FiveDaysOfHaze.Gameplay
             }
 
             State.Restore(data.personalMoney, data.flags, data.processedDocuments);
-            Meters.Reset(data.corruption, data.suspicion, false);
+            Meters.Restore(data.corruption, data.suspicion, data.busted);
             Investigation.RestoreSchedule(data.pendingInspectorDay);
         }
 
@@ -123,6 +125,14 @@ namespace FiveDaysOfHaze.Gameplay
             CurrentEnding = kind;
             Clock.Stop();
             Bus.Publish(new EndingResolved(kind, Meters.Corruption, Fire.ApiTertangani));
+        }
+
+        private void OnMeterMaxed(MeterMaxed evt)
+        {
+            if (evt.Type == MeterType.Suspicion)
+            {
+                Bus.Publish(new InstantBusted(Clock.Day, Meters.Suspicion));
+            }
         }
 
         private static string[] ToArray(IReadOnlyCollection<string> values)

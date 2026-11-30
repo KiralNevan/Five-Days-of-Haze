@@ -35,6 +35,7 @@ namespace FiveDaysOfHaze.Tests
                 day = 3,
                 corruption = 42.5f,
                 suspicion = 67f,
+                busted = true,
                 personalMoney = 750_000_000L,
                 flags = new[] { "KoperDiterima", "RekamanDihapus" },
                 processedDocuments = new[] { "doc.memo", "doc.kuitansi" },
@@ -51,6 +52,7 @@ namespace FiveDaysOfHaze.Tests
             Assert.AreEqual(3, loaded.day);
             Assert.AreEqual(42.5f, loaded.corruption);
             Assert.AreEqual(67f, loaded.suspicion);
+            Assert.IsTrue(loaded.busted);
             Assert.AreEqual(750_000_000L, loaded.personalMoney);
             CollectionAssert.AreEquivalent(new[] { "KoperDiterima", "RekamanDihapus" }, loaded.flags);
             CollectionAssert.AreEquivalent(new[] { "doc.memo", "doc.kuitansi" }, loaded.processedDocuments);

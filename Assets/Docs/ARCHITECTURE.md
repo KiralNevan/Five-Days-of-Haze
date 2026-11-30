@@ -77,6 +77,8 @@ Assets/_Project/
 - **`EventBus`** — event global bertipe (mis. `DocumentApproved`, `CallResolved`,
   `BudgetChanged`). Alternatif ringan: `ScriptableObject` event channel.
 - **`SaveSystem`** — simpan/muat `GameState` ke JSON di `Application.persistentDataPath`.
+  Checkpoint ditulis saat hari mulai dan saat `DayEnded`; keluar di tengah shift memuat
+  ulang hari itu dari pukul 09:00, bukan dari menit terakhir.
 
 ### Budgeting
 
