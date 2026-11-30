@@ -84,8 +84,8 @@ Presentasi inspektur dibuat berbeda dari overlay penuh:
 - Kotak dialog berisi portrait 3D, nameplate, role, progres, pertanyaan, tiga pilihan jawaban,
   reaksi singkat + **LANJUT**, serta panel hasil + **TUTUP**.
 - Portrait memakai RenderTexture dari kamera layer 31 dan lampu portrait terpisah.
-- Jam kantor berhenti selama interogasi. Setelah selesai, panel hasil tetap terbuka dan jam
-  tetap berhenti sampai pemain menekan **TUTUP**.
+- Jam kantor tetap berjalan selama interogasi. Panel hasil tetap terbuka sampai pemain
+  menekan **TUTUP**; jika pemain ditangkap, OTT menghentikan jam.
 - Jawaban fatal memicu penangkapan; setelah **TUTUP**, OTT `Operasi Tangkap Tangan` tampil dan
   jam berhenti.
 - Untuk keperluan demo, inspektur dipicu **langsung** saat kecurigaan 70%
@@ -104,8 +104,8 @@ Presentasi inspektur dibuat berbeda dari overlay penuh:
    berkas. **(selesai)**
 5. **UI:** panel dialog Bu Ratna dan penghapusan panel agenda HUD.
    **(dialog selesai; panel agenda HUD belum dihapus)**
-6. **Inspektur:** tampilan 3D, panel interogasi, pause/resume jam, dan jalur penangkapan
-   **(selesai)**.
+6. **Inspektur:** tampilan 3D, panel interogasi, dan jalur penangkapan **(selesai)**.
+   Jam kantor tidak dijeda; lihat catatan di `PLAN_INSPECTOR_EVENT.md`.
 7. **Scene:** meja asisten, kursi pemain, waypoint, dan penempatan inspektur
    **(meja asisten dibuat runtime; penempatan inspektur selesai; waypoint belum)**.
 8. **Test:** pengantaran berkas, laporan agenda, postur, pemicu inspektur, jawaban benar/fatal,

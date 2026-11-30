@@ -20,6 +20,8 @@ namespace FiveDaysOfHaze.UI
         private AudioManager audioManager;
         private bool sequenceRunning;
 
+        public bool IsVisible => root != null && root.activeSelf;
+
         public static OttOverlayView Attach(Transform parent, OverlaySkin skin)
         {
             var host = new GameObject("OttOverlayView").AddComponent<OttOverlayView>();

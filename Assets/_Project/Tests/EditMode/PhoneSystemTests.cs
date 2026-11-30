@@ -160,6 +160,50 @@ namespace FiveDaysOfHaze.Tests
         }
 
         [Test]
+        public void RingingCall_WithoutExplicitTimeout_UsesDefaultTimeout()
+        {
+            var missed = 0;
+            _bus.Subscribe<CallMissed>(_ => missed++);
+            _phone.LoadDay(new[] { MakeCall("call-default", 1, 10, 40, "accept", "reject", "call.missed") });
+
+            _clock.SetMinuteOfDay(10 * 60 + 40);
+            _phone.Tick();
+            Assert.AreEqual(PhoneState.Ringing, _phone.State);
+
+            _clock.SetMinuteOfDay(10 * 60 + 44);
+            _phone.Tick();
+            Assert.AreEqual(PhoneState.Ringing, _phone.State);
+
+            _clock.SetMinuteOfDay(10 * 60 + 45);
+            _phone.Tick();
+
+            Assert.AreEqual(PhoneState.Idle, _phone.State);
+            Assert.AreEqual(1, missed);
+            Assert.AreEqual(6f, _meters.Suspicion);
+        }
+
+        [Test]
+        public void DismissAllPending_AppliesEveryMissedCall()
+        {
+            var missed = 0;
+            _bus.Subscribe<CallMissed>(_ => missed++);
+            _phone.LoadDay(new[]
+            {
+                MakeCall("call-a", 1, 10, 40, "accept", "reject", "call.missed"),
+                MakeCall("call-b", 1, 14, 10, "accept", "reject", "call.missed")
+            });
+
+            _clock.SetMinuteOfDay(17 * 60);
+            var dismissed = _phone.DismissAllPending();
+
+            Assert.AreEqual(2, dismissed);
+            Assert.AreEqual(2, missed);
+            Assert.AreEqual(12f, _meters.Suspicion);
+            Assert.AreEqual(PhoneState.Idle, _phone.State);
+            Assert.AreEqual(0, _phone.DismissAllPending());
+        }
+
+        [Test]
         public void AnsweredCall_PastTimeout_DoesNotAutoDismiss()
         {
             var missedCount = 0;

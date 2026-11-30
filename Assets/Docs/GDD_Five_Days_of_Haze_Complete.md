@@ -91,7 +91,7 @@ Pemain berinteraksi melalui 3 stasiun fisik meja:
      * **Tab Alokasi Anggaran (E-Budgeting):** Mengelola pembagian anggaran BTT Rp 10 Miliar ke 4 pos (Damkar Lapangan, Water Bombing, Bantuan Logistik/Masker Warga, dan Lain-lain) lengkap dengan grafik diagram lingkaran (*pie chart*) dan slider penyesuaian dana/sunat anggaran.  
      * **Tab Data Hotspot (Intelijen Bencana):** Menampilkan peta satelit Kalimantan dengan sebaran titik api merah interaktif dan indikator konsentrasi asap PM2.5 di setiap kabupaten. Pemain menggunakannya untuk memvalidasi apakah klaim bantuan darurat di lapangan sesuai dengan kondisi riil kebakaran.  
      * **Tab Arsip Harian:** Meninjau arsip laporan bawahan dan rekam jejak serapan anggaran harian yang telah dikonfirmasi, termasuk efektivitas pemadaman di tiap sektor.
-     * **Tab Laporan Harian:** Formulir enam isian manual (saldo kas, titik panas tertangani, status penanganan, penyebab, kasus ISPA, dan serapan anggaran) dengan validasi inline. Form boleh diisi lebih awal, tetapi tombol kirim baru aktif pukul **15:30**.
+     * **Tab Laporan Harian:** Formulir enam isian manual (saldo kas, titik panas terdeteksi, kualitas udara, penyebab, kasus ISPA, dan serapan anggaran) dengan validasi inline. Form boleh diisi lebih awal, tetapi tombol kirim baru aktif pukul **15:30**.
      * **Sistem Peringatan Dini Sistem:** Layar monitor sesekali memunculkan pop-up peringatan merah jika terjadi ketimpangan ekstrem antara titik api satelit vs alokasi belanja, atau notifikasi kebocoran audit yang memicu lonjakan *Suspicion Meter*.
 
    
@@ -199,7 +199,7 @@ Arya **dapat berdiri dari kursi (C)**, berjalan dengan **WASD**, dan **duduk kem
 | 15:30 | Susun dan kirim laporan harian | Form laporan dibuka untuk dikirim | Kecurigaan naik; laporan harian tidak diterima pimpinan |
 | 17:00 | Shift berakhir | Jam kantor mencapai 17:00 | Evaluasi akhir hari dijalankan |
 
-**Rapat koordinasi darurat** memakai jendela rapat khusus yang menutupi meja kerja. Saat rapat dimulai, jam kantor dijeda dan kursor dilepas agar Arya bisa memilih keputusan. Jendela rapat menampilkan peserta, agenda, situasi terkini, tiga pilihan keputusan, dan notulen setelah keputusan diambil. Setiap pilihan menerapkan aturan meter (misalnya memprioritaskan titik panas menurunkan kecurigaan, sedangkan menunda keputusan menaikkannya). Tombol **Tutup Rapat** baru muncul setelah keputusan tercatat; menutup rapat menjalankan jam kantor kembali. Selama rapat, tombol Esc tidak menutup jendela agar keputusan tidak terlewat tanpa sengaja.
+**Rapat koordinasi darurat** memakai jendela rapat khusus yang menutupi meja kerja. Saat rapat dimulai, jam kantor tetap berjalan dan kursor dilepas agar Arya bisa memilih keputusan. Jendela rapat menampilkan peserta, agenda, situasi terkini, tiga pilihan keputusan, dan notulen setelah keputusan diambil. Setiap pilihan menerapkan aturan meter (misalnya memprioritaskan titik panas menurunkan kecurigaan, sedangkan menunda keputusan menaikkannya). Tombol **Tutup Rapat** baru muncul setelah keputusan tercatat; menutup rapat menjalankan jam kantor kembali. Selama rapat, tombol Esc tidak menutup jendela agar keputusan tidak terlewat tanpa sengaja.
 
 **Laporan harian** tetap memakai enam isian manual dengan validasi inline. Form boleh diisi lebih awal, tetapi tombol kirim baru aktif setelah pukul **15:30**. Laporan yang mengandung deviasi mencatat risiko audit lebih tinggi, dan penyelesaian laporan menutup agenda terakhir hari itu.
 
@@ -228,7 +228,7 @@ Antarmuka diegetik yang menyatu dengan lingkungan ruang kantor 3D:
 
 * Monitor PC CRT menampilkan portal SIPD multi-tab (Alokasi Anggaran, Data Hotspot, Arsip, dan Laporan Harian).  
 * **Sudah ada:** **Bu Ratna** (NPC 3D) duduk di meja asisten, berdiri dan berjalan untuk mengantar berkas ke meja Arya, lalu menjawab pertanyaan seperti "apa yang harus saya kerjakan sekarang?" lewat dialog. Dialog tidak menjeda jam. Agenda masih tampil di panel HUD; papan tugas dan Arsip Harian masih rencana.
-* Jendela **Rapat Koordinasi Darurat** menampilkan peserta, agenda, situasi, pilihan keputusan, dan notulen; jam kantor dijeda selama rapat.  
+* Jendela **Rapat Koordinasi Darurat** menampilkan peserta, agenda, situasi, pilihan keputusan, dan notulen; jam kantor tetap berjalan selama rapat.
 * Dua indikator terpasang jelas di layar/meja: **Corruption Meter (0% \- 100%)** dan **Suspicion Meter (0% \- 100%)**.  
 * Jam dinding analog di atas meja sebagai pemantau progres shift **09:00 s.d. 17:00**.  
 * Map berkas fisik, kuitansi vendor, telepon kabel, dan stempel meja yang dapat diklik langsung; berkas baru **diantar Bu Ratna** ke meja sesuai jam masuknya.

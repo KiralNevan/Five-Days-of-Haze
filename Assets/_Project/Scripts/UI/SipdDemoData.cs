@@ -257,6 +257,24 @@ namespace FiveDaysOfHaze.UI
             return day;
         }
 
+        public static string CreateFacts(DayConfig config)
+        {
+            if (config == null)
+            {
+                return FactsText;
+            }
+
+            var detected = config.HotspotCount;
+            var handled = Math.Max(0, detected - 4);
+            return "Titik panas terdeteksi : " + detected + "\n" +
+                   "Titik tertangani        : " + handled + "\n" +
+                   "Kasus ISPA              : 28\n" +
+                   "Saldo kas               : Rp 190.000.000\n" +
+                   "Penyebab dominan        : pembukaan lahan\n" +
+                   "Kualitas udara          : " + config.AirQuality + "\n" +
+                   "Daerah terburuk         : Pulang Pisau";
+        }
+
         public static List<DailyClaimData> CreateClaims()
         {
             return new List<DailyClaimData>
@@ -268,7 +286,7 @@ namespace FiveDaysOfHaze.UI
                 },
                 new DailyClaimData
                 {
-                    Label = "Titik panas tertangani", Options = new[] { "12 titik", "8 titik", "4 titik", "0 titik" },
+                    Label = "Titik panas terdeteksi", Options = new[] { "12 titik", "8 titik", "4 titik", "0 titik" },
                     TruthIndex = 1, Weight = 2, Kind = DailyReportFieldKind.Integer, Placeholder = "8"
                 },
                 new DailyClaimData

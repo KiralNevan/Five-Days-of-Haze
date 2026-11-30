@@ -122,6 +122,10 @@ namespace FiveDaysOfHaze.UI
             }
 
             session = gameRoot.Session;
+            session.Investigation.CanStart = () =>
+                !session.Meetings.IsActive &&
+                !assistantDialogOpen &&
+                !ottShown;
             audioManager = AudioManager.Attach(transform, Resources.Load<AudioProfile>("OfficeAudioProfile"));
             audioManager?.SetSuspicion(session.Meters.Suspicion);
             WindowAtmosphere.Attach(transform, session);
@@ -143,6 +147,7 @@ namespace FiveDaysOfHaze.UI
             session.Bus.Subscribe<BudgetChanged>(OnBudgetChanged);
             session.Bus.Subscribe<MeterChanged>(OnMeterChanged);
             session.Bus.Subscribe<MeterMaxed>(OnMeterMaxed);
+            session.Bus.Subscribe<InstantBusted>(OnInstantBusted);
             session.Bus.Subscribe<MeetingStarted>(OnMeetingStarted);
             monitorShell?.BindBudget(session.Budget);
             monitorShell?.BindBus(session.Bus);
@@ -204,6 +209,13 @@ namespace FiveDaysOfHaze.UI
 
             Refresh();
             sipdRevamp?.RefreshAll();
+            audioManager?.SetSuspicion(session.Meters.Suspicion);
+
+            if (session.Meters.IsBusted && !ottShown && !session.CurrentEnding.HasValue)
+            {
+                CloseAssistantDialog();
+                BeginOtt("Kecurigaan publik mencapai 100%. Inspektorat menemukan aliran dana yang tidak wajar di meja Anda.");
+            }
         }
 
         private void Update()
@@ -214,7 +226,23 @@ namespace FiveDaysOfHaze.UI
             }
 
             TickInspectorDialogue();
-            session.Meetings.Tick();
+            var modalOpen = player != null && player.IsModalOverlayOpen;
+            var canTickMeetings =
+                !session.Investigation.IsActive &&
+                !modalOpen &&
+                !phoneOpen &&
+                !session.Clock.IsShiftEnded &&
+                !ottShown;
+            if (canTickMeetings)
+            {
+                session.Meetings.Tick();
+            }
+
+            if (session.Clock.IsRunning && !ottShown)
+            {
+                session.Investigation.TryStartPending();
+            }
+
             audioManager?.SetPhoneRinging(phone != null && phone.State == PhoneState.Ringing);
             Refresh();
             UpdateOverlays();
@@ -232,6 +260,7 @@ namespace FiveDaysOfHaze.UI
                 session.Bus.Unsubscribe<BudgetChanged>(OnBudgetChanged);
                 session.Bus.Unsubscribe<MeterChanged>(OnMeterChanged);
                 session.Bus.Unsubscribe<MeterMaxed>(OnMeterMaxed);
+                session.Bus.Unsubscribe<InstantBusted>(OnInstantBusted);
                 session.Bus.Unsubscribe<MeetingStarted>(OnMeetingStarted);
                 session.Bus.Unsubscribe<InspectorArrived>(OnInspectorArrived);
                 session.Bus.Unsubscribe<InspectorQuestionAsked>(OnInspectorQuestionAsked);
@@ -743,6 +772,7 @@ namespace FiveDaysOfHaze.UI
             }
 
             player?.SetModalOverlay(false);
+            player?.RestoreFocus();
             SetDialogueHudVisible(true);
         }
 
@@ -784,6 +814,7 @@ namespace FiveDaysOfHaze.UI
             assistantView?.Hide();
             assistantPresenter?.EndTalk();
             player?.SetModalOverlay(false);
+            player?.RestoreFocus();
             SetDialogueHudVisible(true);
         }
 
@@ -846,7 +877,7 @@ namespace FiveDaysOfHaze.UI
 
         private void TryStartMorningBriefing()
         {
-            if (session == null || assistantView == null || assistantPresenter == null || assistantDialogOpen)
+            if (session == null || assistantView == null || assistantPresenter == null || assistantDialogOpen || ottShown)
             {
                 return;
             }
@@ -883,6 +914,7 @@ namespace FiveDaysOfHaze.UI
             assistantView?.Hide();
             assistantPresenter?.EndTalk();
             player?.SetModalOverlay(false);
+            player?.RestoreFocus();
             SetDialogueHudVisible(true);
         }
 
@@ -1580,10 +1612,23 @@ namespace FiveDaysOfHaze.UI
         private void OnDayEnded(DayEnded evt)
         {
             CloseAssistantDialog();
-            if (phone != null && phone.State == PhoneState.Ringing)
+            if (session != null && session.Investigation.IsActive)
             {
-                phone.DismissMissed();
+                session.Investigation.Abort();
+                inspectorView?.Hide();
+                inspectorPresenter?.Hide();
+                investigationView?.Hide();
+                player?.SetModalOverlay(false);
             }
+
+            if (session != null && session.Meetings.IsActive)
+            {
+                session.Meetings.Close();
+                meetingView?.Hide();
+                player?.SetModalOverlay(false);
+            }
+
+            phone?.DismissAllPending();
 
             if (evt.Day >= 5 && session != null && session.CurrentEnding.HasValue)
             {
@@ -1699,6 +1744,21 @@ namespace FiveDaysOfHaze.UI
             BeginOtt("Kecurigaan publik mencapai 100%. Inspektorat menemukan aliran dana yang tidak wajar di meja Anda. Operasi Tangkap Tangan dilakukan sore ini.");
         }
 
+        private void OnInstantBusted(InstantBusted evt)
+        {
+            if (session == null || ottShown || session.CurrentEnding.HasValue)
+            {
+                return;
+            }
+
+            if (session.Investigation.IsActive || session.Investigation.IsArrested)
+            {
+                return;
+            }
+
+            BeginOtt("Kecurigaan publik mencapai 100%. Inspektorat menemukan aliran dana yang tidak wajar di meja Anda. Operasi Tangkap Tangan dilakukan sore ini.");
+        }
+
         private string BuildSummary(int day)
         {
             var builder = new StringBuilder();
@@ -1734,7 +1794,8 @@ namespace FiveDaysOfHaze.UI
             builder.AppendLine("Kegiatan selesai: " + completed + "   Gagal: " + failed);
             builder.AppendLine("Korupsi: " + Mathf.RoundToInt(session.Meters.Corruption) + "%");
             builder.AppendLine("Kecurigaan: " + Mathf.RoundToInt(session.Meters.Suspicion) + "%");
-            builder.AppendLine("Anggaran tersalur: " + FormatRupiah(session.Budget.TotalAllocated) + " dari " + FormatRupiah(session.Budget.TotalBudget));
+            builder.AppendLine("Alokasi anggaran: " + FormatRupiah(session.Budget.TotalAllocated) + " dari " + FormatRupiah(session.Budget.TotalBudget));
+            builder.AppendLine("Total pengajuan disetujui: " + FormatRupiah(documentSystem != null ? documentSystem.ApprovedAmount : 0L));
             builder.AppendLine("Dana efektif: " + FormatRupiah(session.Budget.EffectiveTotal) + " (potongan " + Mathf.RoundToInt(session.Budget.SkimPercent) + "%)");
             builder.AppendLine();
             builder.Append(day < 5

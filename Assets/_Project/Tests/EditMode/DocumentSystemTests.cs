@@ -131,6 +131,26 @@ namespace FiveDaysOfHaze.Tests
         }
 
         [Test]
+        public void ApprovedAmount_SumsApprovedDocumentsAndResetsOnLoadDay()
+        {
+            _docs.LoadDay(new[]
+            {
+                MakeDoc("doc-a", "doc.approve", "doc.reject", amount: 120_000_000),
+                MakeDoc("doc-b", "doc.approve", "doc.reject", amount: 90_000_000)
+            });
+
+            Assert.IsTrue(_docs.OpenNext());
+            _docs.Stamp(true);
+            Assert.IsTrue(_docs.OpenNext());
+            _docs.Stamp(false);
+
+            Assert.AreEqual(120_000_000L, _docs.ApprovedAmount);
+
+            _docs.LoadDay(new[] { MakeDoc("doc-c", "doc.approve", "doc.reject", amount: 75_000_000) });
+            Assert.AreEqual(0L, _docs.ApprovedAmount);
+        }
+
+        [Test]
         public void Stamp_PublishesApproveAndRejectStoryFlags()
         {
             var flags = new List<FlagChanged>();
@@ -156,10 +176,10 @@ namespace FiveDaysOfHaze.Tests
 
         private static DocumentDefinition MakeDoc(
             string id, string approveRule, string rejectRule,
-            string flagApprove = null, string flagReject = null)
+            string flagApprove = null, string flagReject = null, int amount = 0)
         {
             var def = ScriptableObject.CreateInstance<DocumentDefinition>();
-            def.Configure(id, id, DocumentType.Memo, "", 0, approveRule, rejectRule, "", "", 0, flagApprove, flagReject);
+            def.Configure(id, id, DocumentType.Memo, "", amount, approveRule, rejectRule, "", "", 0, flagApprove, flagReject);
             return def;
         }
     }

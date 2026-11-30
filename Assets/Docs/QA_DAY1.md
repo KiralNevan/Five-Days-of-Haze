@@ -17,7 +17,7 @@ Gunakan `DEMO_DAY1_SCRIPT.md` sebagai panduan urutan pengujian.
 
 - [ ] `Assets/_Project/Scenes/Office.unity` bisa dibuka tanpa error.
 - [ ] Tekan Play; tidak ada error merah di Console.
-- [ ] Mulai dari hari baru (reload scene), bukan dari state sebelumnya.
+- [ ] Mulai dari hari baru lewat `Tools/Five Days/Reset Save` (reload scene tetap memuat save).
 - [ ] Folder `Assets/Screenshots/QA/` sudah dibuat.
 - [ ] `DEMO_DAY1_SCRIPT.md` sudah dibuka.
 
@@ -42,7 +42,7 @@ Gunakan `DEMO_DAY1_SCRIPT.md` sebagai panduan urutan pengujian.
 | B3 | Ikon SIPD membuka jendela SIPD | Klik ikon SIPD Kalteng | | | |
 | B4 | Tab Alokasi aktif | Tekan F1 | | | |
 | B5 | Total anggaran Rp 310.000.000 | Lihat panel | | | |
-| B6 | Nilai awal: Damkar 60 jt, Water Bombing 120 jt, Logistik 85 jt, Lain-lain 45 jt | Lihat slider | | | |
+| B6 | Nilai awal: Damkar 62 jt, Water Bombing 120 jt, Logistik 85 jt, Lain-lain 43 jt | Lihat slider | | | |
 | B7 | Peringatan muncul saat Damkar sekitar 50 jt | Geser slider Damkar ke bawah | | | |
 | B8 | Peringatan hilang saat Damkar 62 jt | Geser slider Damkar ke atas | | | |
 | B9 | Tombol "SAHKAN ALOKASI" mengunci alokasi | Klik tombol | | | |
@@ -65,7 +65,7 @@ Gunakan `DEMO_DAY1_SCRIPT.md` sebagai panduan urutan pengujian.
 | C5 | Alasan bisa dipilih dan dikonfirmasi | Pilih alasan, klik SETUJUI BERKAS | | | |
 | C6 | Dokumen berikutnya terbuka otomatis | Lihat setelah konfirmasi | | | |
 | C7 | Counter "Berkas n dari 4" benar | Lihat footer | | | |
-| C8 | Objective O1-02 selesai setelah Memo Damkar disetujui | Lihat agenda | | | |
+| C8 | Objective O1-02 selesai setelah Memo Damkar dibuka | Lihat agenda | | | |
 | C9 | O1-05 selesai setelah RS Darurat disetujui | Lihat agenda | | | |
 | C10 | Kuitansi CV tidak punya objective khusus; efek meter tetap terlihat | Lihat HUD dan agenda | | | |
 | C11 | Efek meter sesuai preview | Bandingkan HUD dengan teks konsekuensi | | | |
@@ -98,7 +98,7 @@ Gunakan `DEMO_DAY1_SCRIPT.md` sebagai panduan urutan pengujian.
 | E4 | Jam berhenti setelah ringkasan | Lihat HUD | | | |
 | E5 | Pemain tidak bisa menekan E di belakang ringkasan | Coba tekan E | | | |
 | E6 | OTT saat Kecurigaan 100% | Belum ada alat uji | Belum dapat diuji | | |
-| E7 | Reload scene mengulang Hari 1 dari awal | Muat ulang scene | | | |
+| E7 | `Tools/Five Days/Reset Save` mengulang Hari 1 dari awal | Jalankan menu reset lalu Play | | | |
 
 ## F. Konsistensi dan tampilan
 
