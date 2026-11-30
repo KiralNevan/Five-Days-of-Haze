@@ -13,6 +13,7 @@ namespace FiveDaysOfHaze.Investigation
         private int _questionIndex = -1;
         private bool _subscribed;
         private bool _pendingImmediate;
+        private bool _pendingStart;
         private bool _immediateTriggeredToday;
 
         public InvestigationSystem(
@@ -35,6 +36,8 @@ namespace FiveDaysOfHaze.Investigation
         }
 
         public InvestigationDefinition Definition => _definition;
+
+        public Func<bool> CanStart { get; set; }
 
         public int ScheduledDay { get; private set; }
 
@@ -77,6 +80,7 @@ namespace FiveDaysOfHaze.Investigation
             IsArrested = false;
             _questionIndex = -1;
             _pendingImmediate = false;
+            _pendingStart = false;
             _immediateTriggeredToday = false;
         }
 
@@ -87,6 +91,18 @@ namespace FiveDaysOfHaze.Investigation
                 return false;
             }
 
+            if (_meters == null || _meters.IsBusted || IsArrested)
+            {
+                return false;
+            }
+
+            if (CanStart != null && !CanStart())
+            {
+                _pendingStart = true;
+                return false;
+            }
+
+            _pendingStart = false;
             IsActive = true;
             IsFinished = false;
             IsArrested = false;
@@ -155,6 +171,16 @@ namespace FiveDaysOfHaze.Investigation
             return true;
         }
 
+        public void Abort()
+        {
+            IsActive = false;
+            IsFinished = false;
+            _questionIndex = -1;
+            _pendingImmediate = false;
+            _pendingStart = false;
+            ScheduledDay = 0;
+        }
+
         public void Dispose()
         {
             if (!_subscribed)
@@ -200,6 +226,7 @@ namespace FiveDaysOfHaze.Investigation
         private void OnDayStarted(DayStarted evt)
         {
             _pendingImmediate = false;
+            _pendingStart = false;
             _immediateTriggeredToday = false;
 
             if (ScheduledDay == 0 || evt.Day != ScheduledDay || IsActive)
@@ -273,6 +300,55 @@ namespace FiveDaysOfHaze.Investigation
             StartImmediate();
         }
 
+        public bool TryStartPending()
+        {
+            if (!_pendingStart)
+            {
+                return false;
+            }
+
+            if (IsActive || IsArrested || _meters == null || _meters.IsBusted || _definition == null)
+            {
+                _pendingStart = false;
+                return false;
+            }
+
+            if (CanStart != null && !CanStart())
+            {
+                return false;
+            }
+
+            if (_definition.ImmediateTrigger)
+            {
+                if (_immediateTriggeredToday ||
+                    _meters.Suspicion < _definition.SuspicionThreshold ||
+                    _clock.Day < _definition.FirstTriggerDay ||
+                    _clock.Day > _definition.LastTriggerDay)
+                {
+                    _pendingStart = false;
+                    return false;
+                }
+
+                _pendingStart = false;
+                _immediateTriggeredToday = true;
+                if (Start())
+                {
+                    return true;
+                }
+
+                _immediateTriggeredToday = false;
+                return false;
+            }
+
+            if (ScheduledDay == 0 || ScheduledDay != _clock.Day)
+            {
+                _pendingStart = false;
+                return false;
+            }
+
+            return Start();
+        }
+
         private void StartImmediate()
         {
             _immediateTriggeredToday = true;
@@ -318,6 +394,8 @@ namespace FiveDaysOfHaze.Investigation
 
             IsActive = false;
             IsArrested = true;
+            _pendingStart = false;
+            _pendingImmediate = false;
             ScheduledDay = 0;
             _bus.Publish(new PlayerArrested(reason));
         }
@@ -326,6 +404,8 @@ namespace FiveDaysOfHaze.Investigation
         {
             IsActive = false;
             IsFinished = true;
+            _pendingStart = false;
+            _pendingImmediate = false;
             ScheduledDay = 0;
             _bus.Publish(new InvestigationFinished(_clock.Day, _definition.Questions.Length));
         }

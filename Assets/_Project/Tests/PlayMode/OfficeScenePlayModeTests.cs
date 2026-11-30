@@ -325,6 +325,98 @@ namespace FiveDaysOfHaze.Tests.PlayMode
                 "The inspector should stand at Inspector_StandPoint.");
         }
 
+        [UnityTest]
+        public IEnumerator OfficeScene_BustedSave_ShowsOtt()
+        {
+            var data = new SaveData
+            {
+                version = SaveSystem.CurrentVersion,
+                day = 1,
+                suspicion = 100f,
+                busted = true,
+                ended = false
+            };
+            File.WriteAllText(SavePath, SaveSystem.ToJson(data));
+
+            SceneManager.LoadScene(SceneName);
+            yield return null;
+            yield return null;
+            yield return null;
+
+            var office = Object.FindFirstObjectByType<OfficeSession>();
+            Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
+            var ott = Object.FindFirstObjectByType<OttOverlayView>();
+            Assert.IsNotNull(ott, "OttOverlayView is missing from the Office scene.");
+
+            var deadline = Time.realtimeSinceStartup + 5f;
+            while (!ott.IsVisible && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            Assert.IsTrue(ott.IsVisible, "A busted save should show the OTT overlay.");
+            Assert.IsTrue(office.Session.Meters.IsBusted, "The busted state should be restored.");
+            Assert.IsFalse(office.Session.Clock.IsRunning, "The clock should stop during OTT.");
+
+            if (File.Exists(SavePath))
+            {
+                File.Delete(SavePath);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator OfficeScene_SuspicionMax_ShowsOttOnce()
+        {
+            SceneManager.LoadScene(SceneName);
+            yield return null;
+            yield return null;
+
+            var office = Object.FindFirstObjectByType<OfficeSession>();
+            Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
+            DismissMorningBriefing(office);
+            office.Session.Meetings.LoadDay(null);
+            office.Session.Investigation.CanStart = () => false;
+            SetClock(office.Session.Clock, 10, 0);
+
+            office.Session.Meters.Add(MeterType.Suspicion, 100f, "test");
+            yield return null;
+            yield return null;
+
+            var ott = Object.FindFirstObjectByType<OttOverlayView>();
+            Assert.IsNotNull(ott, "OttOverlayView is missing from the Office scene.");
+            Assert.IsTrue(ott.IsVisible, "Reaching 100% suspicion should show OTT.");
+            Assert.IsFalse(office.Session.Clock.IsRunning, "The clock should stop during OTT.");
+        }
+
+        [UnityTest]
+        public IEnumerator OfficeScene_MeetingBlocksInspector()
+        {
+            SceneManager.LoadScene(SceneName);
+            yield return null;
+            yield return null;
+
+            var office = Object.FindFirstObjectByType<OfficeSession>();
+            Assert.IsNotNull(office, "OfficeSession is missing from the Office scene.");
+            DismissMorningBriefing(office);
+            SetClock(office.Session.Clock, 11, 0);
+            yield return null;
+
+            Assert.IsTrue(office.Session.Meetings.IsActive, "The meeting should start at 11:00.");
+
+            office.Session.Meters.Add(MeterType.Suspicion, 70f, "test");
+            yield return null;
+
+            Assert.IsFalse(office.Session.Investigation.IsActive, "The inspector should wait while the meeting is active.");
+
+            var close = typeof(OfficeSession).GetMethod("OnMeetingClose", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(close, "OfficeSession.OnMeetingClose not found.");
+            close.Invoke(office, null);
+            yield return null;
+            yield return null;
+
+            Assert.IsTrue(office.Session.Investigation.IsActive, "The inspector should start after the meeting closes.");
+        }
+
         private static void DismissMorningBriefing(OfficeSession office)
         {
             if (office != null)

@@ -15,6 +15,8 @@ namespace FiveDaysOfHaze.Phone
 
     public sealed class PhoneSystem
     {
+        private const int DefaultRingTimeoutMinutes = 5;
+
         private readonly EventBus _bus;
         private readonly MeterSystem _meters;
         private readonly GameClock _clock;
@@ -71,10 +73,15 @@ namespace FiveDaysOfHaze.Phone
             var currentMinute = _clock.Hour * 60 + _clock.Minute;
             if (State == PhoneState.Ringing)
             {
-                if (Ringing != null && Ringing.RingTimeoutMinutes > 0 && _ringStartedMinute >= 0
-                    && currentMinute - _ringStartedMinute >= Ringing.RingTimeoutMinutes)
+                if (Ringing != null && _ringStartedMinute >= 0)
                 {
-                    DismissMissed();
+                    var timeout = Ringing.RingTimeoutMinutes > 0
+                        ? Ringing.RingTimeoutMinutes
+                        : DefaultRingTimeoutMinutes;
+                    if (currentMinute - _ringStartedMinute >= timeout)
+                    {
+                        DismissMissed();
+                    }
                 }
 
                 return;
@@ -172,6 +179,34 @@ namespace FiveDaysOfHaze.Phone
             _bus.Publish(new CallMissed(call.Id, call.MissedRuleId));
             Complete(call);
             return new CallResult(call.Id, null, call.MissedRuleId, applied);
+        }
+
+        public int DismissAllPending()
+        {
+            var dismissed = 0;
+            for (var i = 0; i < _calls.Count; i++)
+            {
+                var call = _calls[i];
+                if (call == null || _handled.Contains(call.Id) || call.Day != _clock.Day || !call.IsAvailable(_state))
+                {
+                    continue;
+                }
+
+                if (!string.IsNullOrEmpty(call.MissedRuleId))
+                {
+                    _meters.Apply(call.MissedRuleId);
+                }
+
+                _bus.Publish(new CallMissed(call.Id, call.MissedRuleId));
+                _handled.Add(call.Id);
+                dismissed++;
+            }
+
+            _ringStartedMinute = -1;
+            Active = null;
+            Ringing = null;
+            State = PhoneState.Idle;
+            return dismissed;
         }
 
         private void Complete(PhoneCallDefinition call)

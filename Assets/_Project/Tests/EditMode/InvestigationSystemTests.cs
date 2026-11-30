@@ -291,6 +291,33 @@ namespace FiveDaysOfHaze.Tests
         }
 
         [Test]
+        public void Start_DoesNotStartWhenBusted()
+        {
+            _clock.StartDay(1);
+            _meters.Add(MeterType.Suspicion, 100f, "test");
+
+            Assert.IsFalse(_system.Start());
+            Assert.IsFalse(_system.IsActive);
+        }
+
+        [Test]
+        public void ImmediateTrigger_WaitsForCanStartGate()
+        {
+            Rebuild(4, true);
+            _clock.StartDay(1);
+            _system.CanStart = () => false;
+
+            _meters.Add(MeterType.Suspicion, 70f, "test");
+
+            Assert.IsFalse(_system.IsActive);
+
+            _system.CanStart = () => true;
+
+            Assert.IsTrue(_system.TryStartPending());
+            Assert.IsTrue(_system.IsActive);
+        }
+
+        [Test]
         public void ImmediateTrigger_DoesNotRepeatSameDay()
         {
             Rebuild(1, true);

@@ -1604,7 +1604,8 @@ namespace FiveDaysOfHaze.UI
             var factTitle = NewText(factBanner.transform, "Fact_Title", "FAKTA LAPANGAN", 13, Color.white, TextAnchor.MiddleLeft, true);
             TopLeft(factTitle.rectTransform, 18f, 0f, 300f, 34f);
 
-            var facts = NewText(right.transform, "Fact_Body", SipdDemoData.FactsText, 13, InkSoft, TextAnchor.UpperLeft, false);
+            var config = _session != null && _session.Objectives != null ? _session.Objectives.Config : null;
+            var facts = NewText(right.transform, "Fact_Body", SipdDemoData.CreateFacts(config), 13, InkSoft, TextAnchor.UpperLeft, false);
             TopLeft(facts.rectTransform, 18f, -44f, 498f, 150f);
             facts.lineSpacing = 1.2f;
 
