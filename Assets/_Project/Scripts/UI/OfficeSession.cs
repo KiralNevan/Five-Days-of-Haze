@@ -80,6 +80,7 @@ namespace FiveDaysOfHaze.UI
         private InspectorQuestionAsked? pendingInspectorRun;
         private string pendingInspectorAnswerId;
         private string inspectorArrestReason;
+        private bool inspectorReady;
         private bool inspectorIntroActive;
         private bool inspectorClosingPending;
         private bool inspectorClosingRunning;
@@ -434,6 +435,7 @@ namespace FiveDaysOfHaze.UI
             pendingInspectorRun = null;
             pendingInspectorAnswerId = null;
             inspectorArrestReason = null;
+            inspectorReady = false;
             inspectorIntroActive = false;
             inspectorClosingPending = false;
             inspectorClosingRunning = false;
@@ -643,7 +645,7 @@ namespace FiveDaysOfHaze.UI
                 return;
             }
 
-            if (pendingInspectorRun.HasValue)
+            if (pendingInspectorRun.HasValue && inspectorReady)
             {
                 if (inspectorDialogueRunner.IsDialogueRunning)
                 {
@@ -658,6 +660,7 @@ namespace FiveDaysOfHaze.UI
 
         private void StartInspectorIntro()
         {
+            inspectorReady = true;
             if (inspectorDialogueRunner == null || inspectorYarnPresenter == null || !HasInspectorNodeName("Intro"))
             {
                 return;

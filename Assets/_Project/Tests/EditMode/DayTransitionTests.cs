@@ -113,5 +113,21 @@ namespace FiveDaysOfHaze.Tests
             Assert.AreEqual(3, restored.Investigation.ScheduledDay);
             restored.EndSession();
         }
+
+        [Test]
+        public void CaptureAndApplySave_RestoresBustedState()
+        {
+            _session.StartNewGame(2, _dayTwo);
+            _session.Meters.Add(MeterType.Suspicion, 100f, "test");
+            Assert.IsTrue(_session.Meters.IsBusted);
+
+            var data = _session.CaptureSave();
+            var restored = new GameSession(_rules, _config);
+            restored.ApplySave(data);
+
+            Assert.IsTrue(restored.Meters.IsBusted);
+            Assert.AreEqual(100f, restored.Meters.Suspicion);
+            restored.EndSession();
+        }
     }
 }
