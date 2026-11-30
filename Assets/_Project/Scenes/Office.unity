@@ -15052,11 +15052,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c9dc77c1ee2ebdf4a9ac399b4e176d73, type: 2}
   - {fileID: 11400000, guid: fbc49d61377da554b8cbfc4c0563d5ac, type: 2}
   - {fileID: 11400000, guid: 6f708192a3b4c5d6e7f8091a2b3c4d5e, type: 2}
-  endings:
-  - {fileID: 11400000, guid: f2fe3557f69bf124889966859b43da67, type: 2}
-  - {fileID: 11400000, guid: 1943dda527193c441a5fcf5f87021e26, type: 2}
-  - {fileID: 11400000, guid: 28a8902bf389e3d4fa945057bd0f1a5b, type: 2}
-  - {fileID: 11400000, guid: 61c01c86ff3d4f7498e4a5fbc664e2c2, type: 2}
   hud: {fileID: 387102094}
   documentView: {fileID: 1400896764}
   phoneView: {fileID: 529066257}
