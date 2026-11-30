@@ -9,6 +9,7 @@ namespace FiveDaysOfHaze.Core
         public int day = 1;
         public float corruption;
         public float suspicion;
+        public bool busted;
         public long personalMoney;
         public string[] flags = Array.Empty<string>();
         public string[] processedDocuments = Array.Empty<string>();

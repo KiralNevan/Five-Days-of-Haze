@@ -74,6 +74,13 @@ namespace FiveDaysOfHaze.Meters
             }
         }
 
+        public void Restore(float corruption, float suspicion, bool busted)
+        {
+            Corruption = Math.Clamp(corruption, 0f, MaxValue);
+            Suspicion = Math.Clamp(suspicion, 0f, MaxValue);
+            IsBusted = busted;
+        }
+
         private float Get(MeterType type)
         {
             return type == MeterType.Corruption ? Corruption : Suspicion;
