@@ -14,24 +14,25 @@ dalam 8 menit nyata. Agenda muncul satu per satu, rapat koordinasi dimulai otoma
 | Tab SIPD: Alokasi Anggaran, Sebaran Hotspot, Arsip Harian, Laporan Harian | F1, F2, F3, F4 |
 | Memilih tombol, pilihan telepon, atau keputusan rapat | Klik mouse |
 
-Catatan: pemain tidak berjalan (tidak ada WASD). Semua interaksi dilakukan dari meja
-dengan mengarahkan pandangan. Esc **tidak** menutup jendela rapat; rapat hanya bisa
-ditutup lewat tombol **TUTUP RAPAT** setelah keputusan dipilih.
+Catatan: pemain mulai duduk di meja. Tekan **C** untuk berdiri (arahkan pandangan ke kursi),
+**WASD** untuk berjalan, dan **E** untuk duduk/interaksi. Esc **tidak** menutup jendela
+rapat; rapat hanya bisa ditutup lewat tombol **TUTUP RAPAT** setelah keputusan dipilih.
 
 ## Sebelum mulai
 
 - [ ] Scene `Assets/_Project/Scenes/Office.unity` atau build `.exe` sudah siap.
 - [ ] Console bersih, tidak ada error merah.
 - [ ] Resolusi 1920×1080, layar penuh.
-- [ ] Mulai dari hari baru (reload scene), bukan state sebelumnya.
+- [ ] Mulai dari hari baru lewat `Tools/Five Days/Reset Save`; reload scene tetap memuat save.
 - [ ] `SO_Day_01` sudah terpasang di `GameRoot` agar agenda, rapat, dan laporan muncul.
 - [ ] Berkas muncul bertahap: memo Damkar pukul 10:00, surat RS dan N95 pukul 13:30,
       kuitansi CV pukul 15:00.
-- [ ] Rapat koordinasi dimulai otomatis pukul 11:00 dan menjeda jam kantor.
+- [ ] Rapat koordinasi dimulai otomatis pukul 11:00. Jam kantor **tetap berjalan** selama rapat.
 - [ ] Laporan harian bisa diisi lebih awal, tetapi tombol kirim aktif setelah 15:30.
 - [ ] `QA_DAY1.md` tersedia untuk mencatat bug.
-- [ ] Kalau `DemoControls` sudah ada: F8 +15 menit, F9 +1 jam, F7 Kecurigaan 95,
-      F6 Korupsi 50. Gunakan hanya untuk menyusul waktu.
+- [ ] Kalau `DemoControls` tersedia (development build): F8 +15 menit, F9 +1 jam,
+      F7 Kecurigaan 95, F6 Korupsi 50. Aksi berbahaya memakai Ctrl: Ctrl+F8 ending,
+      Ctrl+F6 lanjut hari, Ctrl+F9 reset. Gunakan hanya untuk menyusul waktu.
 
 ## Timeline
 
@@ -44,7 +45,7 @@ ditutup lewat tombol **TUTUP RAPAT** setelah keputusan dipilih.
 | 1:05 | 10:05 | Tekan Esc, buka tumpukan dokumen, setujui memo Damkar | "Berkas pertama baru masuk pukul 10:00." |
 | 1:30 | 10:30 | Tekan Esc, kembali ke meja | "Berkas berikutnya menunggu jam masuknya." |
 | 1:40 | 10:40 | Telepon Dedi berdering; tekan E, pilih "Minta tunggu prosedur" | "Dedi butuh dana cepat. Prosedur tetap harus dilalui." |
-| 2:00 | 11:00 | Rapat koordinasi terbuka otomatis; tunjukkan peserta dan agenda | "Jam kantor berhenti. Arya harus menetapkan prioritas." |
+| 2:00 | 11:00 | Rapat koordinasi terbuka otomatis; tunjukkan peserta dan agenda | "Jam kantor tetap berjalan. Arya harus menetapkan prioritas." |
 | 2:15 | 11:15 | Pilih "Fokuskan anggaran ke Pulang Pisau" | "Keputusan rapat menurunkan kecurigaan." |
 | 2:30 | 11:30 | Baca notulen, klik TUTUP RAPAT | "Jam kantor kembali berjalan." |
 | 2:45 | 12:00 | Buka monitor, tekan F2 (Sebaran Hotspot), pilih Pulang Pisau | "Dua belas titik panas; Pulang Pisau paling kritis." |
@@ -118,13 +119,13 @@ menolak percepatan yang tidak resmi."
 
 ### 5. Rapat koordinasi darurat (11:00–11:30)
 
-1. Pukul 11:00 jendela rapat terbuka otomatis. Jam kantor berhenti.
+1. Pukul 11:00 jendela rapat terbuka otomatis. Jam kantor tetap berjalan.
 2. Tunjuk peserta: Pak Surya, Dedi, Bu Ratna, dr. Sari, dan perwakilan BPBD.
 3. Tunjuk agenda: konfirmasi titik panas, prioritas anggaran, koordinasi bantuan.
 4. Baca situasi: dua belas titik panas, angin bergerak ke permukiman.
 5. Pilih **"Fokuskan anggaran ke Pulang Pisau"**. Kecurigaan turun 3.
 6. Baca notulen rapat.
-7. Klik **TUTUP RAPAT**; jam kantor kembali berjalan.
+7. Klik **TUTUP RAPAT**; jam kantor terus berjalan seperti sebelumnya.
 
 Narasi: "Rapat ini bukan sekadar dialog. Keputusan Arya langsung mengubah meter dan
 mengunci prioritas anggaran darurat."
@@ -188,8 +189,8 @@ diterima, korupsi naik. Kalau dilaporkan, kecurigaan turun."
 3. Tunjuk enam isian manual dan panel **FAKTA LAPANGAN** di kanan.
 4. Isi sesuai fakta:
    - Saldo kas: `Rp 190.000.000`
-   - Titik panas tertangani: `8`
-   - Status penanganan: `Sebagian`
+   - Titik panas terdeteksi: `12`
+   - Kualitas udara: `Sedang`
    - Penyebab: `Pembukaan lahan`
    - Kasus ISPA: `28`
    - Serapan anggaran: `Sesuai realisasi`
@@ -207,7 +208,8 @@ menyimpang mencatat risiko audit lebih tinggi; penyimpangan besar bisa memicu au
 3. Tunjuk agenda: 6 dari 6 kegiatan selesai.
 4. Diam dan biarkan jam berjalan sampai 17:00.
 5. Ringkasan muncul. Baca jumlah selesai/terlewat.
-6. Klik **"Tutup Ringkasan"**.
+6. Klik **"Lanjut ke Hari Berikutnya"** jika ingin melanjutkan; untuk berhenti, cukup tutup
+   jendela demo tanpa menekan tombol itu.
 7. Berhenti; jangan menekan E lagi.
 
 Narasi: "Hari pertama selesai. Ringkasan ini yang akan dibawa ke hari kedua."
@@ -223,10 +225,10 @@ Narasi: "Hari pertama selesai. Ringkasan ini yang akan dibawa ke hari kedua."
 
 ### Jalur OTT (opsional, setelah DemoControls ada)
 
-1. Reload Hari 1.
-2. Tekan F7 (Kecurigaan menjadi 95).
-3. Tolak Surat RS Darurat (+5) atau picu `budget.imbalance` (+5).
-4. Kecurigaan 100; OTT muncul.
+1. Jalankan `Tools/Five Days/Reset Save`, lalu Play Hari 1.
+2. Tekan F7 (Kecurigaan menjadi 95). Inspektur langsung datang.
+3. Selesaikan interogasi dengan jawaban fatal, atau naikkan kecurigaan ke 100.
+4. OTT muncul setelah hasil interogasi ditutup.
 5. Tunjukkan layar OTT, lalu klik "Muat Ulang Hari".
 
 Tanpa DemoControls, OTT tidak bisa dipicu dalam demo normal. Jangan janjikan adegan ini
@@ -248,7 +250,7 @@ kalau alat uji belum ada.
 | Tombol KIRIM LAPORAN menolak | Tunggu sampai 15:30; isian boleh diisi lebih awal |
 | Isian laporan ditolak | Ikuti format: rupiah tanpa titik desimal, titik panas berupa angka, pilihan persis |
 | Ringkasan tidak muncul | Tunggu 17:00; kalau macet, catat sebagai blocker |
-| Waktu tertinggal | Gunakan F8/F9 kalau DemoControls ada; kalau tidak, percepat narasi |
+| Waktu tertinggal | Gunakan F8 (+15 menit) / F9 (+1 jam) di development build; kalau tidak, percepat narasi |
 | OTT tidak muncul | Normal tanpa alat uji; lewati |
 
 ## Kalimat penutup

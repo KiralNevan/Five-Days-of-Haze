@@ -36,36 +36,33 @@ namespace FiveDaysOfHaze.Gameplay
             {
                 if (control)
                 {
-                    session.Meters.Set(MeterType.Corruption, 50f, "demo.corruption");
+                    root.AdvanceDay();
                 }
                 else
                 {
-                    root.AdvanceDay();
+                    session.Meters.Set(MeterType.Corruption, 50f, "demo.corruption");
                 }
             }
             else if (keyboard.f7Key.wasPressedThisFrame)
             {
                 if (control)
                 {
-                    session.Meters.Set(MeterType.Suspicion, 95f, "demo.suspicion");
+                    CycleMeters(session);
                 }
                 else
                 {
-                    CycleMeters(session);
+                    session.Meters.Set(MeterType.Suspicion, 95f, "demo.suspicion");
                 }
             }
             else if (keyboard.f8Key.wasPressedThisFrame)
             {
                 if (control)
                 {
-                    if (session.Clock.IsRunning)
-                    {
-                        session.Clock.SetMinuteOfDay((int)session.Clock.MinuteOfDay + 15);
-                    }
-                }
-                else
-                {
                     CycleEnding(root);
+                }
+                else if (session.Clock.IsRunning)
+                {
+                    session.Clock.SetMinuteOfDay((int)session.Clock.MinuteOfDay + 15);
                 }
             }
             else if (keyboard.f9Key.wasPressedThisFrame)
@@ -96,6 +93,7 @@ namespace FiveDaysOfHaze.Gameplay
             root.TriggerEnding(kind);
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
         {
@@ -108,5 +106,6 @@ namespace FiveDaysOfHaze.Gameplay
             go.AddComponent<DemoControls>();
             go.hideFlags = HideFlags.HideAndDontSave;
         }
+#endif
     }
 }

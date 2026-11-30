@@ -1,4 +1,8 @@
-# PLAN — Event Inspektur Kepolisian (Suspicion ≥ 70%)
+# PLAN - Event Inspektur Kepolisian (Suspicion ≥ 70%)
+
+> **Catatan build (30 Nov 2026):** implementasi saat ini **tidak** mempause `GameClock`
+> selama interogasi; jam kantor tetap berjalan. Referensi pause/resume di bawah adalah
+> rencana awal dan tidak lagi menjadi perilaku build.
 
 Status: **diimplementasikan untuk demo**. Sistem inti `InvestigationSystem`, konten
 `PoliceInspector.asset`, presentasi 3D, kotak dialog JRPG, dan pemicu demo sudah ada + test.

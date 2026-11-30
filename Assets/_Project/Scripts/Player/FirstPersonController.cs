@@ -40,7 +40,11 @@ namespace FiveDaysOfHaze.Player
         private bool seated = true;
         private bool postureBusy;
         private Coroutine focusRoutine;
+        private Coroutine restoreFocusRoutine;
         private Coroutine postureRoutine;
+        private Quaternion focusReturnRotation;
+        private float focusReturnPitch;
+        private bool hasFocusReturn;
         private Vector3 seatPosition;
         private Quaternion seatRotation;
         private float seatPitch;
@@ -925,12 +929,70 @@ namespace FiveDaysOfHaze.Player
                 return;
             }
 
+            if (!hasFocusReturn)
+            {
+                focusReturnRotation = transform.rotation;
+                focusReturnPitch = pitch;
+                hasFocusReturn = true;
+            }
+
+            if (restoreFocusRoutine != null)
+            {
+                StopCoroutine(restoreFocusRoutine);
+                restoreFocusRoutine = null;
+            }
+
             if (focusRoutine != null)
             {
                 StopCoroutine(focusRoutine);
             }
 
             focusRoutine = StartCoroutine(FocusRoutine(target, Mathf.Max(0.01f, duration)));
+        }
+
+        public void RestoreFocus(float duration = 0.3f)
+        {
+            if (!hasFocusReturn || cameraPivot == null)
+            {
+                return;
+            }
+
+            if (focusRoutine != null)
+            {
+                StopCoroutine(focusRoutine);
+                focusRoutine = null;
+            }
+
+            if (restoreFocusRoutine != null)
+            {
+                StopCoroutine(restoreFocusRoutine);
+            }
+
+            restoreFocusRoutine = StartCoroutine(RestoreFocusRoutine(Mathf.Max(0.01f, duration)));
+        }
+
+        private IEnumerator RestoreFocusRoutine(float duration)
+        {
+            float startYaw = transform.eulerAngles.y;
+            float startPitch = pitch;
+            float targetYaw = focusReturnRotation.eulerAngles.y;
+            float targetPitch = focusReturnPitch;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+                transform.rotation = Quaternion.Euler(0f, Mathf.LerpAngle(startYaw, targetYaw, t), 0f);
+                pitch = Mathf.Lerp(startPitch, targetPitch, t);
+                cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+                yield return null;
+            }
+
+            transform.rotation = Quaternion.Euler(0f, targetYaw, 0f);
+            pitch = targetPitch;
+            cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+            restoreFocusRoutine = null;
+            hasFocusReturn = false;
         }
 
         private IEnumerator FocusRoutine(Transform target, float duration)

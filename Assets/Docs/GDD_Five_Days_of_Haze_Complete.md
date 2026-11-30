@@ -23,6 +23,10 @@ Game ini menerapkan dua meteran inti yang bekerja berdampingan:
 1. **Corruption Meter (0% \- 100%):** Mengukur keberhasilan pemain dalam menimbun uang suap dan manipulasi anggaran untuk menentukan cabang ending di akhir hari ke-5.  
 2. **Suspicion Meter (0% \- 100%):** Mengukur tingkat kecurigaan publik, audit BPK, dan penegak hukum yang berfungsi sebagai pemicu *Instant Game Over* jika mencapai 100% sebelum Jumat pukul 17:00.
 
+> **Status build demo (18 November 2026).** Yang dapat dimainkan baru **Hari 1**: agenda bertahap 09:00–17:00, alokasi anggaran 4 pos, 4 dokumen, 3 panggilan, rapat koordinasi pukul 11:00, laporan harian pukul 15:30, ringkasan 17:00, dan OTT dasar saat Kecurigaan mencapai 100%. Hari 2–5, presentasi empat ending, save/load yang ter-wire, presentasi investigasi inspektur, audio runtime, dan atmosfer jendela belum ada. Build demo memakai batas anggaran **Rp 310.000.000** (tahap 1); angka **Rp 10 Miliar** di dokumen ini adalah target desain kampanye dan masih menunggu keputusan tim (lihat `AUDIT_ISTILAH.md`). Rincian status per stream ada di `TODO_3_STREAMS.md`.
+
+> **Status 24 November 2026.** Gerak pemain (berdiri, berjalan, duduk), **Bu Ratna** sebagai NPC 3D, dan pengantaran berkas **sudah diimplementasikan**. Bu Ratna mengantar berkas sesuai jadwal dan menjawab pertanyaan agenda lewat dialog; dialognya **tidak** menjeda jam kantor. Panel agenda HUD masih ada; pemindahan agenda ke papan tugas dan Arsip Harian masih rencana. Rancangan lengkap ada di [`PLAN_3D_OFFICE_LOOP.md`](PLAN_3D_OFFICE_LOOP.md).
+
 ---
 
 ## Overview
@@ -40,7 +44,7 @@ Perpaduan **Narrative Bureaucracy Simulator**, **Resource Management**, dan **Te
 
 *Point-and-Click Single-Room Simulator*. Berlangsung selama **5 hari kerja (Senin s.d. Jumat, 09:00–17:00)**. Pemain membagi fokus melalui 3 stasiun interaksi meja utama:
 
-1. **Interaksi Monitor PC:** Membuka antarmuka portal OS retro multi-tab (*Alokasi Anggaran, Data Hotspot Satelit, Laporan Realisasi, dan Pengajuan Darurat*).  
+1. **Interaksi Monitor PC:** Membuka antarmuka portal OS retro multi-tab (*Alokasi Anggaran, Data Hotspot Satelit, Arsip Harian, dan Laporan Harian*).
 2. **Interaksi Berkas Meja:** Memeriksa lembar memo dinas dan kuitansi klaim untuk distempel persetujuan atau penolakan.  
 3. **Interaksi Gagang Telepon:** Mengangkat panggilan darurat untuk mendengarkan laporan lapangan atau tawaran lobi gelap berbatas waktu.
 
@@ -86,8 +90,8 @@ Pemain berinteraksi melalui 3 stasiun fisik meja:
    * Mengklik layar monitor CRT membuka antarmuka sistem operasi retro yang memuat 4 tab navigasi utama:  
      * **Tab Alokasi Anggaran (E-Budgeting):** Mengelola pembagian anggaran BTT Rp 10 Miliar ke 4 pos (Damkar Lapangan, Water Bombing, Bantuan Logistik/Masker Warga, dan Lain-lain) lengkap dengan grafik diagram lingkaran (*pie chart*) dan slider penyesuaian dana/sunat anggaran.  
      * **Tab Data Hotspot (Intelijen Bencana):** Menampilkan peta satelit Kalimantan dengan sebaran titik api merah interaktif dan indikator konsentrasi asap PM2.5 di setiap kabupaten. Pemain menggunakannya untuk memvalidasi apakah klaim bantuan darurat di lapangan sesuai dengan kondisi riil kebakaran.  
-     * **Tab Laporan Realisasi:** Meninjau rekam jejak serapan anggaran harian yang telah dikonfirmasi dan melihat persentase efektivitas pemadaman di tiap sektor.  
-     * **Tab Pengajuan Darurat:** Berisi daftar antrean proposal elektronik dari instansi terkait, rumah sakit daerah, dan posko bencana yang menunggu disposisi pencairan dana.  
+     * **Tab Arsip Harian:** Meninjau arsip laporan bawahan dan rekam jejak serapan anggaran harian yang telah dikonfirmasi, termasuk efektivitas pemadaman di tiap sektor.
+     * **Tab Laporan Harian:** Formulir enam isian manual (saldo kas, titik panas terdeteksi, kualitas udara, penyebab, kasus ISPA, dan serapan anggaran) dengan validasi inline. Form boleh diisi lebih awal, tetapi tombol kirim baru aktif pukul **15:30**.
      * **Sistem Peringatan Dini Sistem:** Layar monitor sesekali memunculkan pop-up peringatan merah jika terjadi ketimpangan ekstrem antara titik api satelit vs alokasi belanja, atau notifikasi kebocoran audit yang memicu lonjakan *Suspicion Meter*.
 
    
@@ -173,7 +177,11 @@ Jika pemain berhasil bertahan hingga hari Jumat pukul 17:00 dengan menjaga **Sus
 
 ### Feature \#4: Agenda Harian, Briefing Bertahap, dan Rapat Koordinasi
 
-Hari kerja Arya berjalan dari **09:00 sampai 17:00** dan dipecah menjadi agenda yang muncul satu per satu. Panel **Agenda Kerja Hari Ini** hanya menampilkan kegiatan aktif berikutnya, sementara kegiatan yang sudah selesai atau gagal tetap terlihat sebagai jejak hari itu. Dokumen juga tidak langsung tersedia: setiap berkas memiliki jam masuk meja sendiri sehingga Arya harus mengikuti ritme kantor, bukan menumpuk semua pekerjaan di awal shift.
+**Status: sebagian diimplementasikan.** Postur pemain, Bu Ratna 3D, dan pengantaran berkas sudah ada di build. Panel agenda HUD masih ada; papan tugas dan Arsip Harian masih rencana.
+
+Hari kerja Arya berjalan dari **09:00 sampai 17:00** dan dipecah menjadi agenda yang muncul satu per satu. Agenda masih tampil di panel HUD, tetapi Arya juga bisa menanyakannya langsung ke **Bu Ratna** (asisten yang duduk di meja kecil dekat lounge). Bu Ratna mengantar setiap berkas ke meja saat jam masuknya tiba; berkas baru bisa dibuka setelah fisiknya ada di meja, sehingga Arya harus mengikuti ritme kantor, bukan menumpuk semua pekerjaan di awal shift. Papan tugas dinding dan **Arsip Harian → Disposisi Hari Ini** masih rencana.
+
+Arya **dapat berdiri dari kursi (C)**, berjalan dengan **WASD**, dan **duduk kembali dengan E** saat berada dekat kursi. Saat berdiri, meja kerja tidak bisa dipakai; Arya harus duduk untuk membuka monitor, telepon, atau berkas. Perpindahan ini membuat ruang kantor, Bu Ratna, dan perabot 3D benar-benar dipakai dalam gameplay, bukan hanya latar belakang.
 
 **Jadwal contoh Hari 1:**
 
@@ -191,7 +199,7 @@ Hari kerja Arya berjalan dari **09:00 sampai 17:00** dan dipecah menjadi agenda 
 | 15:30 | Susun dan kirim laporan harian | Form laporan dibuka untuk dikirim | Kecurigaan naik; laporan harian tidak diterima pimpinan |
 | 17:00 | Shift berakhir | Jam kantor mencapai 17:00 | Evaluasi akhir hari dijalankan |
 
-**Rapat koordinasi darurat** memakai jendela rapat khusus yang menutupi meja kerja. Saat rapat dimulai, jam kantor dijeda dan kursor dilepas agar Arya bisa memilih keputusan. Jendela rapat menampilkan peserta, agenda, situasi terkini, tiga pilihan keputusan, dan notulen setelah keputusan diambil. Setiap pilihan menerapkan aturan meter (misalnya memprioritaskan titik panas menurunkan kecurigaan, sedangkan menunda keputusan menaikkannya). Tombol **Tutup Rapat** baru muncul setelah keputusan tercatat; menutup rapat menjalankan jam kantor kembali. Selama rapat, tombol Esc tidak menutup jendela agar keputusan tidak terlewat tanpa sengaja.
+**Rapat koordinasi darurat** memakai jendela rapat khusus yang menutupi meja kerja. Saat rapat dimulai, jam kantor tetap berjalan dan kursor dilepas agar Arya bisa memilih keputusan. Jendela rapat menampilkan peserta, agenda, situasi terkini, tiga pilihan keputusan, dan notulen setelah keputusan diambil. Setiap pilihan menerapkan aturan meter (misalnya memprioritaskan titik panas menurunkan kecurigaan, sedangkan menunda keputusan menaikkannya). Tombol **Tutup Rapat** baru muncul setelah keputusan tercatat; menutup rapat menjalankan jam kantor kembali. Selama rapat, tombol Esc tidak menutup jendela agar keputusan tidak terlewat tanpa sengaja.
 
 **Laporan harian** tetap memakai enam isian manual dengan validasi inline. Form boleh diisi lebih awal, tetapi tombol kirim baru aktif setelah pukul **15:30**. Laporan yang mengandung deviasi mencatat risiko audit lebih tinggi, dan penyelesaian laporan menutup agenda terakhir hari itu.
 
@@ -214,14 +222,16 @@ Hari kerja Arya berjalan dari **09:00 sampai 17:00** dan dipecah menjadi agenda 
 
 ### User Interface (UI)
 
+**Status: sebagian diimplementasikan.** Antarmuka diegetik di bawah adalah target desain; Bu Ratna 3D dan postur pemain sudah ada, sedangkan penghapusan panel agenda HUD dan papan tugas masih rencana.
+
 Antarmuka diegetik yang menyatu dengan lingkungan ruang kantor 3D:
 
 * Monitor PC CRT menampilkan portal SIPD multi-tab (Alokasi Anggaran, Data Hotspot, Arsip, dan Laporan Harian).  
-* Panel **Agenda Kerja Hari Ini** menampilkan satu kegiatan aktif dengan jamnya, lalu menyimpan kegiatan yang sudah selesai atau gagal sebagai riwayat hari itu.  
-* Jendela **Rapat Koordinasi Darurat** menampilkan peserta, agenda, situasi, pilihan keputusan, dan notulen; jam kantor dijeda selama rapat.  
+* **Sudah ada:** **Bu Ratna** (NPC 3D) duduk di meja asisten, berdiri dan berjalan untuk mengantar berkas ke meja Arya, lalu menjawab pertanyaan seperti "apa yang harus saya kerjakan sekarang?" lewat dialog. Dialog tidak menjeda jam. Agenda masih tampil di panel HUD; papan tugas dan Arsip Harian masih rencana.
+* Jendela **Rapat Koordinasi Darurat** menampilkan peserta, agenda, situasi, pilihan keputusan, dan notulen; jam kantor tetap berjalan selama rapat.
 * Dua indikator terpasang jelas di layar/meja: **Corruption Meter (0% \- 100%)** dan **Suspicion Meter (0% \- 100%)**.  
 * Jam dinding analog di atas meja sebagai pemantau progres shift **09:00 s.d. 17:00**.  
-* Map berkas fisik, kuitansi vendor, telepon kabel, dan stempel meja yang dapat diklik langsung; berkas baru muncul sesuai jam masuknya.
+* Map berkas fisik, kuitansi vendor, telepon kabel, dan stempel meja yang dapat diklik langsung; berkas baru **diantar Bu Ratna** ke meja sesuai jam masuknya.
 
 ---
 

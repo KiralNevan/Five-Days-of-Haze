@@ -22,6 +22,8 @@ namespace FiveDaysOfHaze.Documents
 
         public DocumentQueue Queue => _queue;
 
+        public long ApprovedAmount { get; private set; }
+
         public DocumentDefinition Current { get; private set; }
 
         public bool RequireDelivery { get; set; }
@@ -44,6 +46,7 @@ namespace FiveDaysOfHaze.Documents
             _queue.Load(documents);
             _delivered.Clear();
             Current = null;
+            ApprovedAmount = 0L;
         }
 
         public bool Deliver(string documentId)
@@ -115,6 +118,11 @@ namespace FiveDaysOfHaze.Documents
             if (!string.IsNullOrEmpty(flagId))
             {
                 _bus.Publish(new FlagChanged(flagId, true));
+            }
+
+            if (approve && document.AmountRupiah > 0)
+            {
+                ApprovedAmount += document.AmountRupiah;
             }
 
             _queue.Advance();
