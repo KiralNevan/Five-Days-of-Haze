@@ -389,7 +389,7 @@ namespace FiveDaysOfHaze.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator OfficeScene_MeetingBlocksInspector()
+        public IEnumerator OfficeScene_InspectorSuspendsMeeting()
         {
             SceneManager.LoadScene(SceneName);
             yield return null;
@@ -402,19 +402,23 @@ namespace FiveDaysOfHaze.Tests.PlayMode
             yield return null;
 
             Assert.IsTrue(office.Session.Meetings.IsActive, "The meeting should start at 11:00.");
+            var meetingView = Object.FindFirstObjectByType<MeetingView>();
+            Assert.IsNotNull(meetingView, "MeetingView is missing from the Office scene.");
+            Assert.IsTrue(meetingView.IsVisible, "The meeting should be visible.");
 
             office.Session.Meters.Add(MeterType.Suspicion, 70f, "test");
             yield return null;
 
-            Assert.IsFalse(office.Session.Investigation.IsActive, "The inspector should wait while the meeting is active.");
+            Assert.IsTrue(office.Session.Investigation.IsActive, "The inspector should interrupt the meeting.");
+            Assert.IsFalse(meetingView.IsVisible, "The meeting should be suspended while the inspector is active.");
 
-            var close = typeof(OfficeSession).GetMethod("OnMeetingClose", BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.IsNotNull(close, "OfficeSession.OnMeetingClose not found.");
+            var close = typeof(OfficeSession).GetMethod("OnInspectorClose", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(close, "OfficeSession.OnInspectorClose not found.");
             close.Invoke(office, null);
             yield return null;
             yield return null;
 
-            Assert.IsTrue(office.Session.Investigation.IsActive, "The inspector should start after the meeting closes.");
+            Assert.IsTrue(meetingView.IsVisible, "The meeting should resume after the inspector closes.");
         }
 
         private static void DismissMorningBriefing(OfficeSession office)

@@ -214,6 +214,14 @@ namespace FiveDaysOfHaze.UI
             HookAllocationEvents();
         }
 
+        private void OnEnable()
+        {
+            if (_built)
+            {
+                RefreshCampaignDay();
+            }
+        }
+
         private void OnDestroy()
         {
             UnhookAllocationEvents();
@@ -1328,6 +1336,9 @@ namespace FiveDaysOfHaze.UI
             _dayButtons.Clear();
             _reportButtons.Clear();
             _sectionTabs.Clear();
+            _archiveDay = 0;
+            _archiveReport = 0;
+            _archiveSection = 0;
             var root = NewRect(panel, "Archive_Content");
             Stretch(root, 12f, 12f, 12f, 12f);
 
@@ -1341,8 +1352,10 @@ namespace FiveDaysOfHaze.UI
             var leftTitle = NewText(leftBanner.transform, "Archive_LeftTitle", "LAPORAN BAWAHAN", 13, Color.white, TextAnchor.MiddleLeft, true);
             TopLeft(leftTitle.rectTransform, 14f, 0f, 272f, 34f);
 
+            var dayRows = Math.Max(1, (_archiveDays.Count + 2) / 3);
+            var dayRootHeight = dayRows * 30f;
             var dayRoot = NewRect(left.transform, "Archive_Days");
-            TopLeft(dayRoot, 14f, -44f, 272f, 58f);
+            TopLeft(dayRoot, 14f, -44f, 272f, dayRootHeight);
 
             for (var i = 0; i < _archiveDays.Count; i++)
             {
@@ -1363,8 +1376,10 @@ namespace FiveDaysOfHaze.UI
                 });
             }
 
+            var reportListTop = -(44f + dayRootHeight + 8f);
+            var reportListHeight = Mathf.Max(180f, 410f - (44f + dayRootHeight + 8f));
             _reportListRoot = NewRect(left.transform, "Archive_ReportList");
-            TopLeft(_reportListRoot, 14f, -110f, 272f, 296f);
+            TopLeft(_reportListRoot, 14f, reportListTop, 272f, reportListHeight);
 
             var right = NewPanel(root, "Archive_Right", Card);
             TopLeft(right.rectTransform, 312f, 0f, 1096f, 418f);
@@ -1403,8 +1418,7 @@ namespace FiveDaysOfHaze.UI
             _archiveSummary = NewText(right.transform, "Archive_Summary", string.Empty, 11, Muted, TextAnchor.LowerLeft, false);
             TopLeft(_archiveSummary.rectTransform, 16f, -386f, 1060f, 12f);
 
-            RefreshReportList();
-            SelectSection(0);
+            SelectDay(0);
         }
 
         private void SelectDay(int index)
@@ -1442,13 +1456,19 @@ namespace FiveDaysOfHaze.UI
             _reportButtons.Clear();
 
             var day = _archiveDays[_archiveDay];
+            var availableHeight = _reportListRoot.sizeDelta.y;
+            var reportCount = Math.Max(1, day.Reports.Count);
+            var step = reportCount > 1 && reportCount * 66f > availableHeight + 6f
+                ? Mathf.Floor((availableHeight - 4f) / reportCount)
+                : 66f;
+            var itemHeight = Mathf.Clamp(step - 8f, 44f, 58f);
             for (var i = 0; i < day.Reports.Count; i++)
             {
                 var index = i;
                 var report = day.Reports[i];
                 var color = i == _archiveReport ? new Color(0.900f, 0.930f, 0.970f, 1f) : Card;
                 var button = NewButton(_reportListRoot, "Archive_Report_" + i, report.Role + "\n" + report.Status, color, Ink, () => SelectReport(index));
-                TopLeft((RectTransform)button.transform, 0f, -i * 66f, 272f, 58f);
+                TopLeft((RectTransform)button.transform, 0f, -i * step, 272f, itemHeight);
                 var outline = button.gameObject.AddComponent<Outline>();
                 outline.effectColor = Line;
                 outline.effectDistance = new Vector2(1f, -1f);

@@ -36,6 +36,7 @@ namespace FiveDaysOfHaze.UI
                 out host.body,
                 out host.action,
                 out host.actionLabel);
+            host.root.GetComponent<Canvas>().sortingOrder = 280;
             host.actionLabel.text = "MOHON TUNGGU";
             host.action.interactable = false;
             host.dim = host.root.transform.Find("Dim").GetComponent<Image>();

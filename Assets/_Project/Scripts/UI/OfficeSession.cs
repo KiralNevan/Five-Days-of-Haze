@@ -32,7 +32,6 @@ namespace FiveDaysOfHaze.UI
         [SerializeField] private GameRoot gameRoot;
         [SerializeField] private DocumentDefinition[] documents = Array.Empty<DocumentDefinition>();
         [SerializeField] private PhoneCallDefinition[] calls = Array.Empty<PhoneCallDefinition>();
-        [SerializeField] private EndingDefinition[] endings = Array.Empty<EndingDefinition>();
         [SerializeField] private OfficeHud hud;
         [SerializeField] private DocumentView documentView;
         [SerializeField] private PhoneView phoneView;
@@ -89,6 +88,9 @@ namespace FiveDaysOfHaze.UI
         private int inspectorResultAnswered;
         private int inspectorResultTotal;
         private bool ottShown;
+        private bool meetingSuspendedByInspector;
+        private bool pendingDayEndedSummary;
+        private int pendingDayEndedDay;
         private int loadedDay = -1;
 
         public GameSession Session => session;
@@ -123,9 +125,8 @@ namespace FiveDaysOfHaze.UI
 
             session = gameRoot.Session;
             session.Investigation.CanStart = () =>
-                !session.Meetings.IsActive &&
-                !assistantDialogOpen &&
-                !ottShown;
+                !ottShown &&
+                !session.CurrentEnding.HasValue;
             audioManager = AudioManager.Attach(transform, Resources.Load<AudioProfile>("OfficeAudioProfile"));
             audioManager?.SetSuspicion(session.Meters.Suspicion);
             WindowAtmosphere.Attach(transform, session);
@@ -451,16 +452,36 @@ namespace FiveDaysOfHaze.UI
             }
         }
 
+        private void SyncModalOverlay()
+        {
+            bool anyModalOpen =
+                (meetingView != null && meetingView.IsVisible) ||
+                (inspectorView != null && inspectorView.IsVisible) ||
+                assistantDialogOpen ||
+                (summaryView != null && summaryView.IsVisible) ||
+                (endingView != null && endingView.IsVisible) ||
+                (ottView != null && ottView.IsVisible) ||
+                ottShown;
+            player?.SetModalOverlay(anyModalOpen);
+        }
+
         private void OnMeetingClose()
         {
+            meetingSuspendedByInspector = false;
             session?.Meetings.Close();
             meetingView?.Hide();
-            player?.SetModalOverlay(false);
+            SyncModalOverlay();
         }
 
         private void OnInspectorArrived(InspectorArrived evt)
         {
             CloseAssistantDialog();
+            if (meetingView != null && meetingView.IsVisible)
+            {
+                meetingSuspendedByInspector = true;
+                meetingView.Hide();
+            }
+
             pendingInspectorRun = null;
             pendingInspectorAnswerId = null;
             inspectorArrestReason = null;
@@ -767,13 +788,41 @@ namespace FiveDaysOfHaze.UI
 
             if (session != null && session.Investigation.IsArrested)
             {
+                meetingSuspendedByInspector = false;
+                pendingDayEndedSummary = false;
                 ShowArrestOverlay(inspectorArrestReason);
                 return;
             }
 
-            player?.SetModalOverlay(false);
             player?.RestoreFocus();
             SetDialogueHudVisible(true);
+
+            if (pendingDayEndedSummary)
+            {
+                int deferredDay = pendingDayEndedDay;
+                pendingDayEndedSummary = false;
+                meetingSuspendedByInspector = false;
+                if (session != null && session.Meetings.Current != null)
+                {
+                    session.Meetings.Close();
+                }
+
+                meetingView?.Hide();
+                ShowDaySummaryModal(deferredDay);
+                SyncModalOverlay();
+                return;
+            }
+
+            if (meetingSuspendedByInspector && session != null && session.Meetings.Current != null)
+            {
+                meetingSuspendedByInspector = false;
+                meetingView?.Resume();
+                SyncModalOverlay();
+                return;
+            }
+
+            meetingSuspendedByInspector = false;
+            SyncModalOverlay();
         }
 
         private void OnAssistantTalkRequested()
@@ -813,7 +862,7 @@ namespace FiveDaysOfHaze.UI
             assistantMode = AssistantDialogueMode.None;
             assistantView?.Hide();
             assistantPresenter?.EndTalk();
-            player?.SetModalOverlay(false);
+            SyncModalOverlay();
             player?.RestoreFocus();
             SetDialogueHudVisible(true);
         }
@@ -913,7 +962,7 @@ namespace FiveDaysOfHaze.UI
             assistantDialogOpen = false;
             assistantView?.Hide();
             assistantPresenter?.EndTalk();
-            player?.SetModalOverlay(false);
+            SyncModalOverlay();
             player?.RestoreFocus();
             SetDialogueHudVisible(true);
         }
@@ -1357,7 +1406,8 @@ namespace FiveDaysOfHaze.UI
             if (monitorShell != null)
             {
                 var clock = session.Clock;
-                monitorShell.SetStatus("Hari " + clock.Day + "  \u2022  " + clock.Hour.ToString("00") + ":" + clock.Minute.ToString("00") + " WIB  \u2022  Anggaran Tahap 1: Rp " + session.Budget.TotalBudget.ToString("N0").Replace(',', '.'));
+                var dateLabel = SipdDemoData.FormatCampaignDate(clock.Day);
+                monitorShell.SetStatus("Hari " + clock.Day + " (" + dateLabel + ")  \u2022  " + clock.Hour.ToString("00") + ":" + clock.Minute.ToString("00") + " WIB  \u2022  Anggaran Tahap 1: Rp " + session.Budget.TotalBudget.ToString("N0").Replace(',', '.'));
                 monitorShell.SetClock(clock.Hour, clock.Minute);
             }
         }
@@ -1603,6 +1653,7 @@ namespace FiveDaysOfHaze.UI
 
         private void OnSummaryClosed()
         {
+            SyncModalOverlay();
             if (session != null && !session.CurrentEnding.HasValue && session.Clock.IsShiftEnded && session.Clock.Day < 5 && !ottShown)
             {
                 gameRoot?.ContinueToNextDay();
@@ -1612,22 +1663,7 @@ namespace FiveDaysOfHaze.UI
         private void OnDayEnded(DayEnded evt)
         {
             CloseAssistantDialog();
-            if (session != null && session.Investigation.IsActive)
-            {
-                session.Investigation.Abort();
-                inspectorView?.Hide();
-                inspectorPresenter?.Hide();
-                investigationView?.Hide();
-                player?.SetModalOverlay(false);
-            }
-
-            if (session != null && session.Meetings.IsActive)
-            {
-                session.Meetings.Close();
-                meetingView?.Hide();
-                player?.SetModalOverlay(false);
-            }
-
+            CloseOverlay();
             phone?.DismissAllPending();
 
             if (evt.Day >= 5 && session != null && session.CurrentEnding.HasValue)
@@ -1635,13 +1671,51 @@ namespace FiveDaysOfHaze.UI
                 return;
             }
 
-            var buttonLabel = evt.Day < 5 ? "Lanjut ke Hari Berikutnya" : "Tutup Ringkasan";
-            summaryView?.Show("RINGKASAN HARI " + evt.Day, BuildSummary(evt.Day), buttonLabel);
+            if (session != null &&
+                (session.Investigation.IsActive || (inspectorView != null && inspectorView.IsVisible)))
+            {
+                pendingDayEndedSummary = true;
+                pendingDayEndedDay = evt.Day;
+                return;
+            }
+
+            meetingSuspendedByInspector = false;
+            if (session != null && session.Meetings.IsActive)
+            {
+                session.Meetings.Close();
+            }
+
+            if (meetingView != null && meetingView.IsVisible)
+            {
+                meetingView.Hide();
+            }
+
+            ShowDaySummaryModal(evt.Day);
+        }
+
+        private void ShowDaySummaryModal(int day)
+        {
+            var buttonLabel = day < 5 ? "Lanjut ke Hari Berikutnya" : "Tutup Ringkasan";
+            summaryView?.Show("RINGKASAN HARI " + day, BuildSummary(day), buttonLabel);
         }
 
         private void OnEndingResolved(EndingResolved evt)
         {
             CloseAssistantDialog();
+            CloseOverlay();
+            meetingSuspendedByInspector = false;
+            pendingDayEndedSummary = false;
+            if (meetingView != null && meetingView.IsVisible)
+            {
+                session?.Meetings.Close();
+                meetingView.Hide();
+            }
+
+            if (summaryView != null && summaryView.IsVisible)
+            {
+                summaryView.Hide();
+            }
+
             if (ottShown)
             {
                 return;
@@ -1660,24 +1734,6 @@ namespace FiveDaysOfHaze.UI
             }
 
             endingView?.Show(evt, builder.ToString());
-        }
-
-        private EndingDefinition FindEnding(EndingKind kind)
-        {
-            if (endings == null)
-            {
-                return null;
-            }
-
-            for (var i = 0; i < endings.Length; i++)
-            {
-                if (endings[i] != null && endings[i].Kind == kind)
-                {
-                    return endings[i];
-                }
-            }
-
-            return null;
         }
 
         private void AppendEpilogueVariants(StringBuilder builder)
