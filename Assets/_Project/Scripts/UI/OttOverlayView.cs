@@ -20,6 +20,8 @@ namespace FiveDaysOfHaze.UI
         private AudioManager audioManager;
         private bool sequenceRunning;
 
+        public bool IsVisible => root != null && root.activeSelf;
+
         public static OttOverlayView Attach(Transform parent, OverlaySkin skin)
         {
             var host = new GameObject("OttOverlayView").AddComponent<OttOverlayView>();
@@ -34,6 +36,7 @@ namespace FiveDaysOfHaze.UI
                 out host.body,
                 out host.action,
                 out host.actionLabel);
+            host.root.GetComponent<Canvas>().sortingOrder = 280;
             host.actionLabel.text = "MOHON TUNGGU";
             host.action.interactable = false;
             host.dim = host.root.transform.Find("Dim").GetComponent<Image>();

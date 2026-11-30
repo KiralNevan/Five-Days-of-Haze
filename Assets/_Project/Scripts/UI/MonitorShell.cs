@@ -58,6 +58,7 @@ namespace FiveDaysOfHaze.UI
         private Text trayClockText;
         private GameObject worldXpOverlay;
         private bool sipdLaunched;
+        private XpChromeBrowserView chromeBrowser;
 
         private void Awake()
         {
@@ -80,7 +81,7 @@ namespace FiveDaysOfHaze.UI
 
         private void OnEnable()
         {
-            if (secondaryPanels == null || xpDesktop == null)
+            if (secondaryPanels == null || xpDesktop == null || chromeBrowser == null)
             {
                 CacheReferences();
             }
@@ -170,6 +171,45 @@ namespace FiveDaysOfHaze.UI
             bus?.Publish(new TabOpened(TabIds[index]));
         }
 
+        public void OpenChrome()
+        {
+            if (chromeBrowser == null)
+            {
+                CacheReferences();
+            }
+
+            if (startMenu != null)
+            {
+                startMenu.SetActive(false);
+            }
+
+            if (noteWindow != null)
+            {
+                noteWindow.SetActive(false);
+            }
+
+            if (sipdWindow != null && sipdWindow.activeSelf)
+            {
+                MinimizeSipd();
+            }
+
+            if (worldXpOverlay != null)
+            {
+                worldXpOverlay.SetActive(false);
+            }
+
+            chromeBrowser?.Open();
+        }
+
+        public void NotifyChromeClosed()
+        {
+            bool sipdVisible = sipdWindow != null && sipdWindow.activeSelf;
+            if (!sipdVisible && worldXpOverlay != null)
+            {
+                worldXpOverlay.SetActive(true);
+            }
+        }
+
         public void OpenSipd()
         {
             if (sipdWindow == null)
@@ -178,6 +218,11 @@ namespace FiveDaysOfHaze.UI
             }
 
             sipdLaunched = true;
+            if (chromeBrowser != null && chromeBrowser.IsOpen)
+            {
+                chromeBrowser.Minimize();
+            }
+
             if (startMenu != null)
             {
                 startMenu.SetActive(false);
@@ -219,7 +264,8 @@ namespace FiveDaysOfHaze.UI
                 sipdTaskButton.SetActive(false);
             }
 
-            if (worldXpOverlay != null)
+            bool chromeVisible = chromeBrowser != null && chromeBrowser.IsOpen;
+            if (!chromeVisible && worldXpOverlay != null)
             {
                 worldXpOverlay.SetActive(true);
             }
@@ -260,6 +306,11 @@ namespace FiveDaysOfHaze.UI
 
         public void OpenNoteWindow()
         {
+            if (chromeBrowser != null && chromeBrowser.IsOpen)
+            {
+                chromeBrowser.Minimize();
+            }
+
             if (startMenu != null)
             {
                 startMenu.SetActive(false);
@@ -325,6 +376,8 @@ namespace FiveDaysOfHaze.UI
                 sipdTaskButton.SetActive(false);
             }
 
+            chromeBrowser?.Close();
+
             if (worldXpOverlay != null)
             {
                 worldXpOverlay.SetActive(true);
@@ -358,6 +411,16 @@ namespace FiveDaysOfHaze.UI
                     {
                         secondaryPanels[i] = found.gameObject;
                     }
+                }
+            }
+
+            GameObject worldCanvas = GameObject.Find("Monitor_WorldUI");
+            if (worldCanvas != null)
+            {
+                Transform overlay = worldCanvas.transform.Find("World_XP_Overlay");
+                if (overlay != null)
+                {
+                    worldXpOverlay = overlay.gameObject;
                 }
             }
 
@@ -409,16 +472,11 @@ namespace FiveDaysOfHaze.UI
                 BindButton(desktop, "Icon_SIPD", OpenSipd);
                 BindButton(desktop, "Icon_Folder", OpenNoteWindow);
                 BindButton(desktop, "Icon_Trash", OpenNoteWindow);
-            }
 
-            GameObject worldCanvas = GameObject.Find("Monitor_WorldUI");
-            if (worldCanvas != null)
-            {
-                Transform overlay = worldCanvas.transform.Find("World_XP_Overlay");
-                if (overlay != null)
-                {
-                    worldXpOverlay = overlay.gameObject;
-                }
+                chromeBrowser = XpChromeBrowserView.Attach(
+                    this,
+                    desktop,
+                    worldXpOverlay != null ? worldXpOverlay.transform : null);
             }
         }
 

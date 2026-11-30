@@ -289,10 +289,9 @@ namespace FiveDaysOfHaze.UI
             scaler.matchWidthOrHeight = 0.5f;
 
             var shade = OverlayFactory.NewImage(_root.transform, "DialogueShade", ShadeColor, null);
-            shade.raycastTarget = false;
+            shade.raycastTarget = true;
             OverlayFactory.Stretch(shade.rectTransform);
 
-            BuildPortrait(_root.transform);
             BuildDialogueBox(_root.transform);
             BuildTopics(_root.transform);
             _root.SetActive(false);
