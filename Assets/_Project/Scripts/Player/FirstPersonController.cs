@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using FiveDaysOfHaze.Core;
 using FiveDaysOfHaze.Interaction;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -112,6 +113,8 @@ namespace FiveDaysOfHaze.Player
 
         private void OnEnable()
         {
+            ApplyStoredSettings();
+            GameSettingsStore.OnSettingsChanged += ApplyStoredSettings;
             lookAction?.Enable();
             moveAction?.Enable();
             if (interactAction != null)
@@ -123,6 +126,7 @@ namespace FiveDaysOfHaze.Player
 
         private void OnDisable()
         {
+            GameSettingsStore.OnSettingsChanged -= ApplyStoredSettings;
             ClearHover();
             if (interactAction != null)
             {
@@ -131,6 +135,11 @@ namespace FiveDaysOfHaze.Player
             }
             lookAction?.Disable();
             moveAction?.Disable();
+        }
+
+        private void ApplyStoredSettings()
+        {
+            lookSensitivity = GameSettingsStore.MouseSensitivity;
         }
 
         private void Start()
