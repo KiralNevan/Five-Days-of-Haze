@@ -30,13 +30,8 @@ namespace FiveDaysOfHaze.Editor
         private static readonly Color Muted = new Color(0.360f, 0.400f, 0.460f, 1f);
         private static readonly Color Navy = new Color(0.059f, 0.153f, 0.267f, 1f);
         private static readonly Color NavyButton = new Color(0.086f, 0.227f, 0.388f, 1f);
-        private static readonly Color Gold = new Color(0.760f, 0.630f, 0.380f, 1f);
-        private static readonly Color StampIdleInk = new Color(0.390f, 0.440f, 0.500f, 0.65f);
-        private static readonly Color StampIdleBg = new Color(0.930f, 0.920f, 0.890f, 0.25f);
 
         // Palet Portal SIPD (High Contrast & Clean)
-        private static readonly Color AppBg = new Color(0.945f, 0.957f, 0.970f, 1f);
-        private static readonly Color AppPanel = new Color(0.996f, 0.996f, 0.992f, 1f);
         private static readonly Color AppHead = new Color(0.059f, 0.153f, 0.267f, 1f);
         private static readonly Color AppTableHead = new Color(0.886f, 0.910f, 0.941f, 1f);
         private static readonly Color AppRowA = new Color(0.996f, 0.996f, 0.996f, 1f);
@@ -1539,23 +1534,6 @@ namespace FiveDaysOfHaze.Editor
             AddImage(paper, "Paper_Edge_Left", Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(10f, 0f), new Color(0f, 0f, 0f, 0.045f)).transform.SetSiblingIndex(1);
             AddImage(paper, "Paper_Edge_Right", new Vector2(1f, 0f), Vector2.one, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(10f, 0f), new Color(0f, 0f, 0f, 0.045f)).transform.SetSiblingIndex(2);
             AddImage(paper, "Paper_Edge_Bottom", Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 10f), new Color(0f, 0f, 0f, 0.055f)).transform.SetSiblingIndex(3);
-        }
-
-        private static void AddLetterheadRule(GameObject canvas)
-        {
-            Transform band = FindDeep(canvas.transform, "Letterhead_Band");
-            if (band == null)
-            {
-                return;
-            }
-
-            RemoveChild(band, "Letterhead_GoldRule");
-            RemoveChild(band, "Letterhead_InnerRule");
-            RemoveChild(band, "Letterhead_Accent");
-
-            // Garis ganda resmi Tata Naskah Dinas (tebal + tipis sejajar margin surat)
-            AddImage(band, "Letterhead_GoldRule", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 3f), new Vector2(-128f, 3f), Ink);
-            AddImage(band, "Letterhead_InnerRule", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(-128f, 1f), Ink);
         }
 
         private static void AddDocumentRule(GameObject canvas, string name, float x, float y, float width, float height, Color color)

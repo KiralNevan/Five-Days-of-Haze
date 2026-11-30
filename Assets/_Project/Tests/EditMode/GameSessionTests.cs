@@ -61,5 +61,21 @@ namespace FiveDaysOfHaze.Tests
             Assert.IsFalse(session.Clock.IsRunning);
             Assert.AreEqual(0, eventsAfterEnd);
         }
+
+        [Test]
+        public void SuspicionMax_PublishesInstantBusted()
+        {
+            var session = new GameSession(_rules, _config);
+            session.StartNewGame(3);
+
+            InstantBusted? received = null;
+            session.Bus.Subscribe<InstantBusted>(evt => received = evt);
+            session.Meters.Add(MeterType.Suspicion, 100f, "test");
+
+            Assert.IsTrue(received.HasValue);
+            Assert.AreEqual(3, received.Value.Day);
+            Assert.AreEqual(100f, received.Value.Suspicion);
+            session.EndSession();
+        }
     }
 }

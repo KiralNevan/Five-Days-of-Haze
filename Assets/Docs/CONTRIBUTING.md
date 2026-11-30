@@ -13,7 +13,7 @@ Panduan kontribusi untuk tim (dan agen AI). Aturan lengkap ada di `AGENTS.md`.
 1. Clone repositori.
 2. Buka lewat Unity Hub dengan versi editor yang sesuai.
 3. Pastikan Console bersih setelah import.
-4. Buka `Assets/Scenes/SampleScene.unity` untuk smoke test.
+4. Buka `Assets/_Project/Scenes/Office.unity` untuk smoke test.
 
 ## Alur Branch
 

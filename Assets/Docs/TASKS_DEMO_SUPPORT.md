@@ -47,8 +47,9 @@ T-D3 sudah selesai dan rekan ingin belajar coding.
 - Screenshot tersimpan di `Assets/Screenshots/QA/` dengan nama
   `D1_<nomor>_<topik>.png`.
 
-**Catatan:** tutorial 5 langkah, pop-up peringatan, tombol time-skip, dan audio
-memang belum ada. Tulis "Belum ada", bukan "Gagal".
+**Catatan:** tutorial 5 langkah, pop-up kebocoran audit, tombol time-skip, dan audio
+memang belum ada. Peringatan porsi Damkar di tab Alokasi sudah ada. Tulis "Belum ada",
+bukan "Gagal".
 
 ## T-D2 — Audit istilah & data
 
