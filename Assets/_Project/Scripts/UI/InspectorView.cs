@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using FiveDaysOfHaze.Investigation;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace FiveDaysOfHaze.UI
@@ -54,6 +55,7 @@ namespace FiveDaysOfHaze.UI
         private Mode _mode = Mode.Hidden;
         private int _index;
         private int _total;
+        private int _actionOpenedFrame;
 
         public event Action<string> AnswerRequested;
         public event Action ContinueRequested;
@@ -164,11 +166,13 @@ namespace FiveDaysOfHaze.UI
             ClearAnswers();
             _action.gameObject.SetActive(true);
             _actionLabel.text = "LANJUT";
+            _actionOpenedFrame = Time.frameCount;
         }
 
         public void ShowNarrationLine(string text)
         {
             _body.text = text ?? string.Empty;
+            _actionOpenedFrame = Time.frameCount;
         }
 
         public void ShowResult(bool arrested, string reason, int questionsAnswered, int total)
@@ -187,7 +191,38 @@ namespace FiveDaysOfHaze.UI
                          "\n\nPertanyaan terjawab: " + Mathf.Clamp(questionsAnswered, 0, total) + " / " + total;
             _action.gameObject.SetActive(true);
             _actionLabel.text = "TUTUP";
+            _actionOpenedFrame = Time.frameCount;
             _root.SetActive(true);
+        }
+
+        private void Update()
+        {
+            if (!IsVisible || _action == null || !_action.gameObject.activeSelf || Time.frameCount <= _actionOpenedFrame)
+            {
+                return;
+            }
+
+            var keyboard = Keyboard.current;
+            if (keyboard == null)
+            {
+                return;
+            }
+
+            if (keyboard.eKey.wasPressedThisFrame ||
+                keyboard.enterKey.wasPressedThisFrame ||
+                keyboard.numpadEnterKey.wasPressedThisFrame ||
+                keyboard.spaceKey.wasPressedThisFrame)
+            {
+                _actionOpenedFrame = Time.frameCount;
+                if (_mode == Mode.Result)
+                {
+                    CloseRequested?.Invoke();
+                }
+                else
+                {
+                    ContinueRequested?.Invoke();
+                }
+            }
         }
 
         public void Hide()
@@ -228,7 +263,7 @@ namespace FiveDaysOfHaze.UI
 
             var canvas = _root.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 220;
+            canvas.sortingOrder = 230;
 
             var scaler = _root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -237,7 +272,7 @@ namespace FiveDaysOfHaze.UI
             scaler.matchWidthOrHeight = 0.5f;
 
             var shade = OverlayFactory.NewImage(_root.transform, "InvestigationShade", ShadeColor, null);
-            shade.raycastTarget = false;
+            shade.raycastTarget = true;
             OverlayFactory.Stretch(shade.rectTransform);
 
             BuildPortrait(_root.transform);

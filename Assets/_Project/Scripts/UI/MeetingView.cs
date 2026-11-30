@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using FiveDaysOfHaze.Gameplay;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace FiveDaysOfHaze.UI
@@ -34,10 +35,13 @@ namespace FiveDaysOfHaze.UI
         private Text _footer;
         private Font _font;
         private Font _bold;
+        private int _resultShownFrame;
 
         public event Action<int> ChoiceRequested;
 
         public event Action CloseRequested;
+
+        public bool IsVisible => _root != null && _root.activeSelf;
 
         public static MeetingView Attach(Transform parent, OverlaySkin skin)
         {
@@ -90,8 +94,40 @@ namespace FiveDaysOfHaze.UI
 
             _choiceRoot.gameObject.SetActive(false);
             _resultRoot.SetActive(true);
+            _resultShownFrame = Time.frameCount;
             _minutes.text = responseText;
-            _footer.text = "Keputusan tercatat  \u2022  Tutup rapat untuk melanjutkan.";
+            _footer.text = "Keputusan tercatat  \u2022  Klik Tutup Rapat atau tekan E untuk melanjutkan.";
+        }
+
+        public void Resume()
+        {
+            if (_root != null)
+            {
+                _root.SetActive(true);
+                _resultShownFrame = Time.frameCount;
+            }
+        }
+
+        private void Update()
+        {
+            if (!IsVisible || _resultRoot == null || !_resultRoot.activeSelf || Time.frameCount <= _resultShownFrame)
+            {
+                return;
+            }
+
+            var keyboard = Keyboard.current;
+            if (keyboard == null)
+            {
+                return;
+            }
+
+            if (keyboard.eKey.wasPressedThisFrame ||
+                keyboard.enterKey.wasPressedThisFrame ||
+                keyboard.numpadEnterKey.wasPressedThisFrame ||
+                keyboard.spaceKey.wasPressedThisFrame)
+            {
+                CloseRequested?.Invoke();
+            }
         }
 
         public void Hide()
@@ -112,7 +148,7 @@ namespace FiveDaysOfHaze.UI
 
             var canvas = _root.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 210;
+            canvas.sortingOrder = 215;
 
             var scaler = _root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -231,7 +267,7 @@ namespace FiveDaysOfHaze.UI
             button.colors = colors;
             button.onClick.AddListener(() => CloseRequested?.Invoke());
 
-            var label = AddText(background.transform, "Label", "TUTUP RAPAT", 15, FontStyle.Bold, TextAnchor.MiddleCenter, _bold, Color.white, 0f, 0f, 0f, 0f);
+            var label = AddText(background.transform, "Label", "TUTUP RAPAT  [E]", 15, FontStyle.Bold, TextAnchor.MiddleCenter, _bold, Color.white, 0f, 0f, 0f, 0f);
             OverlayFactory.Stretch(label.rectTransform);
             label.raycastTarget = false;
         }

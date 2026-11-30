@@ -164,6 +164,20 @@ namespace FiveDaysOfHaze.UI
             };
         }
 
+        private static readonly string[] DayNames = { "Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu" };
+        private static readonly string[] MonthNames =
+        {
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        };
+        private static readonly DateTime FirstCampaignDay = new DateTime(2025, 7, 14);
+
+        public static string FormatCampaignDate(int campaignDay)
+        {
+            var date = FirstCampaignDay.AddDays(campaignDay - 1);
+            return DayNames[(int)date.DayOfWeek] + ", " + date.Day + " " + MonthNames[date.Month - 1] + " " + date.Year;
+        }
+
         public static List<ArchiveDayData> CreateArchive()
         {
             return CreateArchive(1, null);
@@ -172,22 +186,26 @@ namespace FiveDaysOfHaze.UI
         public static List<ArchiveDayData> CreateArchive(int currentDay, Func<int, DayConfig> dayConfigResolver)
         {
             var days = new List<ArchiveDayData>();
-            days.Add(CreateH1());
-            days.Add(CreateH2());
+            var safeCurrentDay = Math.Max(1, currentDay);
 
-            for (var dayNumber = 1; dayNumber < currentDay; dayNumber++)
+            // Tampilkan hari aktif & hari-hari kampanye yang sudah berjalan dari terbaru ke terlama
+            for (var dayNumber = safeCurrentDay; dayNumber >= 1; dayNumber--)
             {
                 var config = dayConfigResolver != null ? dayConfigResolver(dayNumber) : null;
                 if (config != null)
                 {
-                    days.Add(CreateCampaignArchive(config));
+                    days.Add(CreateCampaignArchive(config, dayNumber == safeCurrentDay));
                 }
             }
+
+            // Tetap sertakan arsip pra-tugas (H-1 & H-2 sebelum Hari 1) di akhir untuk referensi cross-check
+            days.Add(CreateH1());
+            days.Add(CreateH2());
 
             return days;
         }
 
-        private static ArchiveDayData CreateCampaignArchive(DayConfig config)
+        private static ArchiveDayData CreateCampaignArchive(DayConfig config, bool isCurrentDay)
         {
             var hotspots = new StringBuilder();
             var regions = config.HotspotRegions;
@@ -236,19 +254,21 @@ namespace FiveDaysOfHaze.UI
                 }
             }
 
+            var dateText = FormatCampaignDate(config.Day);
             var day = new ArchiveDayData
             {
                 Label = "HARI " + config.Day,
-                Subtitle = config.Subtitle + "  •  " + config.HotspotCount + " titik panas"
+                Subtitle = dateText + (isCurrentDay ? " (Hari Ini)" : string.Empty) + "  •  " + config.Subtitle + "  •  " + config.HotspotCount + " titik panas"
             };
 
             day.Reports.Add(MakeReport(
                 "Pusat Kendali",
-                "Arsip Harian • Hari " + config.Day,
-                "Tersedia  •  09:00",
+                "Arsip Harian • Hari " + config.Day + " (" + dateText + ")",
+                (isCurrentDay ? "Berjalan" : "Tersedia") + "  •  09:00",
                 config.Subtitle,
-                "Kualitas udara: " + config.AirQuality + "\n" +
-                "Titik panas: " + config.HotspotCount,
+                "Tanggal         : " + dateText + "\n" +
+                "Kualitas udara  : " + config.AirQuality + "\n" +
+                "Titik panas     : " + config.HotspotCount,
                 hotspots.Length > 0 ? hotspots.ToString() : "Tidak ada rincian wilayah pada konfigurasi hari ini.",
                 "Data keputusan dan disposisi tercatat pada agenda harian.",
                 agenda.Length > 0 ? agenda.ToString() : "Tidak ada agenda yang tercatat.",
@@ -323,7 +343,7 @@ namespace FiveDaysOfHaze.UI
             var day = new ArchiveDayData
             {
                 Label = "H-1",
-                Subtitle = "Kemarin  •  angin tenggara, gambut kering"
+                Subtitle = FormatCampaignDate(0) + " (Pra-Tugas H-1)  •  angin tenggara, gambut kering"
             };
 
             day.Reports.Add(MakeReport(
@@ -417,7 +437,7 @@ namespace FiveDaysOfHaze.UI
             var day = new ArchiveDayData
             {
                 Label = "H-2",
-                Subtitle = "Dua hari lalu  •  hujan lokal sore"
+                Subtitle = FormatCampaignDate(-1) + " (Pra-Tugas H-2)  •  hujan lokal sore"
             };
 
             day.Reports.Add(MakeReport(

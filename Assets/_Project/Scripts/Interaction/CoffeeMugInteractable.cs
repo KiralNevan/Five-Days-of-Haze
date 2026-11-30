@@ -10,6 +10,7 @@ namespace FiveDaysOfHaze.Interaction
         private Vector3 restPosition;
         private Quaternion restRotation;
         private Transform coffeeLiquid;
+        private Vector3 liquidFullScale;
         private float liquidFullLocalY;
         private float liquidEmptyLocalY;
         private int sipsRemaining = MaxSips;
@@ -170,8 +171,7 @@ namespace FiveDaysOfHaze.Interaction
             var existing = transform.Find("Coffee_Liquid");
             if (existing != null)
             {
-                coffeeLiquid = existing;
-                return;
+                Destroy(existing.gameObject);
             }
 
             var liquid = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -182,23 +182,23 @@ namespace FiveDaysOfHaze.Interaction
                 Destroy(primitiveCol);
             }
 
-            // Fill the full inner bowl of the cup so it looks completely filled with dark black coffee (no floating small disc!)
-            var bodyDiameter = Mathf.Min(worldBounds.size.x, worldBounds.size.z);
-            var liquidDiameter = Mathf.Clamp(bodyDiameter * 0.88f, 0.08f, 0.24f);
-            // Unity Cylinder native height is 2.0, so half-height scale fills deeply inside the mug bowl
-            var liquidHalfHeight = Mathf.Clamp(worldBounds.size.y * 0.28f, 0.018f, 0.05f);
+            // Compute true circular bowl center & inner rim diameter from top-rim mesh vertices (excludes handle & tapered bottom bleed!)
+            ComputeCupInterior(worldBounds, out var rimCenterWorld, out var innerDiameter);
 
-            var fullCenterY = worldBounds.max.y - worldBounds.size.y * 0.14f - liquidHalfHeight;
-            var emptyCenterY = worldBounds.min.y + worldBounds.size.y * 0.20f;
+            // Paper-thin flat liquid meniscus disc so it NEVER pokes through the curved tapered outer cup walls
+            const float discHalfHeight = 0.0015f;
+            var fullSurfaceY = worldBounds.max.y - worldBounds.size.y * 0.14f;
+            var emptySurfaceY = worldBounds.min.y + worldBounds.size.y * 0.34f;
 
             liquid.transform.SetParent(transform, true);
-            liquid.transform.position = new Vector3(worldBounds.center.x, fullCenterY, worldBounds.center.z);
+            liquid.transform.position = new Vector3(rimCenterWorld.x, fullSurfaceY, rimCenterWorld.z);
             liquid.transform.rotation = Quaternion.identity;
             var compScale = CompensateScale(transform.lossyScale);
-            liquid.transform.localScale = new Vector3(
-                liquidDiameter * compScale.x,
-                liquidHalfHeight * compScale.y,
-                liquidDiameter * compScale.z);
+            liquidFullScale = new Vector3(
+                innerDiameter * compScale.x,
+                discHalfHeight * compScale.y,
+                innerDiameter * compScale.z);
+            liquid.transform.localScale = liquidFullScale;
 
             var renderer = liquid.GetComponent<Renderer>();
             if (renderer != null)
@@ -206,7 +206,7 @@ namespace FiveDaysOfHaze.Interaction
                 var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
                 var mat = new Material(shader);
                 mat.name = "BlackCoffee_LiquidMat";
-                var coffeeColor = new Color(0.055f, 0.026f, 0.012f, 1f);
+                var coffeeColor = new Color(0.055f, 0.024f, 0.010f, 1f);
                 mat.color = coffeeColor;
                 if (mat.HasProperty("_BaseColor"))
                 {
@@ -215,12 +215,12 @@ namespace FiveDaysOfHaze.Interaction
 
                 if (mat.HasProperty("_Smoothness"))
                 {
-                    mat.SetFloat("_Smoothness", 0.86f);
+                    mat.SetFloat("_Smoothness", 0.88f);
                 }
 
                 if (mat.HasProperty("_Glossiness"))
                 {
-                    mat.SetFloat("_Glossiness", 0.86f);
+                    mat.SetFloat("_Glossiness", 0.88f);
                 }
 
                 if (mat.HasProperty("_Metallic"))
@@ -234,7 +234,87 @@ namespace FiveDaysOfHaze.Interaction
 
             coffeeLiquid = liquid.transform;
             liquidFullLocalY = coffeeLiquid.localPosition.y;
-            liquidEmptyLocalY = transform.InverseTransformPoint(new Vector3(worldBounds.center.x, emptyCenterY, worldBounds.center.z)).y;
+            liquidEmptyLocalY = transform.InverseTransformPoint(new Vector3(rimCenterWorld.x, emptySurfaceY, rimCenterWorld.z)).y;
+        }
+
+        private void ComputeCupInterior(Bounds worldBounds, out Vector3 rimCenterWorld, out float innerDiameter)
+        {
+            var bodyDiameter = Mathf.Min(worldBounds.size.x, worldBounds.size.z);
+            rimCenterWorld = worldBounds.center;
+            innerDiameter = Mathf.Clamp(bodyDiameter * 0.78f, 0.05f, 0.22f);
+
+            var filters = GetComponentsInChildren<MeshFilter>(true);
+            var sumX = 0f;
+            var sumZ = 0f;
+            var count = 0;
+            var rimCutoffY = worldBounds.max.y - worldBounds.size.y * 0.12f;
+
+            // Pass 1: find true center of the top circular rim (handle sits lower, so top rim is pure circle)
+            for (var f = 0; f < filters.Length; f++)
+            {
+                var mf = filters[f];
+                if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable || mf.name == "Coffee_Liquid")
+                {
+                    continue;
+                }
+
+                var verts = mf.sharedMesh.vertices;
+                var l2w = mf.transform.localToWorldMatrix;
+                for (var v = 0; v < verts.Length; v++)
+                {
+                    var wp = l2w.MultiplyPoint3x4(verts[v]);
+                    if (wp.y >= rimCutoffY)
+                    {
+                        sumX += wp.x;
+                        sumZ += wp.z;
+                        count++;
+                    }
+                }
+            }
+
+            if (count < 8)
+            {
+                return;
+            }
+
+            var cx = sumX / count;
+            var cz = sumZ / count;
+            rimCenterWorld = new Vector3(cx, worldBounds.max.y, cz);
+
+            // Pass 2: measure minimum radial wall distance around the top rim so liquid fits strictly inside ceramic wall
+            var sumR = 0f;
+            var minR = float.MaxValue;
+            for (var f = 0; f < filters.Length; f++)
+            {
+                var mf = filters[f];
+                if (mf == null || mf.sharedMesh == null || !mf.sharedMesh.isReadable || mf.name == "Coffee_Liquid")
+                {
+                    continue;
+                }
+
+                var verts = mf.sharedMesh.vertices;
+                var l2w = mf.transform.localToWorldMatrix;
+                for (var v = 0; v < verts.Length; v++)
+                {
+                    var wp = l2w.MultiplyPoint3x4(verts[v]);
+                    if (wp.y >= rimCutoffY)
+                    {
+                        var r = Mathf.Sqrt((wp.x - cx) * (wp.x - cx) + (wp.z - cz) * (wp.z - cz));
+                        if (r > 0.01f)
+                        {
+                            sumR += r;
+                            if (r < minR)
+                            {
+                                minR = r;
+                            }
+                        }
+                    }
+                }
+            }
+
+            var avgR = sumR / count;
+            var safeInnerRadius = minR < avgR * 0.98f ? Mathf.Lerp(minR, avgR, 0.25f) : avgR * 0.86f;
+            innerDiameter = Mathf.Clamp(safeInnerRadius * 2f * 0.95f, 0.04f, bodyDiameter * 0.90f);
         }
 
         private void UpdateLiquidLevel()
@@ -254,6 +334,13 @@ namespace FiveDaysOfHaze.Interaction
             var lp = coffeeLiquid.localPosition;
             lp.y = Mathf.Lerp(liquidEmptyLocalY, liquidFullLocalY, fraction);
             coffeeLiquid.localPosition = lp;
+
+            // Taper liquid disc radius slightly as coffee level drops into narrower lower cup bowl
+            var radiusScale = Mathf.Lerp(0.76f, 1.0f, fraction);
+            coffeeLiquid.localScale = new Vector3(
+                liquidFullScale.x * radiusScale,
+                liquidFullScale.y,
+                liquidFullScale.z * radiusScale);
         }
 
         private Bounds ComputeRendererBounds()

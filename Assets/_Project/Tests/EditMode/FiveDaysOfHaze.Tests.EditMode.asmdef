@@ -13,6 +13,7 @@
         "FiveDaysOfHaze.Environment",
         "FiveDaysOfHaze.UI",
         "YarnSpinner.Unity",
+        "UniTask",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

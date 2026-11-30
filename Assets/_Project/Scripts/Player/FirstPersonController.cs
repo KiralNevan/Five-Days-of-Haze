@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using FiveDaysOfHaze.Interaction;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -193,7 +194,12 @@ namespace FiveDaysOfHaze.Player
             {
                 if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
                 {
-                    LockCursor();
+                    // Jangan kunci kursor kalau pemain sedang mengklik elemen UI yang masih aktif
+                    bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+                    if (!overUi)
+                    {
+                        LockCursor();
+                    }
                 }
                 return;
             }
@@ -678,7 +684,6 @@ namespace FiveDaysOfHaze.Player
         {
             ClearHover();
             modalOverlay = open;
-            overlayOpen = open;
             if (interactPrompt != null)
             {
                 interactPrompt.SetActive(false);
@@ -686,11 +691,25 @@ namespace FiveDaysOfHaze.Player
 
             if (open)
             {
+                overlayOpen = true;
                 UnlockCursor();
             }
             else
             {
-                LockCursor();
+                bool deskOverlayStillActive =
+                    (monitorCanvas != null && monitorCanvas.activeSelf) ||
+                    (documentCanvas != null && documentCanvas.activeSelf) ||
+                    (phoneCanvas != null && phoneCanvas.activeSelf);
+
+                overlayOpen = deskOverlayStillActive;
+                if (deskOverlayStillActive)
+                {
+                    UnlockCursor();
+                }
+                else
+                {
+                    LockCursor();
+                }
             }
         }
 

@@ -20,6 +20,8 @@ namespace FiveDaysOfHaze.UI
         private FirstPersonController _player;
         private Coroutine _animation;
 
+        public bool IsVisible => _root != null && _root.activeSelf;
+
         public static EndingPresentationView Attach(
             Transform parent,
             OverlaySkin skin,
