@@ -152,6 +152,11 @@ namespace FiveDaysOfHaze.Gameplay
                 return;
             }
 
+            if (Session.Meters.IsBusted && !Session.CurrentEnding.HasValue)
+            {
+                return;
+            }
+
             var data = Session.CaptureSave();
             if (!data.ended && data.day < 5)
             {
@@ -171,6 +176,11 @@ namespace FiveDaysOfHaze.Gameplay
                     Session.StartNewGame(startDay, ResolveDay(startDay));
                     SaveDayStart();
                     return;
+                }
+
+                if (data.busted && !data.ended)
+                {
+                    data.busted = false;
                 }
 
                 Session.ApplySave(data);

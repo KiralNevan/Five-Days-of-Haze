@@ -56,6 +56,7 @@ namespace FiveDaysOfHaze.UI
         private int documentTotal;
         private int lastObjectiveVersion = int.MinValue;
         private DaySummaryView summaryView;
+        private PauseMenuView pauseMenu;
         private OttOverlayView ottView;
         private InvestigationOverlayView investigationView;
         private EndingPresentationView endingView;
@@ -168,6 +169,11 @@ namespace FiveDaysOfHaze.UI
             ottView = OttOverlayView.Attach(transform, overlaySkin);
             investigationView = InvestigationOverlayView.Attach(transform, overlaySkin, AnswerInvestigation);
             endingView = EndingPresentationView.Attach(transform, overlaySkin, gameRoot, player);
+            pauseMenu = PauseMenuView.Attach(transform, overlaySkin, player, session);
+            if (player != null)
+            {
+                player.PauseToggle = pauseMenu.Toggle;
+            }
             meetingView = MeetingView.Attach(transform, overlaySkin);
             meetingView.ChoiceRequested += OnMeetingChoice;
             meetingView.CloseRequested += OnMeetingClose;
@@ -207,7 +213,7 @@ namespace FiveDaysOfHaze.UI
 
         private void Start()
         {
-            if (loadedDay <= 0)
+            if (loadedDay <= 0 && !session.CurrentEnding.HasValue && session.Clock.Day > 0)
             {
                 LoadCurrentDayContent();
             }
@@ -226,6 +232,11 @@ namespace FiveDaysOfHaze.UI
         private void Update()
         {
             if (session == null)
+            {
+                return;
+            }
+
+            if (pauseMenu != null && pauseMenu.IsOpen)
             {
                 return;
             }
@@ -256,6 +267,11 @@ namespace FiveDaysOfHaze.UI
 
         private void OnDestroy()
         {
+            if (player != null)
+            {
+                player.PauseToggle = null;
+            }
+
             if (session != null)
             {
                 session.Bus.Unsubscribe<DayStarted>(OnDayStarted);
@@ -947,7 +963,9 @@ namespace FiveDaysOfHaze.UI
 
         private void TryStartMorningBriefing()
         {
-            if (session == null || assistantView == null || assistantPresenter == null || assistantDialogOpen || ottShown)
+            if (session == null || assistantView == null || assistantPresenter == null || assistantDialogOpen || ottShown
+                || session.CurrentEnding.HasValue || session.Clock.Day <= 0 || session.Investigation.IsActive
+                || (inspectorView != null && inspectorView.IsVisible))
             {
                 return;
             }
@@ -1319,7 +1337,13 @@ namespace FiveDaysOfHaze.UI
             }
 
             var index = Mathf.Max(1, documentTotal - documentSystem.Queue.Count + 1);
-            documentView?.Show(document, index, documentTotal, Preview(document.ApproveRuleId), Preview(document.RejectRuleId));
+            documentView?.Show(
+                document,
+                index,
+                documentTotal,
+                Preview(document.ApproveRuleId),
+                Preview(document.RejectRuleId),
+                session != null ? SipdDemoData.FormatCampaignDate(session.Clock.Day) : null);
         }
 
         private string Preview(string ruleId)
@@ -1669,7 +1693,14 @@ namespace FiveDaysOfHaze.UI
             assistantSystem?.DeliverDueNow();
             Refresh();
             sipdRevamp?.RefreshAll();
-            TryStartMorningBriefing();
+            if (session.Investigation.IsActive || (inspectorView != null && inspectorView.IsVisible))
+            {
+                player?.SetModalOverlay(true);
+            }
+            else
+            {
+                TryStartMorningBriefing();
+            }
         }
 
         private void OnSummaryClosed()

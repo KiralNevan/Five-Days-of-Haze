@@ -234,6 +234,17 @@ namespace FiveDaysOfHaze.Investigation
                 return;
             }
 
+            if (_definition == null)
+            {
+                return;
+            }
+
+            if (_clock.Hour * 60 + _clock.Minute < _definition.ArrivalHour * 60)
+            {
+                _pendingStart = true;
+                return;
+            }
+
             Start();
         }
 
@@ -343,6 +354,11 @@ namespace FiveDaysOfHaze.Investigation
             if (ScheduledDay == 0 || ScheduledDay != _clock.Day)
             {
                 _pendingStart = false;
+                return false;
+            }
+
+            if (_clock.Hour * 60 + _clock.Minute < _definition.ArrivalHour * 60)
+            {
                 return false;
             }
 

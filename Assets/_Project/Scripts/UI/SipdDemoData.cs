@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
+using FiveDaysOfHaze.Budgeting;
 using FiveDaysOfHaze.Gameplay;
 using UnityEngine;
 
@@ -66,6 +68,7 @@ namespace FiveDaysOfHaze.UI
             "Titik tertangani        : 8\n" +
             "Kasus ISPA              : 28\n" +
             "Saldo kas               : Rp 190.000.000\n" +
+            "Serapan anggaran        : sesuai realisasi\n" +
             "Penyebab dominan        : pembukaan lahan\n" +
             "Daerah terburuk         : Pulang Pisau";
 
@@ -207,6 +210,7 @@ namespace FiveDaysOfHaze.UI
 
         private static ArchiveDayData CreateCampaignArchive(DayConfig config, bool isCurrentDay)
         {
+            var dateText = FormatCampaignDate(config.Day);
             var hotspots = new StringBuilder();
             var regions = config.HotspotRegions;
             if (regions != null)
@@ -224,13 +228,49 @@ namespace FiveDaysOfHaze.UI
                         hotspots.Append('\n');
                     }
 
-                    hotspots.Append(region.RegionName)
+                    hotspots.Append("• ")
+                        .Append(region.RegionName)
                         .Append(" — ")
                         .Append(region.HotspotCount)
                         .Append(" titik, PM2.5 ")
                         .Append(region.Pm25)
                         .Append(" µg/m³");
                 }
+            }
+
+            if (hotspots.Length == 0)
+            {
+                hotspots.Append("Tidak ada rincian wilayah pada konfigurasi hari ini.");
+            }
+
+            var files = new StringBuilder();
+            var dayDocuments = config.Documents;
+            if (dayDocuments != null)
+            {
+                for (var i = 0; i < dayDocuments.Count; i++)
+                {
+                    var document = dayDocuments[i];
+                    if (document == null)
+                    {
+                        continue;
+                    }
+
+                    if (files.Length > 0)
+                    {
+                        files.Append('\n');
+                    }
+
+                    files.Append("• ").Append(document.Title);
+                    if (document.AmountRupiah > 0)
+                    {
+                        files.Append(" — ").Append(Money(document.AmountRupiah));
+                    }
+                }
+            }
+
+            if (files.Length == 0)
+            {
+                files.Append("Tidak ada berkas pada konfigurasi hari ini.");
             }
 
             var agenda = new StringBuilder();
@@ -250,29 +290,53 @@ namespace FiveDaysOfHaze.UI
                         agenda.Append('\n');
                     }
 
+                    if (objective.ScheduledMinute > 0)
+                    {
+                        agenda.Append(FormatMinute(objective.ScheduledMinute)).Append("  ");
+                    }
+
                     agenda.Append("• ").Append(objective.Title);
                 }
             }
 
-            var dateText = FormatCampaignDate(config.Day);
+            if (agenda.Length == 0)
+            {
+                agenda.Append("Tidak ada agenda yang tercatat.");
+            }
+
+            var summary =
+                "Tanggal         : " + dateText + "\n" +
+                "Hari ke         : " + config.Day + " / 5\n" +
+                "Kualitas udara  : " + config.AirQuality + "\n" +
+                "Titik panas     : " + config.HotspotCount + "\n" +
+                "Pagu anggaran   : " + Money(BudgetSettings.Default.totalBudget);
+
+            var risk =
+                "Kualitas udara  : " + config.AirQuality + "\n" +
+                "Titik panas     : " + config.HotspotCount + "\n" +
+                "Catatan         : " + RiskNote(config.AirQuality);
+
             var day = new ArchiveDayData
             {
                 Label = "HARI " + config.Day,
                 Subtitle = dateText + (isCurrentDay ? " (Hari Ini)" : string.Empty) + "  •  " + config.Subtitle + "  •  " + config.HotspotCount + " titik panas"
             };
 
-            day.Reports.Add(MakeReport(
-                "Pusat Kendali",
-                "Arsip Harian • Hari " + config.Day + " (" + dateText + ")",
-                (isCurrentDay ? "Berjalan" : "Tersedia") + "  •  09:00",
-                config.Subtitle,
-                "Tanggal         : " + dateText + "\n" +
-                "Kualitas udara  : " + config.AirQuality + "\n" +
-                "Titik panas     : " + config.HotspotCount,
-                hotspots.Length > 0 ? hotspots.ToString() : "Tidak ada rincian wilayah pada konfigurasi hari ini.",
-                "Data keputusan dan disposisi tercatat pada agenda harian.",
-                agenda.Length > 0 ? agenda.ToString() : "Tidak ada agenda yang tercatat.",
-                "Gunakan tab Hotspot untuk melihat peta dan data wilayah hari ini."));
+            day.Reports.Add(new SubordinateReportData
+            {
+                Role = "Ringkasan Harian",
+                Author = "Pusat Kendali • " + dateText,
+                Status = isCurrentDay ? "Berjalan" : "Tersedia",
+                Summary = config.Subtitle,
+                Sections = new[]
+                {
+                    new ReportSectionData("Ringkasan", summary),
+                    new ReportSectionData("Titik Panas", hotspots.ToString()),
+                    new ReportSectionData("Berkas", files.ToString()),
+                    new ReportSectionData("Agenda", agenda.ToString()),
+                    new ReportSectionData("Risiko", risk)
+                }
+            });
 
             return day;
         }
@@ -290,6 +354,7 @@ namespace FiveDaysOfHaze.UI
                    "Titik tertangani        : " + handled + "\n" +
                    "Kasus ISPA              : 28\n" +
                    "Saldo kas               : Rp 190.000.000\n" +
+                   "Serapan anggaran        : sesuai realisasi\n" +
                    "Penyebab dominan        : pembukaan lahan\n" +
                    "Kualitas udara          : " + config.AirQuality + "\n" +
                    "Daerah terburuk         : Pulang Pisau";
@@ -307,7 +372,7 @@ namespace FiveDaysOfHaze.UI
                 new DailyClaimData
                 {
                     Label = "Titik panas terdeteksi", Options = new[] { "12 titik", "8 titik", "4 titik", "0 titik" },
-                    TruthIndex = 1, Weight = 2, Kind = DailyReportFieldKind.Integer, Placeholder = "8"
+                    TruthIndex = 0, Weight = 2, Kind = DailyReportFieldKind.Integer, Placeholder = "12"
                 },
                 new DailyClaimData
                 {
@@ -503,6 +568,33 @@ namespace FiveDaysOfHaze.UI
                 "Angin berubah ke tenggara."));
 
             return day;
+        }
+
+        private static string FormatMinute(int minuteOfDay)
+        {
+            var hour = Mathf.Clamp(minuteOfDay / 60, 0, 23);
+            var minute = Mathf.Clamp(minuteOfDay % 60, 0, 59);
+            return hour.ToString("00") + ":" + minute.ToString("00");
+        }
+
+        private static string RiskNote(string airQuality)
+        {
+            switch (airQuality)
+            {
+                case "Kritis":
+                    return "Risiko ISPA tinggi. Prioritaskan oksigen, masker, dan evakuasi kelompok rentan.";
+                case "Sangat Buruk":
+                    return "Risiko ISPA meningkat. Batasi aktivitas luar ruang dan tambah stok masker.";
+                case "Buruk":
+                    return "Asap pekat. Warga rentan perlu dipantau dan logistik masker ditambah.";
+                default:
+                    return "Kualitas udara sedang. Pemantauan hotspot dan logistik rutin tetap berjalan.";
+            }
+        }
+
+        private static string Money(long value)
+        {
+            return "Rp " + value.ToString("N0", CultureInfo.GetCultureInfo("id-ID"));
         }
 
         private static SubordinateReportData MakeReport(

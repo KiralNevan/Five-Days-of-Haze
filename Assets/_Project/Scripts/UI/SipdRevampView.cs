@@ -1183,7 +1183,7 @@ namespace FiveDaysOfHaze.UI
                 _predictionButton.interactable = false;
             }
 
-            SetNotice("Prediksi dikunci. Hasil dihitung pada akhir hari.");
+            SetNotice("Prediksi dikunci. Daftar ini menjadi acuan pemantauan hari ini.");
         }
 
         private void UpdateHotspotDetail()
@@ -1266,12 +1266,11 @@ namespace FiveDaysOfHaze.UI
         private static int PredictionScore(HotspotRegionState region)
         {
             var trend = 0;
-            if (!string.IsNullOrEmpty(region.Trend))
+            if (!string.IsNullOrEmpty(region.Trend) &&
+                (region.Trend[0] == '+' || region.Trend[0] == '-') &&
+                int.TryParse(region.Trend.Substring(1), out var magnitude))
             {
-                if (region.Trend[0] == '+' || region.Trend[0] == '-')
-                {
-                    int.TryParse(region.Trend.Substring(1), out trend);
-                }
+                trend = region.Trend[0] == '-' ? -magnitude : magnitude;
             }
 
             return region.Intensity * 10 + trend * 3;
@@ -1349,7 +1348,7 @@ namespace FiveDaysOfHaze.UI
             var leftBanner = NewImage(left.transform, "Archive_LeftBanner", Navy, null);
             TopLeft(leftBanner.rectTransform, 0f, 0f, 300f, 34f);
             leftBanner.raycastTarget = false;
-            var leftTitle = NewText(leftBanner.transform, "Archive_LeftTitle", "LAPORAN BAWAHAN", 13, Color.white, TextAnchor.MiddleLeft, true);
+            var leftTitle = NewText(leftBanner.transform, "Archive_LeftTitle", "DAFTAR LAPORAN", 13, Color.white, TextAnchor.MiddleLeft, true);
             TopLeft(leftTitle.rectTransform, 14f, 0f, 272f, 34f);
 
             var dayRows = Math.Max(1, (_archiveDays.Count + 2) / 3);
@@ -1540,6 +1539,7 @@ namespace FiveDaysOfHaze.UI
             }
 
             var report = day.Reports[Mathf.Clamp(_archiveReport, 0, day.Reports.Count - 1)];
+            RefreshSectionTabs(report);
             if (_archiveTitle != null)
             {
                 _archiveTitle.text = report.Role + "  •  " + report.Author;
@@ -1558,7 +1558,23 @@ namespace FiveDaysOfHaze.UI
 
             if (_archiveSummary != null)
             {
-                _archiveSummary.text = day.Subtitle + "  •  " + day.Reports.Count + " laporan bawahan  •  pilih bagian untuk audit.";
+                _archiveSummary.text = day.Subtitle + "  •  " + day.Reports.Count + " laporan  •  pilih bagian untuk audit.";
+            }
+        }
+
+        private void RefreshSectionTabs(SubordinateReportData report)
+        {
+            for (var i = 0; i < _sectionTabs.Count; i++)
+            {
+                if (_sectionTabs[i].Label == null)
+                {
+                    continue;
+                }
+
+                var title = report != null && report.Sections != null && i < report.Sections.Length && !string.IsNullOrEmpty(report.Sections[i].Title)
+                    ? report.Sections[i].Title
+                    : SectionName(i);
+                _sectionTabs[i].Label.text = title;
             }
         }
 

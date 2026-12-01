@@ -61,6 +61,10 @@ namespace FiveDaysOfHaze.Player
 
         public bool IsModalOverlayOpen => modalOverlay;
 
+        public bool IsPaused { get; private set; }
+
+        public System.Action PauseToggle { get; set; }
+
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
@@ -171,6 +175,16 @@ namespace FiveDaysOfHaze.Player
 
         private void Update()
         {
+            if (IsPaused)
+            {
+                if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                {
+                    PauseToggle?.Invoke();
+                }
+
+                return;
+            }
+
             if (modalOverlay)
             {
                 return;
@@ -182,10 +196,15 @@ namespace FiveDaysOfHaze.Player
                 {
                     CloseOverlay();
                 }
+                else if (PauseToggle != null)
+                {
+                    PauseToggle();
+                }
                 else
                 {
                     UnlockCursor();
                 }
+
                 return;
             }
 
@@ -261,7 +280,7 @@ namespace FiveDaysOfHaze.Player
             }
 
             Vector3 velocity = body.linearVelocity;
-            Vector2 input = !seated && !postureBusy && !overlayOpen && moveAction != null
+            Vector2 input = !seated && !postureBusy && !overlayOpen && !IsPaused && moveAction != null
                 ? moveAction.ReadValue<Vector2>()
                 : Vector2.zero;
             Vector3 move = transform.right * input.x + transform.forward * input.y;
@@ -723,6 +742,25 @@ namespace FiveDaysOfHaze.Player
                 {
                     LockCursor();
                 }
+            }
+        }
+
+        public void SetPaused(bool paused)
+        {
+            IsPaused = paused;
+            ClearHover();
+            if (interactPrompt != null)
+            {
+                interactPrompt.SetActive(false);
+            }
+
+            if (paused)
+            {
+                UnlockCursor();
+            }
+            else if (!modalOverlay && !overlayOpen)
+            {
+                LockCursor();
             }
         }
 
