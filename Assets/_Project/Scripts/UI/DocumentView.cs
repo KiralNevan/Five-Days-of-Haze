@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using FiveDaysOfHaze.Documents;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -24,16 +25,22 @@ namespace FiveDaysOfHaze.UI
         private static readonly Color RejectStampInk = new Color(0.68f, 0.12f, 0.12f, 0.92f);
 
         private Transform stampRoot;
+        private RectTransform paperRect;
+        private Vector2 paperBasePos;
+        private Vector3 stampBaseScale = Vector3.one;
+        private Quaternion stampBaseRot = Quaternion.identity;
         private Text stampText;
         private Image stampCircle;
         private Image stampBg;
         private Image[] stampBorders;
         private GameObject[] signatureElements;
         private DecisionReasonPanel reasonPanel;
+        private Coroutine stampAnimation;
 
         public event Action ApproveRequested;
         public event Action RejectRequested;
         public event Action CloseRequested;
+        public event Action StampImpact;
 
         public string LastDecisionReason { get; private set; }
 
@@ -125,6 +132,7 @@ namespace FiveDaysOfHaze.UI
             }
 
             LastDecisionReason = null;
+            StopStampAnimation();
             reasonPanel?.Hide();
             BindButtons();
             OfficeDocumentTheme.SetBodyLayout(transform, true);
@@ -172,6 +180,7 @@ namespace FiveDaysOfHaze.UI
             }
 
             LastDecisionReason = null;
+            StopStampAnimation();
             reasonPanel?.Hide();
             OfficeDocumentTheme.SetBodyLayout(transform, false);
             SetSignatureVisible(false);
@@ -223,6 +232,7 @@ namespace FiveDaysOfHaze.UI
             }
 
             LastDecisionReason = null;
+            StopStampAnimation();
             reasonPanel?.Hide();
             OfficeDocumentTheme.SetBodyLayout(transform, false);
             SetSignatureVisible(false);
@@ -238,9 +248,17 @@ namespace FiveDaysOfHaze.UI
                 return;
             }
 
+            paperRect = paper as RectTransform;
+            if (paperRect != null)
+            {
+                paperBasePos = paperRect.anchoredPosition;
+            }
+
             stampRoot = paper.Find("Stamp_Diterima");
             if (stampRoot != null)
             {
+                stampBaseScale = stampRoot.localScale;
+                stampBaseRot = stampRoot.localRotation;
                 Transform txtTransform = stampRoot.Find("Stamp_Text");
                 if (txtTransform != null)
                 {
@@ -473,40 +491,150 @@ namespace FiveDaysOfHaze.UI
             }
         }
 
+        private void OnDisable()
+        {
+            StopStampAnimation();
+        }
+
         private void OnApproveClicked()
         {
+            if (stampAnimation != null)
+            {
+                return;
+            }
+
             if (reasonPanel == null)
             {
                 LastDecisionReason = "Tanpa alasan";
-                ApproveRequested?.Invoke();
+                StartStampThenInvoke(true, ApproveRequested);
                 return;
             }
 
             reasonPanel.Show(true, reason =>
             {
                 LastDecisionReason = reason;
-                ApproveRequested?.Invoke();
+                StartStampThenInvoke(true, ApproveRequested);
             });
         }
 
         private void OnRejectClicked()
         {
+            if (stampAnimation != null)
+            {
+                return;
+            }
+
             if (reasonPanel == null)
             {
                 LastDecisionReason = "Tanpa alasan";
-                RejectRequested?.Invoke();
+                StartStampThenInvoke(false, RejectRequested);
                 return;
             }
 
             reasonPanel.Show(false, reason =>
             {
                 LastDecisionReason = reason;
-                RejectRequested?.Invoke();
+                StartStampThenInvoke(false, RejectRequested);
             });
+        }
+
+        private void StartStampThenInvoke(bool approve, Action callback)
+        {
+            if (!gameObject.activeInHierarchy || stampRoot == null)
+            {
+                StampImpact?.Invoke();
+                callback?.Invoke();
+                return;
+            }
+
+            StopStampAnimation();
+            stampAnimation = StartCoroutine(PlayStampSlam(approve, callback));
+        }
+
+        private void StopStampAnimation()
+        {
+            if (stampAnimation != null)
+            {
+                StopCoroutine(stampAnimation);
+                stampAnimation = null;
+            }
+
+            if (stampRoot != null)
+            {
+                stampRoot.localScale = stampBaseScale;
+                stampRoot.localRotation = stampBaseRot;
+            }
+
+            if (paperRect != null)
+            {
+                paperRect.anchoredPosition = paperBasePos;
+            }
+        }
+
+        private IEnumerator PlayStampSlam(bool approve, Action callback)
+        {
+            SetDecisionButtons(false);
+            SetStampVisible(true);
+            SetStampPreview(true, approve);
+
+            Quaternion targetRot = stampBaseRot * Quaternion.Euler(0f, 0f, approve ? -6f : 7f);
+            Vector3 startScale = stampBaseScale * 2.15f;
+            Vector3 squashScale = stampBaseScale * 0.92f;
+
+            // Phase 1: Snappy downward slam onto paper
+            const float slamDuration = 0.09f;
+            float elapsed = 0f;
+            while (elapsed < slamDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / slamDuration);
+                float eased = t * t * t;
+                stampRoot.localScale = Vector3.Lerp(startScale, squashScale, eased);
+                stampRoot.localRotation = Quaternion.Slerp(stampBaseRot, targetRot, eased);
+                yield return null;
+            }
+
+            // Moment of physical impact: stamp SFX + subtle paper jolt
+            StampImpact?.Invoke();
+            if (paperRect != null)
+            {
+                paperRect.anchoredPosition = paperBasePos + new Vector2(0f, -5f);
+            }
+
+            // Phase 2: Quick recoil settle
+            const float settleDuration = 0.08f;
+            elapsed = 0f;
+            while (elapsed < settleDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / settleDuration);
+                stampRoot.localScale = Vector3.Lerp(squashScale, stampBaseScale, t);
+                if (paperRect != null)
+                {
+                    paperRect.anchoredPosition = Vector2.Lerp(paperBasePos + new Vector2(0f, -5f), paperBasePos, t);
+                }
+
+                yield return null;
+            }
+
+            stampRoot.localScale = stampBaseScale;
+            stampRoot.localRotation = targetRot;
+            if (paperRect != null)
+            {
+                paperRect.anchoredPosition = paperBasePos;
+            }
+
+            // Phase 3: Brief visual hold so player clearly sees the stamped seal
+            yield return new WaitForSecondsRealtime(0.24f);
+
+            stampRoot.localRotation = stampBaseRot;
+            stampAnimation = null;
+            callback?.Invoke();
         }
 
         private void OnCloseClicked()
         {
+            StopStampAnimation();
             reasonPanel?.Hide();
             CloseRequested?.Invoke();
         }
