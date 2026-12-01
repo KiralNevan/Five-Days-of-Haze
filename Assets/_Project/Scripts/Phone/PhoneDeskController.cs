@@ -41,6 +41,11 @@ namespace FiveDaysOfHaze.Phone
 
         private void Update()
         {
+            if (Time.timeScale <= 0f)
+            {
+                return;
+            }
+
             _phone?.Tick();
         }
 

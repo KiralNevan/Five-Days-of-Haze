@@ -81,7 +81,7 @@ namespace FiveDaysOfHaze.UI
             }
         }
 
-        public void Show(DocumentDefinition document, int index, int total, string approvePreview, string rejectPreview)
+        public void Show(DocumentDefinition document, int index, int total, string approvePreview, string rejectPreview, string letterDate = null)
         {
             if (document == null)
             {
@@ -96,7 +96,7 @@ namespace FiveDaysOfHaze.UI
 
             if (body != null)
             {
-                body.text = FormatOfficialLetterBody(document);
+                body.text = FormatOfficialLetterBody(document, letterDate);
             }
 
             if (meta1 != null)
@@ -398,7 +398,7 @@ namespace FiveDaysOfHaze.UI
             return seq.ToString("000") + " / " + kodeJenis + " / VII / 2025";
         }
 
-        private static string FormatOfficialLetterBody(DocumentDefinition document)
+        private static string FormatOfficialLetterBody(DocumentDefinition document, string letterDate)
         {
             string raw = document.BodyText ?? string.Empty;
             string sender = "Satuan Pelaksana Lapangan BPBD";
@@ -432,7 +432,7 @@ namespace FiveDaysOfHaze.UI
             }
 
             return "        Sehubungan dengan pelaksanaan operasi tanggap darurat bencana kabut asap dan kebakaran hutan/lahan (Karhutla) di wilayah Provinsi Kalimantan Tengah, bersama ini Badan Penanggulangan Bencana Daerah menyampaikan berkas permohonan pengesahan anggaran pada:\n\n"
-                + "        Hari, Tanggal     :   Senin, 14 Juli 2025\n"
+                + "        Hari, Tanggal     :   " + (string.IsNullOrEmpty(letterDate) ? "Senin, 14 Juli 2025" : letterDate) + "\n"
                 + "        Pengaju / Unit    :   " + sender + "\n"
                 + "        Nilai Pengajuan  :   " + nominal + "\n"
                 + uraianBlock + "\n\n"

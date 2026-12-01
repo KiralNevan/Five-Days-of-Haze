@@ -16,6 +16,95 @@ MonoBehaviour:
   subtitle: 'Hari kedua: tekanan dari atas dan jejak kuitansi'
   hotspotCount: 18
   airQuality: Sedang
+  hotspotRegions:
+  - id: palangka
+    regionName: Kota Palangka Raya
+    province: Kalimantan Tengah
+    mapPosition: {x: 0.52, y: 0.45}
+    hotspotCount: 4
+    intensity: 4
+    pm25: 86
+    wind: Tenggara 10 km/j
+    status: WASPADA
+    trend: +3
+    estimatedCost: 48000000
+  - id: pulang_pisau
+    regionName: Kab. Pulang Pisau
+    province: Kalimantan Tengah
+    mapPosition: {x: 0.56, y: 0.37}
+    hotspotCount: 5
+    intensity: 5
+    pm25: 171
+    wind: Timur 8 km/j
+    status: KRITIS / GAMBUT
+    trend: +4
+    estimatedCost: 60000000
+  - id: kapuas
+    regionName: Kab. Kapuas
+    province: Kalimantan Tengah
+    mapPosition: {x: 0.49, y: 0.3}
+    hotspotCount: 3
+    intensity: 4
+    pm25: 94
+    wind: Tenggara 10 km/j
+    status: WASPADA
+    trend: +3
+    estimatedCost: 36000000
+  - id: kotim
+    regionName: Kab. Kotawaringin Timur
+    province: Kalimantan Tengah
+    mapPosition: {x: 0.65, y: 0.44}
+    hotspotCount: 2
+    intensity: 3
+    pm25: 58
+    wind: Timur 8 km/j
+    status: WASPADA
+    trend: +2
+    estimatedCost: 24000000
+  - id: barito_selatan
+    regionName: Kab. Barito Selatan
+    province: Kalimantan Tengah
+    mapPosition: {x: 0.55, y: 0.55}
+    hotspotCount: 2
+    intensity: 2
+    pm25: 77
+    wind: Tenggara 10 km/j
+    status: PANTAU
+    trend: +1
+    estimatedCost: 24000000
+  - id: katingan
+    regionName: Kab. Katingan
+    province: Kalimantan Tengah
+    mapPosition: {x: 0.44, y: 0.5}
+    hotspotCount: 1
+    intensity: 3
+    pm25: 69
+    wind: Timur 8 km/j
+    status: WASPADA
+    trend: +2
+    estimatedCost: 12000000
+  - id: gunung_mas
+    regionName: Kab. Gunung Mas
+    province: Kalimantan Tengah
+    mapPosition: {x: 0.58, y: 0.62}
+    hotspotCount: 1
+    intensity: 2
+    pm25: 62
+    wind: Tenggara 10 km/j
+    status: PANTAU
+    trend: +1
+    estimatedCost: 12000000
+  - id: barito_timur
+    regionName: Kab. Barito Timur
+    province: Kalimantan Tengah
+    mapPosition: {x: 0.67, y: 0.55}
+    hotspotCount: 0
+    intensity: 1
+    pm25: 54
+    wind: Timur 8 km/j
+    status: PANTAU
+    trend: 0
+    estimatedCost: 0
   objectives:
   - id: O2-01
     title: Baca arsip dan sahkan anggaran hari ini
