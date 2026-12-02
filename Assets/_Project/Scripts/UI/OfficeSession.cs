@@ -60,6 +60,8 @@ namespace FiveDaysOfHaze.UI
         private OttOverlayView ottView;
         private InvestigationOverlayView investigationView;
         private EndingPresentationView endingView;
+        private DayTransitionFade dayTransitionFade;
+        private float lastStampAudioTime = -10f;
         private AudioManager audioManager;
         private SipdRevampView sipdRevamp;
         private MeetingView meetingView;
@@ -163,6 +165,7 @@ namespace FiveDaysOfHaze.UI
 
             summaryView = DaySummaryView.Attach(transform, overlaySkin);
             summaryView.Closed += OnSummaryClosed;
+            dayTransitionFade = DayTransitionFade.Attach(transform, overlaySkin);
             ottView = OttOverlayView.Attach(transform, overlaySkin);
             investigationView = InvestigationOverlayView.Attach(transform, overlaySkin, AnswerInvestigation);
             endingView = EndingPresentationView.Attach(transform, overlaySkin, gameRoot, player);
@@ -199,6 +202,7 @@ namespace FiveDaysOfHaze.UI
                 documentView.ApproveRequested += ApproveDocument;
                 documentView.RejectRequested += RejectDocument;
                 documentView.CloseRequested += CloseOverlay;
+                documentView.StampImpact += OnDocumentStampImpact;
             }
 
             if (phoneView != null)
@@ -320,6 +324,7 @@ namespace FiveDaysOfHaze.UI
                 documentView.ApproveRequested -= ApproveDocument;
                 documentView.RejectRequested -= RejectDocument;
                 documentView.CloseRequested -= CloseOverlay;
+                documentView.StampImpact -= OnDocumentStampImpact;
             }
 
             if (phoneView != null)
@@ -363,7 +368,7 @@ namespace FiveDaysOfHaze.UI
 
             reason ??= documentView != null ? documentView.LastDecisionReason : null;
             documentController.StampApprove(reason);
-            audioManager?.PlayStamp();
+            PlayStampAudioOnce();
             AdvanceAfterStamp();
             return true;
         }
@@ -377,9 +382,25 @@ namespace FiveDaysOfHaze.UI
 
             reason ??= documentView != null ? documentView.LastDecisionReason : null;
             documentController.StampReject(reason);
-            audioManager?.PlayStamp();
+            PlayStampAudioOnce();
             AdvanceAfterStamp();
             return true;
+        }
+
+        private void OnDocumentStampImpact()
+        {
+            PlayStampAudioOnce();
+        }
+
+        private void PlayStampAudioOnce()
+        {
+            if (Time.unscaledTime - lastStampAudioTime < 0.45f)
+            {
+                return;
+            }
+
+            lastStampAudioTime = Time.unscaledTime;
+            audioManager?.PlayStamp();
         }
 
         public bool AnswerRingingCall()
@@ -1687,7 +1708,15 @@ namespace FiveDaysOfHaze.UI
             SyncModalOverlay();
             if (session != null && !session.CurrentEnding.HasValue && session.Clock.IsShiftEnded && session.Clock.Day < 5 && !ottShown)
             {
-                gameRoot?.ContinueToNextDay();
+                int nextDay = session.Clock.Day + 1;
+                if (dayTransitionFade != null && isActiveAndEnabled)
+                {
+                    dayTransitionFade.Play(nextDay, () => gameRoot?.ContinueToNextDay());
+                }
+                else
+                {
+                    gameRoot?.ContinueToNextDay();
+                }
             }
         }
 
